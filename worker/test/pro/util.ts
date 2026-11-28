@@ -1,5 +1,5 @@
 import { Bot } from "grammy";
-import type { UserFromGetMe } from "grammy/types";
+import type { BotFullInfo } from "grammy/types";
 import { installPro, type ProDeps } from "../../src/templates/calc/pro";
 import { FakeDb } from "../helpers";
 
@@ -37,7 +37,7 @@ export function harness(
     can_join_groups: true,
     can_read_all_group_messages: false,
     supports_inline_queries: false,
-  } as unknown as UserFromGetMe;
+  } as unknown as BotFullInfo;
   const bot = new Bot("123456:TESTTOKENTESTTOKENTESTTOKENTEST12", { botInfo });
   const calls: Call[] = [];
   bot.api.config.use(async (_prev, method, payload) => {

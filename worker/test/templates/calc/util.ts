@@ -1,5 +1,5 @@
 import { Bot } from "grammy";
-import type { UserFromGetMe } from "grammy/types";
+import type { BotFullInfo } from "grammy/types";
 import type { Db, Stmt } from "../../../src/db";
 import type { AppConfig } from "../../../src/env";
 import { calcTemplate } from "../../../src/templates/calc";
@@ -227,7 +227,7 @@ export function harness(o: HarnessOpts = {}): Harness {
     can_join_groups: true,
     can_read_all_group_messages: false,
     supports_inline_queries: true,
-  } as unknown as UserFromGetMe;
+  } as unknown as BotFullInfo;
   const bot = new Bot("123456:TESTTOKENTESTTOKENTESTTOKENTEST12", { botInfo });
   const calls: Call[] = [];
   bot.api.config.use(async (_prev, method, payload) => {
