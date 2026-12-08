@@ -16,6 +16,13 @@ const ZLIB_MAX = 3800; // spec: <= 3800 (API limit 4096, node zlib may differ by
 
 const zlibSize = (s: string) => deflateSync(Buffer.from(s, "utf8"), { level: 9 }).length;
 
+/** Every .ts file below `dir`, recursively. */
+function tsFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? tsFiles(join(dir, e.name)) : e.name.endsWith(".ts") ? [join(dir, e.name)] : [],
+  );
+}
+
 describe("size limits, every language", () => {
   for (const lang of LANGS) {
     it(`${lang}: html <= ${HTML_MAX} bytes, zlib <= ${ZLIB_MAX} bytes, no NUL, valid UTF-8`, () => {
@@ -59,9 +66,11 @@ describe("no network or out-of-profile features", () => {
   }
 
   it("production sources contain no eval / new Function", () => {
-    const dir = join(__dirname, "../../src/widget");
-    for (const f of readdirSync(dir)) {
-      const text = readFileSync(join(dir, f), "utf8");
+    // Scans every widget source under the L3 layout; an empty scan would pass vacuously, so it must find files.
+    const files = tsFiles(join(__dirname, "../../src/modules/widget"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
       expect(text, f).not.toMatch(/\beval\s*\(|new\s+Function/);
       expect(text, f).not.toMatch(/\bfetch\s*\(/);
     }
