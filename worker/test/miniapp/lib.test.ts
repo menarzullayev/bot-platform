@@ -3,10 +3,32 @@ import { Decimal } from "../../src/calc/decimal";
 import { loan } from "../../src/calc/finance";
 import { ApiError, createApi } from "../../../miniapp/src/lib/api";
 import { MAIN_PAD, SCI_KEYS, applyKey, backspace, insertAt, runCalc, type KeyDef } from "../../../miniapp/src/lib/calc";
-import { availableCurrencies, categories, convert, defaultPair, itemsOf, parseFxPayload, searchItems } from "../../../miniapp/src/lib/convert";
+import {
+  availableCurrencies,
+  categories,
+  convert,
+  defaultPair,
+  itemsOf,
+  parseFxPayload,
+  searchItems,
+} from "../../../miniapp/src/lib/convert";
 import { TOOLS, TOOL_IDS, computeTool, defaultsOf } from "../../../miniapp/src/lib/finance";
 import { formatMoney, formatRaw, formatResult, isolateLtr, parseNumber } from "../../../miniapp/src/lib/num";
-import { bounds, defaultView, fitView, formatTick, niceStep, panBy, samplePlot, tableRows, ticks, toScreen, toWorld, traceAt, zoomAt } from "../../../miniapp/src/lib/plot";
+import {
+  bounds,
+  defaultView,
+  fitView,
+  formatTick,
+  niceStep,
+  panBy,
+  samplePlot,
+  tableRows,
+  ticks,
+  toScreen,
+  toWorld,
+  traceAt,
+  zoomAt,
+} from "../../../miniapp/src/lib/plot";
 import { sampleFunction } from "../../src/calc/symbolic/numeric";
 
 const P = { lang: "en", angle: "deg", digits: 12 } as const;
@@ -28,9 +50,12 @@ describe("parseNumber", () => {
     ["1e3", "1000"],
   ])("%s -> %s", (input, want) => expect(parseNumber(input)?.toString()).toBe(want));
 
-  it.each(["", " ", "abc", "1+1", "1..2", "--1", "1e", "Infinity", "NaN", "1".repeat(80), "0x10"])("rejects %j", (s) => {
-    expect(parseNumber(s)).toBeNull();
-  });
+  it.each(["", " ", "abc", "1+1", "1..2", "--1", "1e", "Infinity", "NaN", "1".repeat(80), "0x10"])(
+    "rejects %j",
+    (s) => {
+      expect(parseNumber(s)).toBeNull();
+    },
+  );
 });
 
 describe("formatting", () => {
@@ -92,7 +117,16 @@ describe("runCalc", () => {
     expect(runCalc("9".repeat(600), P)).toMatchObject({ ok: false });
   });
   it("never throws on garbage", () => {
-    for (const s of ["", "(((((", ")", "1 2 3", "∞", "\u0000", "1e999999", "((((((((((((((((((((((((1))))))))))))))))))))))))"]) {
+    for (const s of [
+      "",
+      "(((((",
+      ")",
+      "1 2 3",
+      "∞",
+      "\u0000",
+      "1e999999",
+      "((((((((((((((((((((((((1))))))))))))))))))))))))",
+    ]) {
       expect(() => runCalc(s, P)).not.toThrow();
     }
   });
@@ -181,7 +215,13 @@ describe("plot geometry", () => {
     expect(v.cy).toBeCloseTo(2);
   });
   it("niceStep returns 1/2/5 x 10^k", () => {
-    for (const [span, target] of [[20, 8], [1, 5], [0.037, 6], [12345, 7], [1e-7, 5]] as const) {
+    for (const [span, target] of [
+      [20, 8],
+      [1, 5],
+      [0.037, 6],
+      [12345, 7],
+      [1e-7, 5],
+    ] as const) {
       const s = niceStep(span, target);
       const m = s / Math.pow(10, Math.floor(Math.log10(s)));
       expect([1, 2, 5]).toContain(Math.round(m * 1e6) / 1e6);
@@ -238,7 +278,16 @@ describe("plot geometry", () => {
     ]);
     expect(tableRows((x) => x, 0, 0.1, 4).map((r) => r.x)).toEqual([0, 0.1, 0.2, 0.3]);
     expect(tableRows((x) => x, 0, 1, 5000)).toHaveLength(200);
-    expect(tableRows(() => { throw new Error("x"); }, 0, 1, 2).every((r) => r.y === null)).toBe(true);
+    expect(
+      tableRows(
+        () => {
+          throw new Error("x");
+        },
+        0,
+        1,
+        2,
+      ).every((r) => r.y === null),
+    ).toBe(true);
   });
   it("traceAt finds the nearest sample", () => {
     const s = sampleFunction((x) => x * 2, 0, 10, 100);
@@ -291,14 +340,23 @@ describe("converter logic", () => {
     expect(searchItems("length", "qqqqq")).toEqual([]);
   });
   it("validates the /fx payload shape", () => {
-    expect(parseFxPayload({ base: "USD", rates: { UZS: "12000", BAD: 5 }, updated_at: 10, source: "cbu", stale: true })).toEqual({
+    expect(
+      parseFxPayload({ base: "USD", rates: { UZS: "12000", BAD: 5 }, updated_at: 10, source: "cbu", stale: true }),
+    ).toEqual({
       base: "USD",
       rates: { UZS: "12000" },
       updatedAt: 10,
       source: "cbu",
       stale: true,
     });
-    for (const bad of [null, 1, {}, { base: 1, rates: {}, updated_at: 1 }, { base: "USD", rates: null, updated_at: 1 }, { base: "USD", rates: {}, updated_at: "x" }]) {
+    for (const bad of [
+      null,
+      1,
+      {},
+      { base: 1, rates: {}, updated_at: 1 },
+      { base: "USD", rates: null, updated_at: 1 },
+      { base: "USD", rates: {}, updated_at: "x" },
+    ]) {
       expect(parseFxPayload(bad)).toBeNull();
     }
   });
@@ -318,7 +376,12 @@ describe("finance tools", () => {
     expect(r.rows[0]).toMatchObject({ label: "loan_label_monthly", value: formatMoney(want.monthly as Decimal, "en") });
     expect(r.schedule).toHaveLength(12);
     expect(r.schedule?.[0].month).toBe("1");
-    expect(r.rows.map((x) => x.label)).toEqual(["loan_label_monthly", "loan_label_total", "loan_label_interest", "r_overpayment"]);
+    expect(r.rows.map((x) => x.label)).toEqual([
+      "loan_label_monthly",
+      "loan_label_total",
+      "loan_label_interest",
+      "r_overpayment",
+    ]);
   });
   it("differentiated loan shows first and last payments", () => {
     const r = computeTool("loan", { ...defaultsOf("loan"), type: "diff" }, "ru");
@@ -331,21 +394,48 @@ describe("finance tools", () => {
     expect(rem.ok && rem.rows.map((x) => x.value)).toEqual(["1,000", "120", "1,120"]);
   });
   it("discount, percent change, compound, simple interest, markup", () => {
-    expect(computeTool("discount", { price: "200", pct: "25" }, "en")).toMatchObject({ ok: true, rows: [{ value: "150" }, { value: "50" }] });
-    expect(computeTool("percent", { from: "80", to: "100" }, "en")).toMatchObject({ ok: true, rows: [{ value: "25%" }, { value: "20" }] });
-    expect(computeTool("simple", { principal: "1000", rate: "10", years: "2" }, "en")).toMatchObject({ ok: true, rows: [{ value: "1,200" }, { value: "200" }] });
+    expect(computeTool("discount", { price: "200", pct: "25" }, "en")).toMatchObject({
+      ok: true,
+      rows: [{ value: "150" }, { value: "50" }],
+    });
+    expect(computeTool("percent", { from: "80", to: "100" }, "en")).toMatchObject({
+      ok: true,
+      rows: [{ value: "25%" }, { value: "20" }],
+    });
+    expect(computeTool("simple", { principal: "1000", rate: "10", years: "2" }, "en")).toMatchObject({
+      ok: true,
+      rows: [{ value: "1,200" }, { value: "200" }],
+    });
     const comp = computeTool("compound", { principal: "1000", rate: "12", years: "1", perYear: "12" }, "en");
     expect(comp.ok && comp.rows.map((x) => x.value)).toEqual(["1,126.83", "126.83", "12.6825%"]);
-    expect(computeTool("markup", { cost: "80", price: "100" }, "en")).toMatchObject({ ok: true, rows: [{ value: "20" }, { value: "25%" }, { value: "20%" }] });
+    expect(computeTool("markup", { cost: "80", price: "100" }, "en")).toMatchObject({
+      ok: true,
+      rows: [{ value: "20" }, { value: "25%" }, { value: "20%" }],
+    });
   });
   it("reports bad input instead of throwing", () => {
-    expect(computeTool("loan", { ...defaultsOf("loan"), principal: "abc" }, "en")).toEqual({ ok: false, error: "bad_input" });
+    expect(computeTool("loan", { ...defaultsOf("loan"), principal: "abc" }, "en")).toEqual({
+      ok: false,
+      error: "bad_input",
+    });
     expect(computeTool("loan", { ...defaultsOf("loan"), months: "0" }, "en")).toEqual({ ok: false, error: "bad_term" });
-    expect(computeTool("loan", { ...defaultsOf("loan"), months: "12.5" }, "en")).toEqual({ ok: false, error: "bad_input" });
-    expect(computeTool("loan", { ...defaultsOf("loan"), principal: "-5" }, "en")).toEqual({ ok: false, error: "bad_principal" });
-    expect(computeTool("loan", { ...defaultsOf("loan"), rate: "5000" }, "en")).toEqual({ ok: false, error: "bad_rate" });
+    expect(computeTool("loan", { ...defaultsOf("loan"), months: "12.5" }, "en")).toEqual({
+      ok: false,
+      error: "bad_input",
+    });
+    expect(computeTool("loan", { ...defaultsOf("loan"), principal: "-5" }, "en")).toEqual({
+      ok: false,
+      error: "bad_principal",
+    });
+    expect(computeTool("loan", { ...defaultsOf("loan"), rate: "5000" }, "en")).toEqual({
+      ok: false,
+      error: "bad_rate",
+    });
     expect(computeTool("percent", { from: "0", to: "5" }, "en")).toEqual({ ok: false, error: "div0" });
-    expect(computeTool("compound", { principal: "1", rate: "1", years: "1", perYear: "x" }, "en")).toEqual({ ok: false, error: "bad_input" });
+    expect(computeTool("compound", { principal: "1", rate: "1", years: "1", perYear: "x" }, "en")).toEqual({
+      ok: false,
+      error: "bad_input",
+    });
   });
   it("every tool computes with its own defaults", () => {
     for (const id of TOOL_IDS) {
@@ -389,12 +479,17 @@ describe("API client", () => {
   it("turns error responses into ApiError with the server's code", async () => {
     const api = createApi({ botId: "tezcalc", initData: "x", fetchFn: fakeFetch(401, { error: "auth_expired" }).fn });
     await expect(api.me()).rejects.toMatchObject({ name: "ApiError", status: 401, code: "auth_expired" });
-    const html = createApi({ botId: "tezcalc", initData: "x", fetchFn: (async () => new Response("<html>", { status: 502 })) as unknown as typeof fetch });
+    const html = createApi({
+      botId: "tezcalc",
+      initData: "x",
+      fetchFn: (async () => new Response("<html>", { status: 502 })) as unknown as typeof fetch,
+    });
     await expect(html.me()).rejects.toBeInstanceOf(ApiError);
     await expect(html.me()).rejects.toMatchObject({ code: "http_502" });
   });
 
   it("rejects an invalid bot id before any request", () => {
-    for (const id of ["", "a b", "../x", "x".repeat(33), "a/b"]) expect(() => createApi({ botId: id, initData: "" })).toThrow();
+    for (const id of ["", "a b", "../x", "x".repeat(33), "a/b"])
+      expect(() => createApi({ botId: id, initData: "" })).toThrow();
   });
 });

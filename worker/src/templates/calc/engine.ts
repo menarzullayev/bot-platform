@@ -112,7 +112,12 @@ export function renderings(value: Decimal, lang: Lang, digits: number): string[]
   if (r2 !== "0" && !out.includes(r2)) out.push(r2);
   const e = value.abs().exponent;
   if (e >= 4 || e <= -4) {
-    const sci = formatDecimal(value, { ...formatLocale(lang), significant: Math.min(digits, 10), sciUpper: 0, sciLower: 0 });
+    const sci = formatDecimal(value, {
+      ...formatLocale(lang),
+      significant: Math.min(digits, 10),
+      sciUpper: 0,
+      sciLower: 0,
+    });
     if (!out.includes(sci)) out.push(sci);
   }
   return out;
@@ -160,6 +165,7 @@ export async function computeConvertCommand(args: string, o: ComputeOptions): Pr
 
 /** Free-form input: a conversion if it parses as one, otherwise an arithmetic expression. Never throws. */
 export async function computeInput(input: string, o: ComputeOptions): Promise<Computed> {
+  // eslint-disable-next-line no-irregular-whitespace -- literal Unicode space or format characters are the regex's matched set
   const s = input.replace(/[   ]/g, " ").trim();
   if (s === "") return { kind: "not_math" };
   if (s.length > MAX_INPUT_LEN) return err("err_too_long");
@@ -170,7 +176,8 @@ export async function computeInput(input: string, o: ComputeOptions): Promise<Co
     const r = evaluate(s, { angle: o.angle, ...(o.ans ? { vars: { ans: o.ans } } : {}) });
     if (!r.ok) {
       const chaining = r.error.ident === "ans" || r.error.ident === "_";
-      if (!chaining && (r.error.code === "unknown_ident" || r.error.code === "syntax") && looksLikeProse(s)) return { kind: "not_math" };
+      if (!chaining && (r.error.code === "unknown_ident" || r.error.code === "syntax") && looksLikeProse(s))
+        return { kind: "not_math" };
       return mapCalcError(r.error);
     }
     const all = renderings(r.value, o.lang, o.digits);

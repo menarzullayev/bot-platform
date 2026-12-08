@@ -281,11 +281,14 @@ describe("validateEnv: DEGRADE_L1 / DEGRADE_L2", () => {
     expect(b.ok && b.config.degradeL1).toBe(70_000);
   });
 
-  it.each(["0", "-5", "1.5", "abc", "1e5", " 5", "5 ", "0x10", "100000001", "99999999999999999999", "١٢٣"])("rejects DEGRADE_L1=%j", (v) => {
-    const r = validateEnv(base({ DEGRADE_L1: v }));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.some((e) => e.startsWith("DEGRADE_L1"))).toBe(true);
-  });
+  it.each(["0", "-5", "1.5", "abc", "1e5", " 5", "5 ", "0x10", "100000001", "99999999999999999999", "١٢٣"])(
+    "rejects DEGRADE_L1=%j",
+    (v) => {
+      const r = validateEnv(base({ DEGRADE_L1: v }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.some((e) => e.startsWith("DEGRADE_L1"))).toBe(true);
+    },
+  );
 
   it.each(["0", "-1", "x", "2.0"])("rejects DEGRADE_L2=%j", (v) => {
     const r = validateEnv(base({ DEGRADE_L2: v }));

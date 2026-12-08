@@ -56,8 +56,15 @@ export async function handleRefund(
     return json({ error: "Telegram'ga ulanib bo'lmadi" }, 502);
   }
   if (tg.ok !== true) {
-    log("warn", "refund: Telegram rejected", { botId, chargeId, description: String(tg.description ?? "").slice(0, 200) });
-    return json({ error: "refundStarPayment muvaffaqiyatsiz", description: String(tg.description ?? "").slice(0, 200) }, 502);
+    log("warn", "refund: Telegram rejected", {
+      botId,
+      chargeId,
+      description: String(tg.description ?? "").slice(0, 200),
+    });
+    return json(
+      { error: "refundStarPayment muvaffaqiyatsiz", description: String(tg.description ?? "").slice(0, 200) },
+      502,
+    );
   }
 
   try {
@@ -66,7 +73,15 @@ export async function handleRefund(
     return json({ ok: true, refunded: true, revoked: r.found, pro_until: r.proUntil ?? null });
   } catch (e) {
     // Stars are already returned at Telegram; the operator must reconcile by hand.
-    log("error", "refund: refunded at Telegram but DB update failed", { botId, chargeId, userId, error: errInfo(e, token) });
-    return json({ error: "Telegram'da qaytarildi, lekin bazani yangilab bo'lmadi", refunded: true, revoked: false }, 500);
+    log("error", "refund: refunded at Telegram but DB update failed", {
+      botId,
+      chargeId,
+      userId,
+      error: errInfo(e, token),
+    });
+    return json(
+      { error: "Telegram'da qaytarildi, lekin bazani yangilab bo'lmadi", refunded: true, revoked: false },
+      500,
+    );
   }
 }

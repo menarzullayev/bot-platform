@@ -78,7 +78,13 @@ describe("Tactile: the pack", () => {
       Notice: kit.Notice({ kind: "info", text: "x" }),
       Toast: kit.Toast(),
       ProBadge: kit.ProBadge({ label: "Pro", tone: "pro" }),
-      LockedOverlay: kit.LockedOverlay({ preview: document.createElement("div"), title: "t", text: "x", actionLabel: "a", onAction: noop }),
+      LockedOverlay: kit.LockedOverlay({
+        preview: document.createElement("div"),
+        title: "t",
+        text: "x",
+        actionLabel: "a",
+        onAction: noop,
+      }),
       Spinner: kit.Spinner({ label: "wait" }),
       Text: kit.Text({ kind: "hint", text: "x" }),
       Field: kit.Field({ ariaLabel: "f" }),
@@ -120,7 +126,8 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
     const iconOnly = kit.Button({ icon: "trash", ariaLabel: "Delete", onClick });
     expect(nameOf(iconOnly.el)).toBe("Delete");
     expect(iconOnly.el.querySelector('[data-part="label"]')).toBeNull();
-    for (const v of ["primary", "secondary", "danger"]) expect(kit.Button({ label: "x", variant: v, onClick }).el.dataset.variant).toBe(v);
+    for (const v of ["primary", "secondary", "danger"])
+      expect(kit.Button({ label: "x", variant: v, onClick }).el.dataset.variant).toBe(v);
   });
 
   it("IconButton: named; aria-pressed only for toggles", () => {
@@ -181,7 +188,11 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
     d.input.dispatchEvent(new KeyboardEvent("keydown", key("a")));
     expect(cb.onEnter).toHaveBeenCalledTimes(1);
     const result = d.el.querySelector('[data-part="result"]');
-    expect([result.getAttribute("role"), result.getAttribute("aria-live"), result.getAttribute("tabindex")]).toEqual(["status", "polite", "0"]);
+    expect([result.getAttribute("role"), result.getAttribute("aria-live"), result.getAttribute("tabindex")]).toEqual([
+      "status",
+      "polite",
+      "0",
+    ]);
     d.setResult("= 4", "preview");
     expect([result.dataset.kind, result.dataset.len]).toEqual(["preview", "m"]);
     d.setResult("123456789012", "final");
@@ -203,8 +214,16 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
     expect(c.el.dataset.tone).toBe("error");
     const onMainClick = vi.fn();
     const r = kit.ResultCard({ variant: "value", live: true, onMainClick });
-    r.update({ title: "Result", mainLabel: "Payment", main: ["1 234"], stats: [{ label: "Total", value: "9 999" }], hint: "1 m = 3.28 ft", note: { text: "Rates stale", warn: true } });
-    for (const s of ["Result", "Payment", "1 234", "Total", "9 999", "1 m = 3.28 ft", "Rates stale"]) expect(r.el.textContent, s).toContain(s);
+    r.update({
+      title: "Result",
+      mainLabel: "Payment",
+      main: ["1 234"],
+      stats: [{ label: "Total", value: "9 999" }],
+      hint: "1 m = 3.28 ft",
+      note: { text: "Rates stale", warn: true },
+    });
+    for (const s of ["Result", "Payment", "1 234", "Total", "9 999", "1 m = 3.28 ft", "Rates stale"])
+      expect(r.el.textContent, s).toContain(s);
     const main = r.el.querySelector('[data-part="main"]');
     expect([main.getAttribute("role"), main.getAttribute("aria-live"), main.tabIndex]).toEqual(["status", "polite", 0]);
     main.click();
@@ -246,7 +265,13 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
   it("LockedOverlay: preview is aria-hidden, the action button works", () => {
     const onAction = vi.fn();
     const preview = document.createElement("p");
-    const l = kit.LockedOverlay({ preview, title: "Pro only", text: "Upgrade to see steps", actionLabel: "Upgrade", onAction });
+    const l = kit.LockedOverlay({
+      preview,
+      title: "Pro only",
+      text: "Upgrade to see steps",
+      actionLabel: "Upgrade",
+      onAction,
+    });
     const part = l.el.querySelector('[data-part="preview"]');
     expect(part.getAttribute("aria-hidden")).toBe("true");
     expect(part.contains(preview)).toBe(true);
@@ -268,10 +293,24 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
   it("Field: label, named input, events, aria-invalid, LTR isolation", () => {
     const onInput = vi.fn();
     const onEnter = vi.fn();
-    const f = kit.Field({ label: "Value", ariaLabel: "Amount", value: "5", inputMode: "decimal", size: "big", maxLength: 12, onInput, onEnter });
+    const f = kit.Field({
+      label: "Value",
+      ariaLabel: "Amount",
+      value: "5",
+      inputMode: "decimal",
+      size: "big",
+      maxLength: 12,
+      onInput,
+      onEnter,
+    });
     document.body.append(f.el);
     expect(f.el.tagName).toBe("LABEL");
-    expect([f.input.getAttribute("aria-label"), f.input.getAttribute("inputmode"), f.input.getAttribute("maxlength"), f.input.value]).toEqual(["Amount", "decimal", "12", "5"]);
+    expect([
+      f.input.getAttribute("aria-label"),
+      f.input.getAttribute("inputmode"),
+      f.input.getAttribute("maxlength"),
+      f.input.value,
+    ]).toEqual(["Amount", "decimal", "12", "5"]);
     expect(f.input.getAttribute("dir")).toBe("ltr");
     f.input.value = "42";
     f.input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -286,7 +325,11 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
     f.setValue("7");
     expect(f.input.value).toBe("7");
     const bare = kit.Field({ ariaLabel: "f1", type: "search", ltr: false });
-    expect([bare.input.getAttribute("type"), bare.input.getAttribute("dir"), bare.el.querySelector('[data-part="label"]')]).toEqual(["search", null, null]);
+    expect([
+      bare.input.getAttribute("type"),
+      bare.input.getAttribute("dir"),
+      bare.el.querySelector('[data-part="label"]'),
+    ]).toEqual(["search", null, null]);
   });
 
   it("Select: a named button that opens the picker", () => {
@@ -330,13 +373,24 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
 
   it("Chooser: exactly a radiogroup grid and a native select part; select change picks; langs; roomy flag", () => {
     const onPick = vi.fn();
-    const c = kit.Chooser({ options: opts, value: "a", label: "Group", langs: ["uz-Latn", "ru", "ar"], roomy: true, onPick });
+    const c = kit.Chooser({
+      options: opts,
+      value: "a",
+      label: "Group",
+      langs: ["uz-Latn", "ru", "ar"],
+      roomy: true,
+      onPick,
+    });
     document.body.append(c.el);
     expect(c.el.children.length).toBe(2);
     expect(c.el.dataset.roomy).toBeDefined();
     expect(c.el.querySelector('[data-part="grid"]').getAttribute("role")).toBe("radiogroup");
     const select = c.el.querySelector('[data-part="select"] select');
-    expect([select.getAttribute("aria-label"), select.value, [...select.options].map((o) => o.value)]).toEqual(["Group", "a", ["a", "b", "c"]]);
+    expect([select.getAttribute("aria-label"), select.value, [...select.options].map((o) => o.value)]).toEqual([
+      "Group",
+      "a",
+      ["a", "b", "c"],
+    ]);
     expect(c.el.querySelectorAll('[role="radio"]')[2].getAttribute("lang")).toBe("ar");
     select.value = "c";
     select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -358,7 +412,12 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
   it("Toggle: switch has role=switch, check does not; change reports the state; stays a real checkbox input", () => {
     const onChange = vi.fn();
     const sw = kit.Toggle({ label: "Sync", checked: true, onChange });
-    expect([sw.input.type, sw.input.getAttribute("role"), sw.input.checked, sw.el.tagName]).toEqual(["checkbox", "switch", true, "LABEL"]);
+    expect([sw.input.type, sw.input.getAttribute("role"), sw.input.checked, sw.el.tagName]).toEqual([
+      "checkbox",
+      "switch",
+      true,
+      "LABEL",
+    ]);
     expect(sw.el.textContent).toContain("Sync");
     sw.input.checked = false;
     sw.input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -366,14 +425,25 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
     sw.setChecked(true);
     expect(sw.input.checked).toBe(true);
     const check = kit.Toggle({ kind: "check", label: "Definite", checked: false, onChange });
-    expect([check.input.hasAttribute("role"), check.el.dataset.kind, check.el.classList.contains("check")]).toEqual([false, "check", true]);
+    expect([check.input.hasAttribute("role"), check.el.dataset.kind, check.el.classList.contains("check")]).toEqual([
+      false,
+      "check",
+      true,
+    ]);
   });
 
   it("Slider: range input with limits, live value part, number callbacks", () => {
     const onInput = vi.fn();
     const onChange = vi.fn();
     const s = kit.Slider({ label: "Digits", min: 0, max: 20, step: 1, value: 12, onInput, onChange });
-    expect([s.input.type, s.input.min, s.input.max, s.input.step, s.input.value, s.input.getAttribute("aria-label")]).toEqual(["range", "0", "20", "1", "12", "Digits"]);
+    expect([
+      s.input.type,
+      s.input.min,
+      s.input.max,
+      s.input.step,
+      s.input.value,
+      s.input.getAttribute("aria-label"),
+    ]).toEqual(["range", "0", "20", "1", "12", "Digits"]);
     const out = s.el.querySelector('[data-part="value"]');
     expect(out.textContent).toBe("12");
     s.input.value = "5";
@@ -397,7 +467,11 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
   it("Tabs: tablist, named tabs, aria-selected follows setActive, click reports the id, badge part", () => {
     const onSelect = vi.fn();
     const tabs = kit.Tabs({
-      tabs: [{ id: "calc", icon: "calc", label: "Calc" }, { id: "solve", icon: "solve", label: "Solve", badge: "Pro" }, { id: "settings", icon: "settings", label: "Settings" }],
+      tabs: [
+        { id: "calc", icon: "calc", label: "Calc" },
+        { id: "solve", icon: "solve", label: "Solve", badge: "Pro" },
+        { id: "settings", icon: "settings", label: "Settings" },
+      ],
       active: "calc",
       onSelect,
     });
@@ -427,7 +501,13 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
   });
 
   it("Table: LTR table, headers, rows with data-l labels, setRows replaces", () => {
-    const t = kit.Table({ columns: ["Month", "Payment"], rows: [["1", "100"], ["2", "90"]] });
+    const t = kit.Table({
+      columns: ["Month", "Payment"],
+      rows: [
+        ["1", "100"],
+        ["2", "90"],
+      ],
+    });
     const table = t.el.querySelector("table");
     expect(table.getAttribute("dir")).toBe("ltr");
     expect([...table.querySelectorAll("th")].map((c) => c.textContent)).toEqual(["Month", "Payment"]);
@@ -441,24 +521,58 @@ describe("Tactile: components (roles, ARIA state, behaviour)", () => {
 
   it("ListItem: split / stacked order, option semantics, click; StepList; PlotFrame", () => {
     const onClick = vi.fn();
-    const split = kit.ListItem({ primary: "USD", secondary: "US Dollar", layout: "split", role: "option", selected: true, onClick });
-    expect([split.el.tagName, split.el.getAttribute("role"), split.el.getAttribute("aria-selected"), split.el.textContent]).toEqual(["BUTTON", "option", "true", "USDUS Dollar"]);
+    const split = kit.ListItem({
+      primary: "USD",
+      secondary: "US Dollar",
+      layout: "split",
+      role: "option",
+      selected: true,
+      onClick,
+    });
+    expect([
+      split.el.tagName,
+      split.el.getAttribute("role"),
+      split.el.getAttribute("aria-selected"),
+      split.el.textContent,
+    ]).toEqual(["BUTTON", "option", "true", "USDUS Dollar"]);
     split.el.click();
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(kit.ListItem({ primary: "EUR", layout: "split", role: "option", onClick }).el.getAttribute("aria-selected")).toBe("false");
-    const stacked = kit.ListItem({ primary: "= 4", secondary: "2+2", layout: "stacked", ariaLabel: "2+2 = 4", onClick });
-    expect([stacked.el.textContent, stacked.el.getAttribute("aria-label"), stacked.el.hasAttribute("role")]).toEqual(["2+2= 4", "2+2 = 4", false]);
+    expect(
+      kit.ListItem({ primary: "EUR", layout: "split", role: "option", onClick }).el.getAttribute("aria-selected"),
+    ).toBe("false");
+    const stacked = kit.ListItem({
+      primary: "= 4",
+      secondary: "2+2",
+      layout: "stacked",
+      ariaLabel: "2+2 = 4",
+      onClick,
+    });
+    expect([stacked.el.textContent, stacked.el.getAttribute("aria-label"), stacked.el.hasAttribute("role")]).toEqual([
+      "2+2= 4",
+      "2+2 = 4",
+      false,
+    ]);
     const code = document.createElement("code");
-    const steps = kit.StepList([{ name: "Power rule", body: ["d/dx ", code] }, { name: "Done", body: [] }]);
+    const steps = kit.StepList([
+      { name: "Power rule", body: ["d/dx ", code] },
+      { name: "Done", body: [] },
+    ]);
     expect([steps.el.tagName, steps.el.querySelectorAll("li").length]).toEqual(["OL", 2]);
     expect(steps.el.querySelector("code")).toBe(code);
     const p = kit.PlotFrame({ ariaLabel: "graph" });
-    expect([p.canvas.getAttribute("role"), p.canvas.getAttribute("aria-label"), p.el.contains(p.canvas)]).toEqual(["img", "graph", true]);
+    expect([p.canvas.getAttribute("role"), p.canvas.getAttribute("aria-label"), p.el.contains(p.canvas)]).toEqual([
+      "img",
+      "graph",
+      true,
+    ]);
   });
 
   it("StylePicker: radiogroup of cards, unavailable ones are disabled with the badge, picks update aria-checked", () => {
     const onPick = vi.fn();
-    const sw = { light: { bg: "#ffffff", accent: "#ab3409", key: "#f2f2f2" }, dark: { bg: "#000000", accent: "#ff9254", key: "#202020" } };
+    const sw = {
+      light: { bg: "#ffffff", accent: "#ab3409", key: "#f2f2f2" },
+      dark: { bg: "#000000", accent: "#ff9254", key: "#202020" },
+    };
     const options = [
       { id: "tactile", name: "Tactile", swatch: sw, available: true },
       { id: "glass", name: "Glass", swatch: sw, available: false },
@@ -514,10 +628,12 @@ describe("Tactile: pack.css and the four adaptation axes", () => {
 
   it("scales every font size by --fs; shadows, blur and animations by --fx; uses --ctl, --gap, --bw", () => {
     const c = css();
-    for (const m of c.matchAll(/(?:^|[;{\s])font-size:\s*([^;}]+)/g)) expect(m[1], `font-size: ${m[1]}`).toContain("var(--fs)");
+    for (const m of c.matchAll(/(?:^|[;{\s])font-size:\s*([^;}]+)/g))
+      expect(m[1], `font-size: ${m[1]}`).toContain("var(--fs)");
     for (const m of c.matchAll(/(?:^|[;{\s])font:\s*([^;}]+)/g)) expect(m[1], `font: ${m[1]}`).toContain("var(--fs)");
     for (const m of c.matchAll(/blur\(([^)]*\)?[^)]*)\)/g)) expect(m[1], `blur(${m[1]})`).toContain("--fx");
-    for (const needle of ["var(--fx)", "var(--ctl)", "var(--gap)", "var(--bw)", "var(--sx)", "[data-contrast=\"high\"]"]) expect(c).toContain(needle);
+    for (const needle of ["var(--fx)", "var(--ctl)", "var(--gap)", "var(--bw)", "var(--sx)", '[data-contrast="high"]'])
+      expect(c).toContain(needle);
     // a pack never redefines what core owns
     expect(c).not.toMatch(/--ctl\s*:/);
     expect(c).not.toMatch(/--fs\s*:/);
@@ -542,36 +658,65 @@ describe("Tactile: pack.css and the four adaptation axes", () => {
 
   it("small shadows: offsets are at most 4px so they never eat page padding (264x470 stays scroll-free)", () => {
     const c = css();
-    for (const m of c.matchAll(/--(o|o2):\s*calc\((\d+(?:\.\d+)?)px/g)) expect(Number(m[2]), m[0]).toBeLessThanOrEqual(4);
-    for (const m of c.matchAll(/--(b|b2):\s*calc\((\d+(?:\.\d+)?)px/g)) expect(Number(m[2]), m[0]).toBeLessThanOrEqual(8);
+    for (const m of c.matchAll(/--(o|o2):\s*calc\((\d+(?:\.\d+)?)px/g))
+      expect(Number(m[2]), m[0]).toBeLessThanOrEqual(4);
+    for (const m of c.matchAll(/--(b|b2):\s*calc\((\d+(?:\.\d+)?)px/g))
+      expect(Number(m[2]), m[0]).toBeLessThanOrEqual(8);
   });
 
   it("every control has a visible border and the focus ring is not removed", () => {
     const c = css();
-    for (const sel of [".btn", ".key", ".chip", ".select", ".icon-btn", ".hist-item", ".style-card", ".choose-select"]) {
-      expect(c, sel).toMatch(new RegExp(`(?:^|[\\s,}])${sel.replace(".", "\\.")}[^{]*\\{[^}]*border:\\s*var\\(--bw\\) solid var\\(--line\\)`));
+    for (const sel of [
+      ".btn",
+      ".key",
+      ".chip",
+      ".select",
+      ".icon-btn",
+      ".hist-item",
+      ".style-card",
+      ".choose-select",
+    ]) {
+      expect(c, sel).toMatch(
+        new RegExp(
+          `(?:^|[\\s,}])${sel.replace(".", "\\.")}[^{]*\\{[^}]*border:\\s*var\\(--bw\\) solid var\\(--line\\)`,
+        ),
+      );
     }
     for (const sel of [".field", ".seg", ".display", ".tab", ".pick-item", ".badge"]) {
-      expect(c, sel).toMatch(new RegExp(`(?:^|[\\s,}])${sel.replace(".", "\\.")}\\s*\\{[^}]*border:\\s*var\\(--bw\\) solid var\\(--line\\)`));
+      expect(c, sel).toMatch(
+        new RegExp(`(?:^|[\\s,}])${sel.replace(".", "\\.")}\\s*\\{[^}]*border:\\s*var\\(--bw\\) solid var\\(--line\\)`),
+      );
     }
     // outline is only removed where a replacement ring is drawn (the expression input, whose wrapper shows it)
     for (const m of c.matchAll(/([^{}]+)\{[^}]*outline:\s*none/g)) expect(m[1].trim(), m[0]).toBe(".expr");
     expect(c).toContain(".display:has(.expr:focus-visible)");
-    expect(readFileSync(resolve(SRC, "core.css"), "utf8")).toMatch(/:focus-visible\s*\{\s*outline:\s*calc\(2px \* var\(--bw\)\)/);
+    expect(readFileSync(resolve(SRC, "core.css"), "utf8")).toMatch(
+      /:focus-visible\s*\{\s*outline:\s*calc\(2px \* var\(--bw\)\)/,
+    );
   });
 
   it("pressed state exists for every raised control and for the toggle states (ARIA, not classes)", () => {
     const c = css();
     expect(c).toMatch(/\.btn:active[^{]*\{[^}]*var\(--inset-s\)/);
     expect(c).toMatch(/\.key:active/);
-    for (const a of ['.chip[aria-pressed="true"]', '.chip[aria-checked="true"]', '.icon-btn[aria-pressed="true"]', '.seg-btn[aria-checked="true"]', '.tab[aria-selected="true"]', '.pick-item[aria-selected="true"]', '.style-card[aria-checked="true"]', '.field[aria-invalid="true"]']) {
+    for (const a of [
+      '.chip[aria-pressed="true"]',
+      '.chip[aria-checked="true"]',
+      '.icon-btn[aria-pressed="true"]',
+      '.seg-btn[aria-checked="true"]',
+      '.tab[aria-selected="true"]',
+      '.pick-item[aria-selected="true"]',
+      '.style-card[aria-checked="true"]',
+      '.field[aria-invalid="true"]',
+    ]) {
       expect(c, a).toContain(a);
     }
   });
 
   it("respects prefers-reduced-motion through --fx (core) and has no animation that ignores it", () => {
     const c = css();
-    for (const m of c.matchAll(/(?:^|[;{\s])(?:transition|animation):\s*([^;}]+)/g)) expect(m[1], m[0]).toMatch(/var\(--fx\)|^none/);
+    for (const m of c.matchAll(/(?:^|[;{\s])(?:transition|animation):\s*([^;}]+)/g))
+      expect(m[1], m[0]).toMatch(/var\(--fx\)|^none/);
     expect(readFileSync(resolve(SRC, "core.css"), "utf8")).toContain("prefers-reduced-motion");
   });
 
@@ -592,7 +737,12 @@ describe("Tactile: pack.css and the four adaptation axes", () => {
     const before = b.el.outerHTML;
     applyAxes({ contrast: "high", density: "compact", lite: "on", fs: "xl" });
     const root = document.documentElement;
-    expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual(["high", "compact", "on", "xl"]);
+    expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual([
+      "high",
+      "compact",
+      "on",
+      "xl",
+    ]);
     expect(b.el.outerHTML).toBe(before);
     applyAxes({ contrast: "normal", density: "comfortable", lite: "auto", fs: "m" });
     expect(root.dataset.contrast).toBe("normal");
@@ -624,7 +774,8 @@ describe("Tactile: contrast (WCAG)", () => {
     it(`${name}: text stays readable on both key-face colours (keys, buttons, chips, history items)`, () => {
       const min = high ? 7 : 4.5;
       for (const face of [s.keyHi, s.keyLo]) {
-        for (const fg of ["ink", "ink2", "accent", "danger"] as const) expect(ratio(t[fg], face), `${name}: ${fg} ${t[fg]} on key ${face}`).toBeGreaterThanOrEqual(min);
+        for (const fg of ["ink", "ink2", "accent", "danger"] as const)
+          expect(ratio(t[fg], face), `${name}: ${fg} ${t[fg]} on key ${face}`).toBeGreaterThanOrEqual(min);
       }
       // text on the soft (selected) tint and on the inset surface
       expect(ratio(t.ink2, t.soft)).toBeGreaterThanOrEqual(min);
@@ -641,7 +792,10 @@ describe("Tactile: contrast (WCAG)", () => {
       const mix = (a: string, b: string, k: number): string => {
         const pa = parseInt(a.slice(1), 16);
         const pb = parseInt(b.slice(1), 16);
-        const ch = (sh: number): string => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k).toString(16).padStart(2, "0");
+        const ch = (sh: number): string =>
+          Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k)
+            .toString(16)
+            .padStart(2, "0");
         return "#" + ch(16) + ch(8) + ch(0);
       };
       const top = mix(t.accent, "#ffffff", high ? 0 : 0.12);
@@ -651,14 +805,32 @@ describe("Tactile: contrast (WCAG)", () => {
   }
 
   it("shades are plain #rrggbb colours and the swatch (style picker) equals the pack colours", () => {
-    for (const s of [tactileShades.light, tactileShades.dark, tactileShades.contrastHigh.light, tactileShades.contrastHigh.dark]) for (const v of Object.values(s)) expect(v).toMatch(/^#[0-9a-f]{6}$/);
+    for (const s of [
+      tactileShades.light,
+      tactileShades.dark,
+      tactileShades.contrastHigh.light,
+      tactileShades.contrastHigh.dark,
+    ])
+      for (const v of Object.values(s)) expect(v).toMatch(/^#[0-9a-f]{6}$/);
     const sw = STYLE_META.tactile.swatch;
-    expect(sw.light).toEqual({ bg: tactileTokens.light.bg, accent: tactileTokens.light.accent, key: tactileShades.light.keyHi });
-    expect(sw.dark).toEqual({ bg: tactileTokens.dark.bg, accent: tactileTokens.dark.accent, key: tactileShades.dark.keyHi });
+    expect(sw.light).toEqual({
+      bg: tactileTokens.light.bg,
+      accent: tactileTokens.light.accent,
+      key: tactileShades.light.keyHi,
+    });
+    expect(sw.dark).toEqual({
+      bg: tactileTokens.dark.bg,
+      accent: tactileTokens.dark.accent,
+      key: tactileShades.dark.keyHi,
+    });
   });
 
   it("negative: the gate rejects a pale accent and weak high-contrast secondary text in this pack's tokens", () => {
-    const bad = { ...tactileTokens, light: { ...tactileTokens.light, accent: "#ff9254" }, contrastHigh: { ...tactileTokens.contrastHigh, dark: { ...tactileTokens.contrastHigh.dark, ink2: "#777777" } } };
+    const bad = {
+      ...tactileTokens,
+      light: { ...tactileTokens.light, accent: "#ff9254" },
+      contrastHigh: { ...tactileTokens.contrastHigh, dark: { ...tactileTokens.contrastHigh.dark, ink2: "#777777" } },
+    };
     const v = checkTokens(bad);
     expect(v.some((x) => x.startsWith("light:") && x.includes("accent"))).toBe(true);
     expect(v.some((x) => x.startsWith("contrastHigh.dark:") && x.includes("ink2"))).toBe(true);
@@ -666,7 +838,12 @@ describe("Tactile: contrast (WCAG)", () => {
 });
 
 describe("Tactile: tokens.ts and pack.css agree", () => {
-  const sets = [tactileTokens.light, tactileTokens.dark, tactileTokens.contrastHigh.light, tactileTokens.contrastHigh.dark];
+  const sets = [
+    tactileTokens.light,
+    tactileTokens.dark,
+    tactileTokens.contrastHigh.light,
+    tactileTokens.contrastHigh.dark,
+  ];
 
   it("only #rrggbb colours and every token name in every set", () => {
     for (const set of sets) {
@@ -677,19 +854,35 @@ describe("Tactile: tokens.ts and pack.css agree", () => {
 
   it("pack.css repeats exactly these colours and declares every token variable; dark and high-contrast blocks exist", () => {
     const css = rawCss().toLowerCase();
-    for (const set of sets) for (const n of TOKEN_NAMES) expect(css, `${n} ${set[n]}`).toContain(`${TOKEN_VARS[n]}: ${set[n]}`);
-    for (const needle of ['[data-contrast="high"]', '[data-theme="dark"]', '[data-theme="light"]', "prefers-color-scheme: dark"]) expect(css).toContain(needle);
+    for (const set of sets)
+      for (const n of TOKEN_NAMES) expect(css, `${n} ${set[n]}`).toContain(`${TOKEN_VARS[n]}: ${set[n]}`);
+    for (const needle of [
+      '[data-contrast="high"]',
+      '[data-theme="dark"]',
+      '[data-theme="light"]',
+      "prefers-color-scheme: dark",
+    ])
+      expect(css).toContain(needle);
   });
 
   it("pack.css shade variables match the shades in tokens.ts", () => {
     const css = rawCss().toLowerCase();
-    for (const s of [tactileShades.light, tactileShades.dark, tactileShades.contrastHigh.light, tactileShades.contrastHigh.dark]) {
+    for (const s of [
+      tactileShades.light,
+      tactileShades.dark,
+      tactileShades.contrastHigh.light,
+      tactileShades.contrastHigh.dark,
+    ]) {
       expect(css).toContain(`--hi: ${s.hi}; --lo: ${s.lo}; --key-hi: ${s.keyHi}; --key-lo: ${s.keyLo}`);
     }
   });
 
   it("high contrast is at least as strong as normal for secondary text", () => {
-    expect(ratio(tactileTokens.contrastHigh.light.ink2, tactileTokens.contrastHigh.light.bg)).toBeGreaterThanOrEqual(ratio(tactileTokens.light.ink2, tactileTokens.light.bg));
-    expect(ratio(tactileTokens.contrastHigh.dark.ink2, tactileTokens.contrastHigh.dark.bg)).toBeGreaterThanOrEqual(ratio(tactileTokens.dark.ink2, tactileTokens.dark.bg));
+    expect(ratio(tactileTokens.contrastHigh.light.ink2, tactileTokens.contrastHigh.light.bg)).toBeGreaterThanOrEqual(
+      ratio(tactileTokens.light.ink2, tactileTokens.light.bg),
+    );
+    expect(ratio(tactileTokens.contrastHigh.dark.ink2, tactileTokens.contrastHigh.dark.bg)).toBeGreaterThanOrEqual(
+      ratio(tactileTokens.dark.ink2, tactileTokens.dark.bg),
+    );
   });
 });

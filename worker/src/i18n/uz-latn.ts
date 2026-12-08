@@ -43,7 +43,8 @@ export const uzLatn: Messages = {
 
   err_syntax: "⚠️ {pos}-oʻrin yaqinida sintaksis xatosi bor. Qavslar va amallarni tekshiring.",
   err_div0: "⚠️ Nolga boʻlish mumkin emas.",
-  err_domain: "⚠️ Bu qiymat funksiyaning aniqlanish sohasidan tashqarida (masalan, manfiy sonning ildizi yoki nolning logarifmi).",
+  err_domain:
+    "⚠️ Bu qiymat funksiyaning aniqlanish sohasidan tashqarida (masalan, manfiy sonning ildizi yoki nolning logarifmi).",
   err_overflow: "⚠️ Natija koʻrsatish uchun juda katta.",
   err_unknown: "⚠️ “{name}” nimaligini bilmayman. Funksiya, birlik yoki valyuta yozilishini tekshiring.",
   err_too_long: "⚠️ Ifoda juda uzun. Iltimos, qisqartiring.",
@@ -66,7 +67,8 @@ export const uzLatn: Messages = {
     "✅ Qurilmalar oʻrtasida sinxronlanadigan tarix\n" +
     "✅ Cheksiz tarix\n" +
     "✅ Kengaytirilgan birliklar va valyutalar",
-  pro_price: "💳 Narxi: 30 kun uchun {stars} ⭐ Telegram Stars. Toʻlovni Telegram amalga oshiradi, obuna avtomatik yangilanadi.",
+  pro_price:
+    "💳 Narxi: 30 kun uchun {stars} ⭐ Telegram Stars. Toʻlovni Telegram amalga oshiradi, obuna avtomatik yangilanadi.",
   pro_active: "✅ Pro obunangiz {date} gacha faol.",
   pro_required: "🔒 Bu imkoniyat TezCalc Pro tarkibida. Batafsil maʼlumot: /pro.",
   pro_thanks: "🎉 Rahmat! Pro faollashtirildi. Bosqichma-bosqich yechim, grafiklar va cheksiz tarixdan foydalaning.",
@@ -149,7 +151,8 @@ export const uzLatn: Messages = {
   cmd_deleteme: "Maʼlumotlarimni oʻchirish",
 
   bot_name: "TezCalc: Kalkulyator",
-  bot_short_description: "Matematika, foiz, birlik, valyuta va kredit uchun tezkor kalkulyator. Inlayn rejimda va istalgan chatda ishlaydi.",
+  bot_short_description:
+    "Matematika, foiz, birlik, valyuta va kredit uchun tezkor kalkulyator. Inlayn rejimda va istalgan chatda ishlaydi.",
   bot_description:
     "TezCalc — Telegram ichidagi tezkor kalkulyator. Ifodani yuboring va javobni darhol oling. " +
     "Foizlar, birlik va valyuta konvertatsiyasi, kredit toʻlovlari. Chatda, inlayn rejimda (@tezcalc_bot) va mehmon rejimi orqali istalgan guruhda ishlaydi. " +
@@ -162,22 +165,27 @@ export const uzLatn: Messages = {
     "/help · /privacy · /terms",
 
   // calc template (command handlers)
-  not_math_hint: "🤔 Bu hisob-kitobga oʻxshamaydi. <code>12*(3+4)</code> yoki <code>100 km to mi</code> kabi ifoda yuboring. Batafsil: /help.",
+  not_math_hint:
+    "🤔 Bu hisob-kitobga oʻxshamaydi. <code>12*(3+4)</code> yoki <code>100 km to mi</code> kabi ifoda yuboring. Batafsil: /help.",
   settings_history: "🕘 Hisob-kitoblar tarixini saqlash",
   btn_on: "Yoqilgan",
   btn_off: "Oʻchiq",
   loan_schedule_title: "📅 Dastlabki {n} oy",
   loan_row_legend: "oy. toʻlov = asosiy qarz + foiz → qoldiq",
-  vat_help: "<b>🧾 QQS kalkulyatori</b>\n<code>/vat 1000000</code> — summaga 12% QQS qoʻshiladi.\n<code>/vat 1120000 remove</code> — summa ichidan QQS ajratiladi.\n<code>/vat 1000000 15</code> — boshqa stavka (foizda).",
+  vat_help:
+    "<b>🧾 QQS kalkulyatori</b>\n<code>/vat 1000000</code> — summaga 12% QQS qoʻshiladi.\n<code>/vat 1120000 remove</code> — summa ichidan QQS ajratiladi.\n<code>/vat 1000000 15</code> — boshqa stavka (foizda).",
   vat_label_net: "QQSsiz summa",
   vat_label_vat: "QQS",
   vat_label_gross: "QQS bilan summa",
-  widget_unavailable: "⚠️ Vidjetni faqat bot bilan shaxsiy chatda yuborish mumkin va u hozir mavjud boʻlmasligi mumkin.",
-  symbolic_help: "<b>🧠 Bosqichma-bosqich yechim (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — tenglama yoki ifoda.\n<code>/derive x^3*sin(x)</code> — hosila.\n<code>/integrate x*e^x</code> — aniqmas integral.",
+  widget_unavailable:
+    "⚠️ Vidjetni faqat bot bilan shaxsiy chatda yuborish mumkin va u hozir mavjud boʻlmasligi mumkin.",
+  symbolic_help:
+    "<b>🧠 Bosqichma-bosqich yechim (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — tenglama yoki ifoda.\n<code>/derive x^3*sin(x)</code> — hosila.\n<code>/integrate x*e^x</code> — aniqmas integral.",
   err_parse: "⚠️ Ifodani oʻqiy olmadim. Qavslar va amallarni tekshiring.",
   err_unsupported: "⚠️ Bu turdagi masalani hozircha yecha olmayman.",
   err_too_complex: "⚠️ Bu chat uchun juda murakkab. Mini ilovada oching.",
-  deleteme_payments_note: "Toʻlov yozuvlari va Pro muddatingiz saqlanadi: ular pulni qaytarish va hisob-kitob uchun kerak.",
+  deleteme_payments_note:
+    "Toʻlov yozuvlari va Pro muddatingiz saqlanadi: ular pulni qaytarish va hisob-kitob uchun kerak.",
   cmd_vat: "QQS kalkulyatori",
   cmd_solve: "Bosqichli yechim (Pro)",
   cmd_derive: "Hosila, bosqichlab (Pro)",

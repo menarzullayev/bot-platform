@@ -14,7 +14,13 @@ import { differentiate } from "./deriv";
 import { integrateExpr } from "./integ";
 import { compileFast, integrateNumeric, sampleFunction } from "./numeric";
 import { simplifyStrict, type SimplifyOptions } from "./simplify";
-import { solveEquationNode, solveSystemNodes, parseExpression, type EquationSolution, type SystemSolution } from "./solve";
+import {
+  solveEquationNode,
+  solveSystemNodes,
+  parseExpression,
+  type EquationSolution,
+  type SystemSolution,
+} from "./solve";
 import { toText } from "./text";
 import { fail, SymbolicError, type Failure, type Step } from "./types";
 
@@ -23,7 +29,15 @@ export { STEP_RULES, MAX_NODES } from "./types";
 export type SymbolicResult<T> = ({ ok: true } & T) | Failure;
 export { toText, type TextOptions } from "./text";
 export { STEP_LABELS, stepLabel, renderSteps, escapeHtml, type StepLabel } from "./labels";
-export { compileFast, sampleFunction, autoRange, toSegments, integrateNumeric, type Sampled, type NumericIntegral } from "./numeric";
+export {
+  compileFast,
+  sampleFunction,
+  autoRange,
+  toSegments,
+  integrateNumeric,
+  type Sampled,
+  type NumericIntegral,
+} from "./numeric";
 export type { Root, EquationSolution, SystemSolution } from "./solve";
 export type { ArithOptions, ArithOutcome } from "./arith";
 export { parseExpression } from "./solve";
@@ -51,23 +65,49 @@ export function simplify(ast: Node | string, opts?: SimplifyOptions): Node {
   }
 }
 
-export type DerivativeResult = SymbolicResult<{ result: Node; text: string; expression: Node; steps: Step[]; truncated: boolean }>;
+export type DerivativeResult = SymbolicResult<{
+  result: Node;
+  text: string;
+  expression: Node;
+  steps: Step[];
+  truncated: boolean;
+}>;
 
 /** d/dvariable of an expression with a step trace. */
 export function derivative(ast: Node | string, variable = "x"): DerivativeResult {
   return guard(() => {
     const r = differentiate(parseExpression(ast), variable);
-    return { ok: true as const, result: r.result, text: toText(r.result), expression: r.expression, steps: r.steps, truncated: r.truncated };
+    return {
+      ok: true as const,
+      result: r.result,
+      text: toText(r.result),
+      expression: r.expression,
+      steps: r.steps,
+      truncated: r.truncated,
+    };
   });
 }
 
-export type IntegralResult = SymbolicResult<{ result: Node; antiderivative: Node; text: string; expression: Node; steps: Step[] }>;
+export type IntegralResult = SymbolicResult<{
+  result: Node;
+  antiderivative: Node;
+  text: string;
+  expression: Node;
+  steps: Step[];
+}>;
 
 /** Indefinite integral (result includes "+ C"); { ok: false, error: 'unsupported' } when no rule applies. */
 export function integrate(ast: Node | string, variable = "x"): IntegralResult {
   return guard(() => {
     const r = integrateExpr(parseExpression(ast), variable);
-    return { ok: true as const, result: r.result, antiderivative: r.antiderivative, text: `${toText(r.antiderivative)} + C`, expression: r.expression, steps: r.steps };
+    return {
+      ok: true as const,
+      result: r.result,
+      antiderivative: r.antiderivative,
+      text: `${toText(r.antiderivative)} + C`,
+      expression: r.expression,
+      steps: r.steps,
+    };
   });
 }
 
@@ -120,7 +160,14 @@ export function definiteIntegral(ast: Node | string, a: Bound, b: Bound, variabl
       let exact: Node | null = null;
       try {
         const diff = simplifyStrict(
-          { type: "binary", op: "-", left: substitute(r.antiderivative, variable, nodeB), right: substitute(r.antiderivative, variable, nodeA), pos: 0, end: 0 },
+          {
+            type: "binary",
+            op: "-",
+            left: substitute(r.antiderivative, variable, nodeB),
+            right: substitute(r.antiderivative, variable, nodeA),
+            pos: 0,
+            end: 0,
+          },
           { check: false },
         );
         exact = diff;
@@ -137,13 +184,18 @@ export function definiteIntegral(ast: Node | string, a: Bound, b: Bound, variabl
       const agree = finiteNum && Math.abs(A - num.value) <= 1e-6 * Math.max(1, Math.abs(num.value));
       if (agree || (!finiteNum || !num.converged ? noPoles(f, fa, fb) : false)) {
         const value = analytic.value.nd > 20 ? analytic.value.roundSig(20) : analytic.value;
-        const steps: Step[] = [...analytic.steps, { rule: "arith", before: `F(${toText(nodeB)}) − F(${toText(nodeA)})`, after: value.toString() }];
+        const steps: Step[] = [
+          ...analytic.steps,
+          { rule: "arith", before: `F(${toText(nodeB)}) − F(${toText(nodeA)})`, after: value.toString() },
+        ];
         return {
           ok: true as const,
           value: value.toString(),
           method: "analytic" as const,
           antiderivative: analytic.F,
-          ...(analytic.exact !== null && toText(analytic.exact).length < 80 ? { exact: analytic.exact, exactText: toText(analytic.exact) } : {}),
+          ...(analytic.exact !== null && toText(analytic.exact).length < 80
+            ? { exact: analytic.exact, exactText: toText(analytic.exact) }
+            : {}),
           steps,
         };
       }
@@ -153,7 +205,14 @@ export function definiteIntegral(ast: Node | string, a: Bound, b: Bound, variabl
       ok: true as const,
       value: numberText(num.value),
       method: "numeric" as const,
-      steps: [{ rule: "arith" as const, before: `∫ ${toText(expr)} d${variable}  [${toText(nodeA)}, ${toText(nodeB)}]`, after: numberText(num.value), note: "Gauss–Kronrod" }],
+      steps: [
+        {
+          rule: "arith" as const,
+          before: `∫ ${toText(expr)} d${variable}  [${toText(nodeA)}, ${toText(nodeB)}]`,
+          after: numberText(num.value),
+          note: "Gauss–Kronrod",
+        },
+      ],
     };
   });
 }
@@ -175,7 +234,10 @@ export function solveEquation(input: Node | string, variable = "x"): SymbolicRes
 }
 
 /** Solve a 2x2 linear system by Cramer's rule: solveSystem(['2x+3y=7','x-y=1']). */
-export function solveSystem(equations: Array<Node | string>, variables?: [string, string]): SymbolicResult<SystemSolution> {
+export function solveSystem(
+  equations: Array<Node | string>,
+  variables?: [string, string],
+): SymbolicResult<SystemSolution> {
   return guard(() => ({ ok: true as const, ...solveSystemNodes(equations, variables) }));
 }
 
@@ -183,4 +245,3 @@ export function solveSystem(equations: Array<Node | string>, variables?: [string
 export function explainArithmetic(ast: Node | string, opts: ArithOptions = {}): SymbolicResult<ArithOutcome> {
   return guard(() => ({ ok: true as const, ...explainArithmeticNode(parseExpression(ast), opts) }));
 }
-

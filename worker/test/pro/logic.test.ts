@@ -57,7 +57,19 @@ describe("payload", () => {
   });
 
   it("rejects malformed payloads", () => {
-    for (const bad of ["", "pro:b1:5", "pro:b1:5:v2", "xyz:b1:5:v1", "pro::5:v1", "pro:b1:-5:v1", "pro:b1:0:v1", "pro:b1:5:v1:x", null, 7, undefined]) {
+    for (const bad of [
+      "",
+      "pro:b1:5",
+      "pro:b1:5:v2",
+      "xyz:b1:5:v1",
+      "pro::5:v1",
+      "pro:b1:-5:v1",
+      "pro:b1:0:v1",
+      "pro:b1:5:v1:x",
+      null,
+      7,
+      undefined,
+    ]) {
       expect(parsePayload(bad)).toBeNull();
     }
   });
@@ -185,23 +197,42 @@ describe("processSuccessfulPayment", () => {
   it("first payment uses Telegram's expiry; renewal extends and is flagged", async () => {
     const db = new FakeDb();
     const a = await processSuccessfulPayment(db, {
-      botId: "b1", fromId: 5, now: NOW,
+      botId: "b1",
+      fromId: 5,
+      now: NOW,
       sp: sp({ is_recurring: true, is_first_recurring: true, subscription_expiration_date: NOW + PERIOD }),
     });
-    expect(a).toMatchObject({ ok: true, granted: true, renewal: false, kind: "subscription_first", proUntil: NOW + PERIOD });
+    expect(a).toMatchObject({
+      ok: true,
+      granted: true,
+      renewal: false,
+      kind: "subscription_first",
+      proUntil: NOW + PERIOD,
+    });
     const later = NOW + PERIOD;
     const b = await processSuccessfulPayment(db, {
-      botId: "b1", fromId: 5, now: later,
+      botId: "b1",
+      fromId: 5,
+      now: later,
       sp: sp({ telegram_payment_charge_id: "ch2", is_recurring: true, subscription_expiration_date: later + PERIOD }),
     });
-    expect(b).toMatchObject({ ok: true, granted: true, renewal: true, kind: "subscription_renewal", proUntil: later + PERIOD });
+    expect(b).toMatchObject({
+      ok: true,
+      granted: true,
+      renewal: true,
+      kind: "subscription_renewal",
+      proUntil: later + PERIOD,
+    });
   });
 
   it("without an expiry date the period extends from the end of active Pro", async () => {
     const db = new FakeDb();
     await processSuccessfulPayment(db, { botId: "b1", fromId: 5, now: NOW, sp: sp() });
     const r = await processSuccessfulPayment(db, {
-      botId: "b1", fromId: 5, now: NOW + 10 * DAY, sp: sp({ telegram_payment_charge_id: "ch2" }),
+      botId: "b1",
+      fromId: 5,
+      now: NOW + 10 * DAY,
+      sp: sp({ telegram_payment_charge_id: "ch2" }),
     });
     expect(r).toMatchObject({ ok: true, proUntil: NOW + 2 * PERIOD });
   });
@@ -210,7 +241,12 @@ describe("processSuccessfulPayment", () => {
     const db = new FakeDb();
     await processSuccessfulPayment(db, { botId: "b1", fromId: 5, now: NOW, sp: sp() });
     const later = NOW + PERIOD + 20 * DAY;
-    const r = await processSuccessfulPayment(db, { botId: "b1", fromId: 5, now: later, sp: sp({ telegram_payment_charge_id: "ch2" }) });
+    const r = await processSuccessfulPayment(db, {
+      botId: "b1",
+      fromId: 5,
+      now: later,
+      sp: sp({ telegram_payment_charge_id: "ch2" }),
+    });
     expect(r).toMatchObject({ ok: true, proUntil: later + PERIOD });
   });
 

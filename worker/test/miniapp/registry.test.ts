@@ -52,7 +52,9 @@ describe("style registry: ids, availability, fallback", () => {
   it("listStyles reports availability per style (picker shows the unavailable ones with a badge)", () => {
     const list = reg.listStyles();
     expect(list.map((s: any) => s.meta.id)).toEqual([...reg.STYLE_IDS]);
-    expect(Object.fromEntries(list.map((s: any) => [s.meta.id, s.available]))).toEqual(Object.fromEntries([...reg.STYLE_IDS].map((id: string) => [id, id === "fintech"])));
+    expect(Object.fromEntries(list.map((s: any) => [s.meta.id, s.available]))).toEqual(
+      Object.fromEntries([...reg.STYLE_IDS].map((id: string) => [id, id === "fintech"])),
+    );
     for (const s of list) expect(s.meta.swatch.light.bg).toMatch(/^#[0-9a-f]{6}$/);
     expect(reg.isAvailable("fintech")).toBe(true);
     expect(reg.isAvailable("tactile")).toBe(false);
@@ -141,7 +143,10 @@ describe("style registry: applyStyle", () => {
     expect(first.isConnected).toBe(false);
     expect(links()[0].getAttribute("href")).toBe("/app/pack-template.css");
     expect(document.documentElement.getAttribute("data-style")).toBe("techno");
-    expect(seen).toEqual([["fintech", null], ["techno", "fintech"]]);
+    expect(seen).toEqual([
+      ["fintech", null],
+      ["techno", "fintech"],
+    ]);
     expect(reg.currentKit()).toBe(template.kit);
   });
 
@@ -172,7 +177,9 @@ describe("style registry: applyStyle", () => {
     await applyLoaded(fintech);
     const pa = reg.applyStyle(template); // loading ...
     const stale = links().at(-1) as HTMLLinkElement;
-    const pb = reg.applyStyle(fintech.kit ? { ...fintech, cssHref: "/app/pack-other.css", meta: { ...fintech.meta } } : fintech);
+    const pb = reg.applyStyle(
+      fintech.kit ? { ...fintech, cssHref: "/app/pack-other.css", meta: { ...fintech.meta } } : fintech,
+    );
     const winner = links().at(-1) as HTMLLinkElement;
     winner.dispatchEvent(new Event("load"));
     await pb;

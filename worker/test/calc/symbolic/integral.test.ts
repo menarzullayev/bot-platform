@@ -105,7 +105,8 @@ describe("integrate: table checked by differentiation", () => {
         for (const x of points(lo, hi, 4, 3)) {
           const v = f(x);
           const w = g(x);
-          if (Number.isFinite(v) && Number.isFinite(w)) expect(close(w, v, 1e-6), `${expr}: symbolic F' at ${x}: ${w} vs ${v}`).toBe(true);
+          if (Number.isFinite(v) && Number.isFinite(w))
+            expect(close(w, v, 1e-6), `${expr}: symbolic F' at ${x}: ${w} vs ${v}`).toBe(true);
         }
       }
     });

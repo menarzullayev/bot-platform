@@ -104,7 +104,13 @@ describe("edge cases", () => {
     }
   });
   it("assignments are not supported", () => {
-    const r = derivative({ type: "assign", name: "y", value: { type: "ident", name: "x", pos: 0, end: 1 }, pos: 0, end: 3 });
+    const r = derivative({
+      type: "assign",
+      name: "y",
+      value: { type: "ident", name: "x", pos: 0, end: 1 },
+      pos: 0,
+      end: 3,
+    });
     expect(r.ok).toBe(false);
   });
   it("derivative with respect to a variable that does not occur is 0", () => {
@@ -118,7 +124,41 @@ describe("edge cases", () => {
   });
 });
 
-const ALPHABET = ["x", "y", "1", "2", "0.5", "+", "-", "*", "/", "^", "(", ")", "sin", "cos", "ln", "sqrt", "e", "pi", "=", ",", " ", "!", "%", "abs", "foo", "mod", "²", "√", "e^x", "x^2", "1/x", ".", "ln(x)"];
+const ALPHABET = [
+  "x",
+  "y",
+  "1",
+  "2",
+  "0.5",
+  "+",
+  "-",
+  "*",
+  "/",
+  "^",
+  "(",
+  ")",
+  "sin",
+  "cos",
+  "ln",
+  "sqrt",
+  "e",
+  "pi",
+  "=",
+  ",",
+  " ",
+  "!",
+  "%",
+  "abs",
+  "foo",
+  "mod",
+  "²",
+  "√",
+  "e^x",
+  "x^2",
+  "1/x",
+  ".",
+  "ln(x)",
+];
 
 describe("fuzz: nothing throws, every call returns a well-formed result", () => {
   it("random expression strings through every entry point", () => {

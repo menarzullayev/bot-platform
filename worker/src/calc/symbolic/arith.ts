@@ -118,19 +118,34 @@ function isRedex(n: Node): boolean {
     case "call":
       return n.args.every(isLeaf);
     case "binary":
-      if ((n.op === "+" || n.op === "-") && n.right.type === "postfix" && n.right.op === "percent") return isLeaf(n.left) && isLeaf(n.right.arg);
+      if ((n.op === "+" || n.op === "-") && n.right.type === "postfix" && n.right.op === "percent")
+        return isLeaf(n.left) && isLeaf(n.right.arg);
       return isLeaf(n.left) && isLeaf(n.right);
     default:
       return false;
   }
 }
 
-function collect(n: Node, depth: number, path: number[], out: Cand[], counter: { i: number }, skipPercent: boolean): void {
+function collect(
+  n: Node,
+  depth: number,
+  path: number[],
+  out: Cand[],
+  counter: { i: number },
+  skipPercent: boolean,
+): void {
   const ch = children(n);
-  const isPercentRedexParent = n.type === "binary" && (n.op === "+" || n.op === "-") && n.right.type === "postfix" && n.right.op === "percent" && isLeaf(n.left) && isLeaf(n.right.arg);
+  const isPercentRedexParent =
+    n.type === "binary" &&
+    (n.op === "+" || n.op === "-") &&
+    n.right.type === "postfix" &&
+    n.right.op === "percent" &&
+    isLeaf(n.left) &&
+    isLeaf(n.right.arg);
   if (!isPercentRedexParent) {
     ch.forEach(([c, extra], i) => {
-      const sp = n.type === "binary" && (n.op === "+" || n.op === "-") && i === 1 && c.type === "postfix" && c.op === "percent";
+      const sp =
+        n.type === "binary" && (n.op === "+" || n.op === "-") && i === 1 && c.type === "postfix" && c.op === "percent";
       collect(c, depth + extra, [...path, i], out, counter, sp);
     });
   }
@@ -226,7 +241,12 @@ export function explainArithmeticNode(input: Node, opts: ArithOptions = {}): Ari
   const found = new Map<string, Decimal>();
   const withConsts = replaceConstants(cur, found, P);
   if (found.size > 0) {
-    const note = [...found.entries()].map(([k, v]) => `${k === "pi" ? "π" : k === "tau" ? "τ" : k === "phi" ? "φ" : k} ≈ ${v.roundSig(Math.min(digits, 10)).toString()}`).join(", ");
+    const note = [...found.entries()]
+      .map(
+        ([k, v]) =>
+          `${k === "pi" ? "π" : k === "tau" ? "τ" : k === "phi" ? "φ" : k} ≈ ${v.roundSig(Math.min(digits, 10)).toString()}`,
+      )
+      .join(", ");
     steps.push({ rule: "arith", before: show(cur), after: show(withConsts), note });
     cur = withConsts;
   }

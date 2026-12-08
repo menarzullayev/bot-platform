@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { definiteIntegral, derivative, explainArithmetic, integrate, renderSteps, sampleFunction, simplify, solveEquation, solveSystem, parseExpression } from "../../../src/calc";
+import {
+  definiteIntegral,
+  derivative,
+  explainArithmetic,
+  integrate,
+  renderSteps,
+  sampleFunction,
+  simplify,
+  solveEquation,
+  solveSystem,
+  parseExpression,
+} from "../../../src/calc";
 
 // Typical bot / Mini App requests. Target on the bot server: < 5 ms per call (limits here are looser for slow CI).
 const OPS: Array<[string, () => unknown]> = [

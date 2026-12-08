@@ -126,7 +126,9 @@ const DEFAULTS: SettingsRow = {
 
 async function loadUser(db: Db, botId: string, userId: number): Promise<SettingsRow> {
   const row = await db
-    .prepare("SELECT lang, angle, digits, keep_history, pro_until, style, contrast, density, lite, fs FROM users WHERE bot_id = ? AND user_id = ?")
+    .prepare(
+      "SELECT lang, angle, digits, keep_history, pro_until, style, contrast, density, lite, fs FROM users WHERE bot_id = ? AND user_id = ?",
+    )
     .bind(botId, userId)
     .first<SettingsRow>();
   return row ?? DEFAULTS;
@@ -226,7 +228,9 @@ async function createInvoice(a: {
   publicBaseUrl?: string | null;
 }): Promise<string> {
   const title = plainText(t(a.lang, "pro_title")).slice(0, 32);
-  const description = plainText(t(a.lang, "pro_features")).replace(/\s*\n\s*/g, ", ").slice(0, 255);
+  const description = plainText(t(a.lang, "pro_features"))
+    .replace(/\s*\n\s*/g, ", ")
+    .slice(0, 255);
   const body = {
     title,
     description,
@@ -272,7 +276,12 @@ async function createInvoice(a: {
 }
 
 /** Entry point for every /api/app/* request. Never throws: every failure is a JSON error response. */
-export async function handleAppApi(req: Request, env: Env, deps: PlatformDeps = {}, ctx?: WaitUntil): Promise<Response> {
+export async function handleAppApi(
+  req: Request,
+  env: Env,
+  deps: PlatformDeps = {},
+  ctx?: WaitUntil,
+): Promise<Response> {
   try {
     return await route(req, env, deps, ctx);
   } catch (e) {
@@ -289,7 +298,8 @@ async function route(req: Request, env: Env, deps: PlatformDeps, ctx?: WaitUntil
   const botId = m[1];
   const action = m[2] as Action;
   const allowed: readonly string[] = ACTIONS[action];
-  if (!allowed.includes(req.method)) throw new HttpError(405, "method_not_allowed", undefined, { allow: allowed.join(", ") });
+  if (!allowed.includes(req.method))
+    throw new HttpError(405, "method_not_allowed", undefined, { allow: allowed.join(", ") });
 
   const db: Db = deps.db ?? (env.DB as unknown as Db);
   const nowMs = (deps.nowMs ?? Date.now)();
@@ -304,7 +314,13 @@ async function route(req: Request, env: Env, deps: PlatformDeps, ctx?: WaitUntil
     const rates = await loadRates(db);
     if (!rates) throw new HttpError(503, "no_rates");
     return json(
-      { base: rates.base, rates: rates.rates, updated_at: rates.updatedAt, source: rates.source ?? null, stale: isStale(rates, now) },
+      {
+        base: rates.base,
+        rates: rates.rates,
+        updated_at: rates.updatedAt,
+        source: rates.source ?? null,
+        stale: isStale(rates, now),
+      },
       200,
       { "cache-control": "public, max-age=300" },
     );
@@ -313,9 +329,12 @@ async function route(req: Request, env: Env, deps: PlatformDeps, ctx?: WaitUntil
   // DEC-013: in light mode the expensive writes are refused before any auth/HMAC/D1 work is spent on them.
   // Writes other than cards use the free in-memory level (refreshed off-path by index.ts); card creation is rare and
   // expensive, so it awaits a fresh-enough total.
-  const level: DegradeLevel = action === "card" ? await getDegradation(db, now, config) : peekDegradation(db, now, config);
+  const level: DegradeLevel =
+    action === "card" ? await getDegradation(db, now, config) : peekDegradation(db, now, config);
   const degradedOut = (): HttpError =>
-    new HttpError(503, "degraded", "light mode: this feature is temporarily off", { "retry-after": String(secondsUntilReset(now)) });
+    new HttpError(503, "degraded", "light mode: this feature is temporarily off", {
+      "retry-after": String(secondsUntilReset(now)),
+    });
   if (action === "card" && level >= 1) throw degradedOut();
   if (level >= 2 && (action === "settings" || (action === "history" && req.method === "POST"))) throw degradedOut();
 
@@ -324,7 +343,19 @@ async function route(req: Request, env: Env, deps: PlatformDeps, ctx?: WaitUntil
     throw new HttpError(429, "rate_limited", undefined, { "retry-after": "5" });
   }
   if (action === "card") {
-    return createCard({ req, db, botId, userId: auth.user.id, token: auth.token, config, level, now, nowMs, fetchFn: deps.fetchFn, ctx });
+    return createCard({
+      req,
+      db,
+      botId,
+      userId: auth.user.id,
+      token: auth.token,
+      config,
+      level,
+      now,
+      nowMs,
+      fetchFn: deps.fetchFn,
+      ctx,
+    });
   }
   const row = await loadUser(db, botId, auth.user.id);
   const isPro = row.pro_until > now;

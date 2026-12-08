@@ -28,7 +28,9 @@ export function packDirs(): string[] {
  * Packs covered by the contract and registry tests: built from the styles/ folders, so a style made with
  * `npm run new-style` is covered the moment it exists (the generator also adds its `vi.mock` line to contract.test.ts).
  */
-export const PACKS: ReadonlyArray<readonly [name: string, entry: string]> = packDirs().map((d) => [d, `styles/${d}/index.ts`] as const);
+export const PACKS: ReadonlyArray<readonly [name: string, entry: string]> = packDirs().map(
+  (d) => [d, `styles/${d}/index.ts`] as const,
+);
 
 /** [pack name, its StyleTokens, path of its pack.css under miniapp/src] for the contrast gate; tokens are the `*Tokens` export of tokens.ts. */
 export async function loadTokenPacks(): Promise<Array<readonly [string, any, string]>> {

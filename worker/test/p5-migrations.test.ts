@@ -29,7 +29,9 @@ describe("0004_cards_metrics.sql", () => {
 
   it("metrics_daily has day, bot_id, key, n and a composite primary key", () => {
     const db = new SqliteDb();
-    const cols = db.rows<{ name: string; type: string; notnull: number; pk: number; dflt_value: string | null }>("PRAGMA table_info(metrics_daily)");
+    const cols = db.rows<{ name: string; type: string; notnull: number; pk: number; dflt_value: string | null }>(
+      "PRAGMA table_info(metrics_daily)",
+    );
     expect(cols.map((c) => c.name)).toEqual(["day", "bot_id", "key", "n"]);
     expect(cols.filter((c) => c.pk > 0).map((c) => c.name)).toEqual(["day", "bot_id", "key"]);
     expect(cols.find((c) => c.name === "n")).toMatchObject({ type: "INTEGER", notnull: 1, dflt_value: "0" });
@@ -44,7 +46,10 @@ describe("0004_cards_metrics.sql", () => {
   it("the created_at index exists and serves the purge query", () => {
     const db = new SqliteDb();
     expect(db.rows<{ name: string }>("PRAGMA index_list(cards)").map((i) => i.name)).toContain("idx_cards_created");
-    const plan = db.rows<{ detail: string }>("EXPLAIN QUERY PLAN DELETE FROM cards WHERE created_at < 5").map((r) => r.detail).join(" ");
+    const plan = db
+      .rows<{ detail: string }>("EXPLAIN QUERY PLAN DELETE FROM cards WHERE created_at < 5")
+      .map((r) => r.detail)
+      .join(" ");
     expect(plan).toContain("idx_cards_created");
   });
 
@@ -59,7 +64,9 @@ describe("0004_cards_metrics.sql", () => {
   it("the composite key rejects a duplicate and the upsert form accumulates", () => {
     const db = new SqliteDb();
     db.exec("INSERT INTO metrics_daily (day, bot_id, key, n) VALUES ('2026-01-01','b','req',1)");
-    expect(() => db.exec("INSERT INTO metrics_daily (day, bot_id, key, n) VALUES ('2026-01-01','b','req',1)")).toThrow();
+    expect(() =>
+      db.exec("INSERT INTO metrics_daily (day, bot_id, key, n) VALUES ('2026-01-01','b','req',1)"),
+    ).toThrow();
     db.exec(
       "INSERT INTO metrics_daily (day, bot_id, key, n) VALUES ('2026-01-01','b','req',4) ON CONFLICT(day, bot_id, key) DO UPDATE SET n = n + excluded.n",
     );

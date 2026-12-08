@@ -6,7 +6,17 @@ import { flushMetrics, isValidKey } from "../src/metrics";
 import { calcTemplate, housekeeping } from "../src/templates/calc";
 import { parseCalcConfig } from "../src/templates/calc/config";
 import type { AppConfig } from "../src/env";
-import { ADMIN_TOKEN, BOT_ID, BOT_TOKEN, FakeCtx, MapCache, SqliteDb, dayOfSec, initDataFor, makePng } from "./p5-helpers";
+import {
+  ADMIN_TOKEN,
+  BOT_ID,
+  BOT_TOKEN,
+  FakeCtx,
+  MapCache,
+  SqliteDb,
+  dayOfSec,
+  initDataFor,
+  makePng,
+} from "./p5-helpers";
 import { TEST_KEY } from "./helpers";
 
 afterEach(() => setLogSink(null));
@@ -14,7 +24,13 @@ afterEach(() => setLogSink(null));
 const NOW = 1_763_726_400; // 2025-11-21 12:00 UTC
 const DAY = dayOfSec(NOW);
 const DAY_START = NOW - (NOW % 86_400);
-const APP: AppConfig = { appEnv: "local", publicBaseUrl: "https://example.test", logLevel: "info", initDataMaxAgeS: 3600, defaultLang: "en" };
+const APP: AppConfig = {
+  appEnv: "local",
+  publicBaseUrl: "https://example.test",
+  logLevel: "info",
+  initDataMaxAgeS: 3600,
+  defaultLang: "en",
+};
 
 const failingFetch = (async () => {
   throw new Error("network down");
@@ -29,10 +45,21 @@ const deps = (db: SqliteDb, botId = "tezcalc", now = NOW) => ({
   fetchFn: failingFetch,
 });
 
-const env = (db: SqliteDb) => ({ DB: db as unknown as D1Database, TOKEN_KEY: TEST_KEY, ADMIN_TOKEN, PUBLIC_BASE_URL: "https://example.test" }) as never;
+const env = (db: SqliteDb) =>
+  ({
+    DB: db as unknown as D1Database,
+    TOKEN_KEY: TEST_KEY,
+    ADMIN_TOKEN,
+    PUBLIC_BASE_URL: "https://example.test",
+  }) as never;
 
 const user = (db: SqliteDb, bot: string, id: number, updated: number | null) =>
-  db.exec("INSERT OR REPLACE INTO users (bot_id, user_id, created_at, updated_at) VALUES (?, ?, 1, ?)", bot, id, updated);
+  db.exec(
+    "INSERT OR REPLACE INTO users (bot_id, user_id, created_at, updated_at) VALUES (?, ?, 1, ?)",
+    bot,
+    id,
+    updated,
+  );
 const card = (db: SqliteDb, id: string, at: number) =>
   db.exec("INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, 'tezcalc', 1, x'00', ?)", id, at);
 const cardIds = (db: SqliteDb) => db.rows<{ id: string }>("SELECT id FROM cards ORDER BY id").map((r) => r.id);
@@ -205,7 +232,11 @@ describe("end to end: nothing identifying ever reaches metrics_daily", () => {
         );
         await worker.fetch(new Request(`https://example.test/api/app/${BOT_ID}/me`, { headers: h }), e, ctx);
         const c = await worker.fetch(
-          new Request(`https://example.test/api/app/${BOT_ID}/card`, { method: "POST", headers: { ...h, "content-type": "image/png" }, body: makePng() }),
+          new Request(`https://example.test/api/app/${BOT_ID}/card`, {
+            method: "POST",
+            headers: { ...h, "content-type": "image/png" },
+            body: makePng(),
+          }),
           e,
           ctx,
         );
@@ -231,7 +262,8 @@ describe("end to end: nothing identifying ever reaches metrics_daily", () => {
       expect(dump, secret).not.toContain(secret);
     }
     const keys = new Set(rows.map((r) => r.key));
-    for (const k of ["req", "app:open", "card:create", "card:view", "lang:ru", "style:glass", "au"]) expect(keys.has(k), k).toBe(true);
+    for (const k of ["req", "app:open", "card:create", "card:view", "lang:ru", "style:glass", "au"])
+      expect(keys.has(k), k).toBe(true);
     expect(db.metric(DAY, "tezcalc", "card:create") ?? db.metric(DAY, "-", "card:create")).toBe(3);
   });
 });

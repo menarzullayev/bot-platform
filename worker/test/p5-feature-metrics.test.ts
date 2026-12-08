@@ -5,7 +5,14 @@ import { describe, expect, it } from "vitest";
 import { dayOf, pendingEvents, pendingSum } from "../src/metrics";
 import { buildPayload } from "../src/pro";
 import { guest, harness, inline, setUser, text } from "./templates/calc/util";
-import { harness as proHarness, command as proCommand, callback as proCallback, successfulPayment, NOW as PRO_NOW, PERIOD } from "./pro/util";
+import {
+  harness as proHarness,
+  command as proCommand,
+  callback as proCallback,
+  successfulPayment,
+  NOW as PRO_NOW,
+  PERIOD,
+} from "./pro/util";
 
 const day = () => dayOf(Date.now());
 type H = ReturnType<typeof harness>;
@@ -140,4 +147,3 @@ describe("pro:view and pro:buy", () => {
     expect(pendingSum(h.db as never, day(), "pro:buy")).toBe(0);
   });
 });
-

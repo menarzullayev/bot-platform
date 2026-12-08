@@ -12,7 +12,11 @@ function brandUrl(base: string | null | undefined, file: string): string | null 
   return `${base.replace(/\/+$/, "")}/brand/${file}`;
 }
 
-export function invoicePhoto(base: string | null | undefined): { photo_url?: string; photo_width?: number; photo_height?: number } {
+export function invoicePhoto(base: string | null | undefined): {
+  photo_url?: string;
+  photo_width?: number;
+  photo_height?: number;
+} {
   const url = brandUrl(base, INVOICE_PHOTO.file);
   return url ? { photo_url: url, photo_width: INVOICE_PHOTO.width, photo_height: INVOICE_PHOTO.height } : {};
 }

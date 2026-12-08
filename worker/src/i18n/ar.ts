@@ -152,7 +152,8 @@ export const ar: Messages = {
   cmd_deleteme: "حذف بياناتي",
 
   bot_name: "TezCalc: آلة حاسبة",
-  bot_short_description: "آلة حاسبة سريعة للرياضيات والنسب والوحدات والعملات والقروض. تعمل في الوضع المضمّن وفي أي محادثة.",
+  bot_short_description:
+    "آلة حاسبة سريعة للرياضيات والنسب والوحدات والعملات والقروض. تعمل في الوضع المضمّن وفي أي محادثة.",
   bot_description:
     "TezCalc آلة حاسبة سريعة داخل تيليجرام. أرسل عملية حسابية واحصل على الجواب فورًا. " +
     "النسب المئوية، وتحويل الوحدات والعملات، وأقساط القروض. تعمل في المحادثة وفي الوضع المضمّن (@tezcalc_bot) وفي أي مجموعة عبر وضع الضيف. " +
@@ -165,18 +166,21 @@ export const ar: Messages = {
     "/help · /privacy · /terms",
 
   // calc template (command handlers)
-  not_math_hint: "🤔 لا يبدو هذا عملية حسابية. أرسل تعبيرًا مثل ⁦<code>12*(3+4)</code>⁩ أو ⁦<code>100 km to mi</code>⁩. التفاصيل: /help.",
+  not_math_hint:
+    "🤔 لا يبدو هذا عملية حسابية. أرسل تعبيرًا مثل ⁦<code>12*(3+4)</code>⁩ أو ⁦<code>100 km to mi</code>⁩. التفاصيل: /help.",
   settings_history: "🕘 حفظ سجل العمليات الحسابية",
   btn_on: "مفعّل",
   btn_off: "معطّل",
   loan_schedule_title: "📅 أول {n} أشهر",
   loan_row_legend: "الشهر. القسط = الأصل + الفائدة ← الرصيد",
-  vat_help: "<b>🧾 حاسبة ضريبة القيمة المضافة</b>\n⁦<code>/vat 1000000</code>⁩ — تضيف 12% ضريبة إلى المبلغ.\n⁦<code>/vat 1120000 remove</code>⁩ — تستخرج الضريبة من مبلغ شامل لها.\n⁦<code>/vat 1000000 15</code>⁩ — نسبة أخرى (بالمئة).",
+  vat_help:
+    "<b>🧾 حاسبة ضريبة القيمة المضافة</b>\n⁦<code>/vat 1000000</code>⁩ — تضيف 12% ضريبة إلى المبلغ.\n⁦<code>/vat 1120000 remove</code>⁩ — تستخرج الضريبة من مبلغ شامل لها.\n⁦<code>/vat 1000000 15</code>⁩ — نسبة أخرى (بالمئة).",
   vat_label_net: "المبلغ دون الضريبة",
   vat_label_vat: "الضريبة",
   vat_label_gross: "المبلغ مع الضريبة",
   widget_unavailable: "⚠️ يمكن إرسال الودجت فقط في محادثة خاصة مع البوت، وقد لا يكون متاحًا الآن.",
-  symbolic_help: "<b>🧠 حلول خطوة بخطوة (Pro)</b>\n⁦<code>/solve x^2-5x+6=0</code>⁩ — معادلة أو تعبير.\n⁦<code>/derive x^3*sin(x)</code>⁩ — مشتقة.\n⁦<code>/integrate x*e^x</code>⁩ — تكامل غير محدد.",
+  symbolic_help:
+    "<b>🧠 حلول خطوة بخطوة (Pro)</b>\n⁦<code>/solve x^2-5x+6=0</code>⁩ — معادلة أو تعبير.\n⁦<code>/derive x^3*sin(x)</code>⁩ — مشتقة.\n⁦<code>/integrate x*e^x</code>⁩ — تكامل غير محدد.",
   err_parse: "⚠️ تعذّرت قراءة التعبير. تحقّق من الأقواس والعمليات.",
   err_unsupported: "⚠️ لا أستطيع حل هذا النوع من المسائل بعد.",
   err_too_complex: "⚠️ هذا معقّد جدًا للمحادثة. افتحه في التطبيق المصغّر.",

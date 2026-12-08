@@ -4,7 +4,8 @@ import type { Env } from "../../src/env";
 import { CSP, assetPathFor } from "../../src/miniapp/static";
 import { setup } from "./util";
 
-const INDEX_HTML = '<!doctype html><html><body><div id="app"></div><script type="module" src="/app/main-ABCDEFG1.js"></script></body></html>';
+const INDEX_HTML =
+  '<!doctype html><html><body><div id="app"></div><script type="module" src="/app/main-ABCDEFG1.js"></script></body></html>';
 
 function fakeAssets(files: Record<string, { body: string; type: string }>): Fetcher {
   const requested: string[] = [];
@@ -16,7 +17,10 @@ function fakeAssets(files: Record<string, { body: string; type: string }>): Fetc
       requested.push(path);
       const file = files[path];
       if (!file) return new Response("Not Found", { status: 404 });
-      return new Response(req.method === "HEAD" ? null : file.body, { status: 200, headers: { "content-type": file.type, etag: '"v1"' } });
+      return new Response(req.method === "HEAD" ? null : file.body, {
+        status: 200,
+        headers: { "content-type": file.type, etag: '"v1"' },
+      });
     },
   };
   return f as unknown as Fetcher;
@@ -35,7 +39,8 @@ const FILES = {
   "/app/favicon.svg": { body: "<svg/>", type: "image/svg+xml" },
 };
 
-const get = (env: Env, path: string, init?: RequestInit): Promise<Response> => worker.fetch(new Request("https://example.test" + path, init), env);
+const get = (env: Env, path: string, init?: RequestInit): Promise<Response> =>
+  worker.fetch(new Request("https://example.test" + path, init), env);
 
 describe("static serving of the Mini App", () => {
   it("serves index.html for /app and /app/ with security headers and no-cache", async () => {
@@ -134,7 +139,8 @@ describe("/api/app/* routing", () => {
 });
 
 describe("Content-Security-Policy", () => {
-  const directive = (name: string): string[] => (CSP.split("; ").find((d) => d.startsWith(name + " ")) ?? "").split(" ").slice(1);
+  const directive = (name: string): string[] =>
+    (CSP.split("; ").find((d) => d.startsWith(name + " ")) ?? "").split(" ").slice(1);
 
   it("allows scripts only from self and Telegram, no inline or eval", () => {
     expect(directive("script-src")).toEqual(["'self'", "https://telegram.org"]);

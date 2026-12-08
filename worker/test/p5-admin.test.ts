@@ -92,7 +92,15 @@ describe("GET /admin/stats", () => {
   it("uses the configured thresholds", async () => {
     const db = new SqliteDb();
     put(db, DAY, "a", "req", 12);
-    const appConfig = { appEnv: "local", publicBaseUrl: null, logLevel: "info", initDataMaxAgeS: 3600, defaultLang: "en", degradeL1: 10, degradeL2: 20 } as AppConfig;
+    const appConfig = {
+      appEnv: "local",
+      publicBaseUrl: null,
+      logLevel: "info",
+      initDataMaxAgeS: 3600,
+      defaultLang: "en",
+      degradeL1: 10,
+      degradeL2: 20,
+    } as AppConfig;
     const j = (await (await call(db, "/admin/stats", { appConfig })).json()) as { today: { degraded: number } };
     expect(j.today.degraded).toBe(1);
   });
@@ -148,18 +156,23 @@ describe("GET /admin/metrics", () => {
     expect(j.from).toBe(dayMinus(n - 1));
   });
 
-  it.each(["0", "91", "100", "999", "abc", "-1", "1.5", "", " 7", "7 ", "1e1", "0x5", "١٢"])("400 for days=%j", async (v) => {
-    const r = await call(new SqliteDb(), `/admin/metrics?days=${encodeURIComponent(v)}`);
-    expect(r.status).toBe(400);
-    expect(await r.json()).toHaveProperty("error");
-  });
+  it.each(["0", "91", "100", "999", "abc", "-1", "1.5", "", " 7", "7 ", "1e1", "0x5", "١٢"])(
+    "400 for days=%j",
+    async (v) => {
+      const r = await call(new SqliteDb(), `/admin/metrics?days=${encodeURIComponent(v)}`);
+      expect(r.status).toBe(400);
+      expect(await r.json()).toHaveProperty("error");
+    },
+  );
 
   it("the window is inclusive of today and excludes older rows", async () => {
     const db = new SqliteDb();
     put(db, dayMinus(2), "a", "req", 100);
     put(db, dayMinus(1), "a", "req", 10);
     put(db, DAY, "a", "req", 1);
-    const j = (await (await call(db, "/admin/metrics?days=2")).json()) as { days: { day: string; counters: Record<string, number> }[] };
+    const j = (await (await call(db, "/admin/metrics?days=2")).json()) as {
+      days: { day: string; counters: Record<string, number> }[];
+    };
     expect(j.days).toEqual([
       { day: dayMinus(1), counters: { req: 10 } },
       { day: DAY, counters: { req: 1 } },
@@ -171,9 +184,14 @@ describe("GET /admin/metrics", () => {
     put(db, DAY, "a", "req", 4);
     put(db, DAY, "b", "req", 6);
     put(db, DAY, "b", "f:calc", 2);
-    const all = (await (await call(db, "/admin/metrics?days=1")).json()) as { days: { counters: Record<string, number> }[] };
+    const all = (await (await call(db, "/admin/metrics?days=1")).json()) as {
+      days: { counters: Record<string, number> }[];
+    };
     expect(all.days[0].counters).toEqual({ req: 10, "f:calc": 2 });
-    const onlyB = (await (await call(db, "/admin/metrics?days=1&bot=b")).json()) as { bot: string; days: { counters: Record<string, number> }[] };
+    const onlyB = (await (await call(db, "/admin/metrics?days=1&bot=b")).json()) as {
+      bot: string;
+      days: { counters: Record<string, number> }[];
+    };
     expect(onlyB.bot).toBe("b");
     expect(onlyB.days[0].counters).toEqual({ req: 6, "f:calc": 2 });
   });
@@ -193,14 +211,18 @@ describe("GET /admin/metrics", () => {
   it("includes today's not-yet-flushed counters", async () => {
     const db = new SqliteDb();
     count(db, "a", "req", 3, { nowMs: NOW * 1000 });
-    const j = (await (await call(db, "/admin/metrics?days=1")).json()) as { days: { counters: Record<string, number> }[] };
+    const j = (await (await call(db, "/admin/metrics?days=1")).json()) as {
+      days: { counters: Record<string, number> }[];
+    };
     expect(j.days[0].counters).toEqual({ req: 3 });
   });
 
   it("shows the cron's `au` value", async () => {
     const db = new SqliteDb();
     put(db, DAY, "a", "au", 17);
-    const j = (await (await call(db, "/admin/metrics?days=1")).json()) as { days: { counters: Record<string, number> }[] };
+    const j = (await (await call(db, "/admin/metrics?days=1")).json()) as {
+      days: { counters: Record<string, number> }[];
+    };
     expect(j.days[0].counters.au).toBe(17);
   });
 

@@ -28,7 +28,8 @@ export async function runScheduled(env: Env, deps: PlatformDeps = {}): Promise<{
     try {
       await tpl.scheduled(env, {
         botId: b.id,
-        config: tpl.parseConfig(JSON.parse(b.config)),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- the stored template config is validated by parseConfig on the next line
+        config: tpl.parseConfig(JSON.parse(b.config) as unknown),
         db,
         appConfig,
         now: deps.now ?? (() => Math.floor(Date.now() / 1000)),
@@ -52,7 +53,13 @@ const OWNED = /^\/(?:wh|admin|api|card|health|app)(?:\/|$)/;
 const knownBots = new WeakMap<object, Set<string>>();
 const KNOWN_MAX = 200;
 
-async function dispatch(req: Request, env: Env, ctx: WaitUntil | undefined, config: AppConfig, deps: PlatformDeps): Promise<Response> {
+async function dispatch(
+  req: Request,
+  env: Env,
+  ctx: WaitUntil | undefined,
+  config: AppConfig,
+  deps: PlatformDeps,
+): Promise<Response> {
   const url = new URL(req.url);
   const m = url.pathname.match(/^\/wh\/([A-Za-z0-9_-]{1,32})$/);
   if (req.method === "POST" && m) return handleWebhook(req, env, m[1], deps);
@@ -158,6 +165,7 @@ export default {
     }
   },
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- must stay async: the Workers scheduled() contract returns a Promise
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     const check = validateEnv(env);
     if (!check.ok) {
@@ -166,7 +174,7 @@ export default {
     }
     setLogLevel(check.config.logLevel);
     ctx.waitUntil(
-      runScheduled(env, { appConfig: check.config }).catch((e) =>
+      runScheduled(env, { appConfig: check.config }).catch((e: unknown) =>
         log("error", "scheduled crashed", { error: errInfo(e) }),
       ),
     );

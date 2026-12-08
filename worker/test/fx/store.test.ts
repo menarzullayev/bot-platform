@@ -7,7 +7,9 @@ const NOW = 1_800_000_000;
 
 function table(n: number, base = "USD", updatedAt = NOW): FxRates {
   const rates: Record<string, string> = { [base]: "1" };
-  for (let i = 0; i < n; i++) rates[String.fromCharCode(65 + (i % 26)) + String.fromCharCode(65 + (Math.floor(i / 26) % 26)) + "X"] = `${i + 1}.5`;
+  for (let i = 0; i < n; i++)
+    rates[String.fromCharCode(65 + (i % 26)) + String.fromCharCode(65 + (Math.floor(i / 26) % 26)) + "X"] =
+      `${i + 1}.5`;
   return { base, rates, updatedAt };
 }
 

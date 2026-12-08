@@ -80,7 +80,13 @@ async function main() {
 
   let config;
   if (a.config) config = JSON.parse(a.config);
-  else if (a.channels) config = { channels: a.channels.split(",").map((s) => s.trim()).filter(Boolean) };
+  else if (a.channels)
+    config = {
+      channels: a.channels
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
   else config = {};
 
   let base, adminToken;
@@ -93,7 +99,8 @@ async function main() {
     base = a.url ?? v.PUBLIC_BASE_URL ?? "https://bot-platform.tezbot-lab.workers.dev";
     adminToken = v.ADMIN_TOKEN;
   }
-  if (!adminToken) throw new Error("ADMIN_TOKEN topilmadi (" + (a.local ? ".dev.vars" : "~/.bot-platform/secrets.env") + ")");
+  if (!adminToken)
+    throw new Error("ADMIN_TOKEN topilmadi (" + (a.local ? ".dev.vars" : "~/.bot-platform/secrets.env") + ")");
   base = base.replace(/\/$/, "");
 
   const token = process.env.BOT_TOKEN?.trim() || (await askHidden("Bot tokenini kiriting (ko'rinmaydi): "));

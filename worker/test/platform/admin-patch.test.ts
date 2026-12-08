@@ -24,7 +24,9 @@ describe("PATCH /admin/bots/:id template switch", () => {
     const db = new FakeDb();
     await seedBot(db);
     expect((await handleAdmin(patch({ template: "nope" }), makeEnv(), { db })).status).toBe(400);
-    expect((await handleAdmin(patch({ template: "calc", config: { proStars: 0 } }), makeEnv(), { db })).status).toBe(400);
+    expect((await handleAdmin(patch({ template: "calc", config: { proStars: 0 } }), makeEnv(), { db })).status).toBe(
+      400,
+    );
     expect((await handleAdmin(patch({}), makeEnv(), { db })).status).toBe(400);
     expect((await handleAdmin(patch({ enabled: false }, "wrong"), makeEnv(), { db })).status).toBe(401);
     const r = new Request("https://w.test/admin/bots/zz", {

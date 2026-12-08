@@ -25,12 +25,7 @@ function extractUserId(update: Record<string, unknown>): number | undefined {
  * Always answers 200 once the request is authenticated: any non-2xx makes Telegram redeliver
  * the same update forever. Exceptions: 413 (oversized), 404 (unknown bot), 401 (bad secret).
  */
-export async function handleWebhook(
-  req: Request,
-  env: Env,
-  botId: string,
-  deps: PlatformDeps = {},
-): Promise<Response> {
+export async function handleWebhook(req: Request, env: Env, botId: string, deps: PlatformDeps = {}): Promise<Response> {
   const len = Number(req.headers.get("content-length") ?? "0");
   if (len > MAX_BODY) return new Response("too large", { status: 413 });
 
@@ -76,8 +71,9 @@ export async function handleWebhook(
       return ok();
     }
 
-    const config = template.parseConfig(JSON.parse(row.config));
+    const config: unknown = template.parseConfig(JSON.parse(row.config) as unknown);
     token = await decryptToken(env.TOKEN_KEY, row.token_enc);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- bot_info is the getMe result we stored ourselves (typed by grammY at the call)
     const bot = new Bot(token, { botInfo: JSON.parse(row.bot_info) });
     deps.configureBot?.(bot);
 

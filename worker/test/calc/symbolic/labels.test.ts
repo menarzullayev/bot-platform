@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { derivative, explainArithmetic, integrate, renderSteps, solveEquation, STEP_LABELS, STEP_RULES, stepLabel, type Step, type StepRule } from "../../../src/calc";
+import {
+  derivative,
+  explainArithmetic,
+  integrate,
+  renderSteps,
+  solveEquation,
+  STEP_LABELS,
+  STEP_RULES,
+  stepLabel,
+  type Step,
+  type StepRule,
+} from "../../../src/calc";
 import { LANGS } from "../../../src/i18n";
 
 const LRI = "⁦";
@@ -46,7 +57,8 @@ describe("step labels", () => {
     expect(/[ўқғҳ]/.test(all)).toBe(true);
     expect(/[ʻʼ]/.test(all)).toBe(false);
     for (const rule of STEP_RULES) {
-      if (rule !== "product" && rule !== "quotient") expect(STEP_LABELS[rule]["uz-cyrl"].tpl).not.toBe(STEP_LABELS[rule]["uz-latn"].tpl); // those two are pure formulas
+      if (rule !== "product" && rule !== "quotient")
+        expect(STEP_LABELS[rule]["uz-cyrl"].tpl).not.toBe(STEP_LABELS[rule]["uz-latn"].tpl); // those two are pure formulas
       expect(STEP_LABELS[rule]["uz-cyrl"].name).not.toBe(STEP_LABELS[rule]["uz-latn"].name);
       expect(/[Ѐ-ӿ]/.test(STEP_LABELS[rule]["uz-cyrl"].name)).toBe(true);
     }
@@ -101,7 +113,12 @@ describe("renderSteps", () => {
   });
   it("escapes HTML in every field (XSS)", () => {
     const evil: Step[] = [
-      { rule: "sum", before: "<script>alert(1)</script>", after: 'a & b "c" </code><b>', note: "<img src=x onerror=1>" },
+      {
+        rule: "sum",
+        before: "<script>alert(1)</script>",
+        after: 'a & b "c" </code><b>',
+        note: "<img src=x onerror=1>",
+      },
       { rule: "chain", before: "&lt;", after: "<", note: "</code><a href='x'>" },
       { rule: "nonexistent" as StepRule, before: "<b>", after: "</b>", note: "<i>" },
     ];

@@ -25,7 +25,15 @@ describe("/pro", () => {
 
   it("shows pro_active with the date (no buy button) for a Pro user", async () => {
     const h = harness();
-    await h.send(successfulPayment({ payload: buildPayload("b1", 5), chargeId: "c1", subscription_expiration_date: NOW + PERIOD, is_first_recurring: true, is_recurring: true }));
+    await h.send(
+      successfulPayment({
+        payload: buildPayload("b1", 5),
+        chargeId: "c1",
+        subscription_expiration_date: NOW + PERIOD,
+        is_first_recurring: true,
+        is_recurring: true,
+      }),
+    );
     h.calls.length = 0;
     await h.send(command("/pro"));
     const m = h.sent("sendMessage")[0];
@@ -229,7 +237,13 @@ describe("/paysupport", () => {
     const h = harness();
     for (let i = 1; i <= 4; i++) {
       h.clock.now = NOW + i;
-      await h.send(successfulPayment({ payload: buildPayload("b1", 5), chargeId: `mine-${i}`, subscription_expiration_date: NOW + PERIOD + i }));
+      await h.send(
+        successfulPayment({
+          payload: buildPayload("b1", 5),
+          chargeId: `mine-${i}`,
+          subscription_expiration_date: NOW + PERIOD + i,
+        }),
+      );
     }
     await h.send(successfulPayment({ payload: buildPayload("b1", 8), chargeId: "other-user" }, 8));
     h.calls.length = 0;

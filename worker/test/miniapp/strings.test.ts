@@ -39,7 +39,15 @@ describe("Mini App strings: seven languages", () => {
   });
 
   it("no language silently falls back to English text", () => {
-    const allowedSame = new Set(["pro_badge", "conv_rate_line", "graph_fx_ph", "solve_integral", "nav_graph", "fin_vat", "r_vat"]);
+    const allowedSame = new Set([
+      "pro_badge",
+      "conv_rate_line",
+      "graph_fx_ph",
+      "solve_integral",
+      "nav_graph",
+      "fin_vat",
+      "r_vat",
+    ]);
     for (const lang of ["uz-latn", "ru", "tr", "ar", "es"] as const) {
       let same = 0;
       for (const k of MS_KEYS) if (MS[lang][k] === MS.en[k] && !allowedSame.has(k)) same++;
@@ -62,7 +70,10 @@ describe("Mini App strings: seven languages", () => {
 
   it("uz-cyrl is derived from uz-latn (no stray Latin words)", () => {
     for (const k of MS_KEYS) {
-      const stripped = MS["uz-cyrl"][k].replace(/\{[a-z_]+\}/gi, "").replace(/\b[A-Z]{2,4}\b/g, "").replace(/\bPro\b|\bStars?[a-z]*|\bTelegram[a-z]*|\bMini App\b|\bf\(x\)|\bx\b|\bsin\b|\bTezCalc\b/g, "");
+      const stripped = MS["uz-cyrl"][k]
+        .replace(/\{[a-z_]+\}/gi, "")
+        .replace(/\b[A-Z]{2,4}\b/g, "")
+        .replace(/\bPro\b|\bStars?[a-z]*|\bTelegram[a-z]*|\bMini App\b|\bf\(x\)|\bx\b|\bsin\b|\bTezCalc\b/g, "");
       expect(stripped, `uz-cyrl.${k}`).not.toMatch(/[a-z]{3,}/i);
     }
   });
@@ -83,7 +94,8 @@ describe("Mini App strings: seven languages", () => {
 
   it("every dynamically built key resolves (categories, solve modes, finance fields and rows)", () => {
     for (const c of categories()) expect(isMsKey(`cat_${c}`), `cat_${c}`).toBe(true);
-    for (const m of ["derivative", "integral", "equation", "system", "arith"]) expect(isMsKey(`solve_${m}`), m).toBe(true);
+    for (const m of ["derivative", "integral", "equation", "system", "arith"])
+      expect(isMsKey(`solve_${m}`), m).toBe(true);
     const known = (k: string): boolean => isMsKey(k) || (catalogKeys as string[]).includes(k);
     for (const id of TOOL_IDS) {
       expect(isMsKey(TOOLS[id].title), TOOLS[id].title).toBe(true);
@@ -94,7 +106,16 @@ describe("Mini App strings: seven languages", () => {
       const r = computeTool(id, defaultsOf(id), "en");
       if (r.ok) for (const row of r.rows) expect(known(row.label), row.label).toBe(true);
     }
-    for (const k of ["r_col_month", "r_col_payment", "r_col_principal", "r_col_interest", "r_col_balance", "r_schedule", "fin_bad_input"]) expect(isMsKey(k)).toBe(true);
+    for (const k of [
+      "r_col_month",
+      "r_col_payment",
+      "r_col_principal",
+      "r_col_interest",
+      "r_col_balance",
+      "r_schedule",
+      "fin_bad_input",
+    ])
+      expect(isMsKey(k)).toBe(true);
   });
 
   it("Mini App keys never shadow catalog keys", () => {
@@ -108,7 +129,8 @@ describe("catalog keys reused from the bot's i18n", () => {
     const valid = new Set<string>(MESSAGE_KEYS);
     for (const k of catalogKeys as string[]) {
       expect(valid.has(k), k).toBe(true);
-      for (const lang of LANGS) expect(DICTIONARIES[lang][k as keyof (typeof DICTIONARIES)["en"]], `${lang}.${k}`).toBeTruthy();
+      for (const lang of LANGS)
+        expect(DICTIONARIES[lang][k as keyof (typeof DICTIONARIES)["en"]], `${lang}.${k}`).toBeTruthy();
     }
     expect(new Set(catalogKeys).size).toBe((catalogKeys as string[]).length);
   });
@@ -122,7 +144,8 @@ describe("catalog keys reused from the bot's i18n", () => {
       for (const m of text.matchAll(/["']([a-z][a-z0-9]*(?:_[a-z0-9]+)+)["']/g)) if (catalog.has(m[1])) used.add(m[1]);
     }
     expect(used.size).toBeGreaterThan(10);
-    for (const k of used) expect(whitelist.has(k), `catalog key "${k}" is used but missing from catalog-keys.json`).toBe(true);
+    for (const k of used)
+      expect(whitelist.has(k), `catalog key "${k}" is used but missing from catalog-keys.json`).toBe(true);
   });
 
   it("tr() strips Telegram HTML and substitutes parameters", () => {

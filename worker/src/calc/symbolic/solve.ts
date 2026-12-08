@@ -30,7 +30,18 @@ export interface EquationSolution {
   steps: Step[];
 }
 
-const SUP_MAP: Record<string, string> = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
+const SUP_MAP: Record<string, string> = {
+  "⁰": "0",
+  "¹": "1",
+  "²": "2",
+  "³": "3",
+  "⁴": "4",
+  "⁵": "5",
+  "⁶": "6",
+  "⁷": "7",
+  "⁸": "8",
+  "⁹": "9",
+};
 
 /** Parse user text (superscripts allowed) into an AST. Throws SymbolicError('parse'). */
 export function parseExpression(input: string | Node): Node {
@@ -39,7 +50,8 @@ export function parseExpression(input: string | Node): Node {
   try {
     return parse(t);
   } catch (e) {
-    if (e instanceof CalcError) throw new SymbolicError(e.code === "too_long" || e.code === "too_deep" ? "too_complex" : "parse", e.message);
+    if (e instanceof CalcError)
+      throw new SymbolicError(e.code === "too_long" || e.code === "too_deep" ? "too_complex" : "parse", e.message);
     throw e;
   }
 }
@@ -77,7 +89,14 @@ function coeffsOf(s: Sum, v: string): Q[] | null {
   const out: Q[] = [];
   for (const t of s) {
     let deg = 0;
-    if (t.fs.length === 1 && t.fs[0].b.type === "ident" && t.fs[0].b.name === v && qisInt(t.fs[0].e) && t.fs[0].e.n > 0n && t.fs[0].e.n <= 64n) {
+    if (
+      t.fs.length === 1 &&
+      t.fs[0].b.type === "ident" &&
+      t.fs[0].b.name === v &&
+      qisInt(t.fs[0].e) &&
+      t.fs[0].e.n > 0n &&
+      t.fs[0].e.n <= 64n
+    ) {
       deg = Number(t.fs[0].e.n);
     } else if (t.fs.length !== 0) return null;
     while (out.length <= deg) out.push(Q0);
@@ -180,8 +199,16 @@ class Solver {
 
   linear(c: Q[]): void {
     const x = qneg(qdiv(c[0], c[1]));
-    const note = c[0].n === 0n ? undefined : `${toText(simplifyStrict(mul(nodeQ(c[1]), ident(this.v)), { check: false }))} = ${fmtQ(qneg(c[0]))}`;
-    this.steps.push({ rule: "linear", before: eqText(c, this.v), after: `${this.v} = ${fmtQ(x)}`, ...(note ? { note } : {}) });
+    const note =
+      c[0].n === 0n
+        ? undefined
+        : `${toText(simplifyStrict(mul(nodeQ(c[1]), ident(this.v)), { check: false }))} = ${fmtQ(qneg(c[0]))}`;
+    this.steps.push({
+      rule: "linear",
+      before: eqText(c, this.v),
+      after: `${this.v} = ${fmtQ(x)}`,
+      ...(note ? { note } : {}),
+    });
     this.addRational(x);
     this.check(c, x);
   }
@@ -225,7 +252,9 @@ class Solver {
       }
       const num = Math.sqrt(qToNumber(D)) / (2 * qToNumber(c2));
       const pn = qToNumber(p);
-      const rs: Root[] = [1, -1].map((sg) => realRoot(radText(p, cq, m, sg as 1 | -1), radNode(p, cq, m, sg as 1 | -1), pn + sg * Math.abs(num)));
+      const rs: Root[] = [1, -1].map((sg) =>
+        realRoot(radText(p, cq, m, sg as 1 | -1), radNode(p, cq, m, sg as 1 | -1), pn + sg * Math.abs(num)),
+      );
       this.steps.push({
         rule: "root",
         before: `${v} = (−b ± √D) / (2a)`,
@@ -300,7 +329,7 @@ class Solver {
   private deflate(c: Q[], r: Q): Q[] {
     // synthetic division of c (ascending) by (x - r)
     const n = c.length - 1;
-    const out: Q[] = new Array(n).fill(Q0);
+    const out: Q[] = new Array<Q>(n).fill(Q0);
     let carry = Q0;
     for (let i = n; i >= 1; i--) {
       carry = qadd(c[i], qmul(carry, r));
@@ -364,7 +393,8 @@ class Solver {
     });
     const out: Root[] = [];
     const uniq: number[] = [];
-    for (const x of polished.sort((m1, m2) => m1 - m2)) if (!uniq.some((y) => Math.abs(y - x) < 1e-9 * (1 + Math.abs(x)))) uniq.push(x);
+    for (const x of polished.sort((m1, m2) => m1 - m2))
+      if (!uniq.some((y) => Math.abs(y - x) < 1e-9 * (1 + Math.abs(x)))) uniq.push(x);
     for (const x of uniq) out.push(realRoot(numText(x), null, x));
     if (cplx !== null) {
       // refine the complex pair from the deflated quadratic x^2 + s x + t with real root r: s = A + r, t = ...
@@ -416,7 +446,12 @@ class Solver {
       if (Math.abs(im) < 1e-9 * (1 + rho)) continue;
       out.push(complexRoot(re, im));
     }
-    this.steps.push({ rule: "root", before: `${v}^${n} = ${fmtQ(r)}`, after: out.map((x) => `${v} = ${x.text}`).join(", "), note: "n-th root" });
+    this.steps.push({
+      rule: "root",
+      before: `${v}^${n} = ${fmtQ(r)}`,
+      after: out.map((x) => `${v} = ${x.text}`).join(", "),
+      note: "n-th root",
+    });
     this.roots.push(...out);
     return true;
   }
@@ -424,7 +459,12 @@ class Solver {
   biquadratic(c: Q[]): boolean {
     if (c.length !== 5 || c[1].n !== 0n || c[3].n !== 0n) return false;
     const v = this.v;
-    this.steps.push({ rule: "root", before: eqText(c, v), after: `${c[4].n === 1n ? "" : fmtQ(c[4])}t² ${c[2].n < 0n ? "−" : "+"} ${fmtQ(qabs(c[2]))}t ${c[0].n < 0n ? "−" : "+"} ${fmtQ(qabs(c[0]))} = 0`, note: `t = ${v}²` });
+    this.steps.push({
+      rule: "root",
+      before: eqText(c, v),
+      after: `${c[4].n === 1n ? "" : fmtQ(c[4])}t² ${c[2].n < 0n ? "−" : "+"} ${fmtQ(qabs(c[2]))}t ${c[0].n < 0n ? "−" : "+"} ${fmtQ(qabs(c[0]))} = 0`,
+      note: `t = ${v}²`,
+    });
     const inner = new Solver("t");
     inner.quadratic([c[0], c[2], c[4]]);
     this.steps.push(...inner.steps);
@@ -436,7 +476,9 @@ class Solver {
           const ex = t.exact === null ? null : simplifyStrict(call("sqrt", t.exact), { check: false });
           const txt = ex !== null ? toText(ex) : `√(${t.text})`;
           const wrapped = !txt.startsWith("√") && /[+−\s/]/.test(txt) ? `(${txt})` : txt;
-          out.push(realRoot(`−${wrapped}`, ex === null ? null : simplifyStrict(mul(numN(-1), ex), { check: false }), -s));
+          out.push(
+            realRoot(`−${wrapped}`, ex === null ? null : simplifyStrict(mul(numN(-1), ex), { check: false }), -s),
+          );
           out.push(realRoot(txt, ex, s));
         } else if (t.re === 0) out.push(realRoot("0", numN(0), 0));
         else {
@@ -464,7 +506,12 @@ class Solver {
       zeros++;
     }
     if (zeros > 0) {
-      this.steps.push({ rule: "root", before: eqText(c0, this.v), after: `${this.v}${zeros > 1 ? `^${zeros}` : ""} · (${toText(polyNode(c, this.v))}) = 0`, note: `${this.v} = 0` });
+      this.steps.push({
+        rule: "root",
+        before: eqText(c0, this.v),
+        after: `${this.v}${zeros > 1 ? `^${zeros}` : ""} · (${toText(polyNode(c, this.v))}) = 0`,
+        note: `${this.v} = 0`,
+      });
       this.addRational(Q0);
     }
     this.solveNonZero(c);
@@ -523,11 +570,30 @@ export function solveEquationNode(input: string | Node, variable: string): Equat
   const steps: Step[] = [];
   const rhsZero = r.type === "num" && r.value.isZero();
   if (!rhsZero && c.length > 0) {
-    steps.push({ rule: "rewrite", before: `${toText(simplifyStrict(l, { check: false }))} = ${toText(simplifyStrict(r, { check: false }))}`, after: eqText(c, variable) });
+    steps.push({
+      rule: "rewrite",
+      before: `${toText(simplifyStrict(l, { check: false }))} = ${toText(simplifyStrict(r, { check: false }))}`,
+      after: eqText(c, variable),
+    });
   }
-  if (c.length === 0) return { kind: "all", roots: [], degree: 0, variable, text: "∞", steps: [{ rule: "simplify", before: toText(l) + " = " + toText(r), after: "0 = 0" }] };
+  if (c.length === 0)
+    return {
+      kind: "all",
+      roots: [],
+      degree: 0,
+      variable,
+      text: "∞",
+      steps: [{ rule: "simplify", before: toText(l) + " = " + toText(r), after: "0 = 0" }],
+    };
   if (c.length === 1) {
-    return { kind: "none", roots: [], degree: 0, variable, text: "∅", steps: [{ rule: "simplify", before: toText(l) + " = " + toText(r), after: `${fmtQ(c[0])} = 0`, note: "false" }] };
+    return {
+      kind: "none",
+      roots: [],
+      degree: 0,
+      variable,
+      text: "∅",
+      steps: [{ rule: "simplify", before: toText(l) + " = " + toText(r), after: `${fmtQ(c[0])} = 0`, note: "false" }],
+    };
   }
   const solver = new Solver(variable);
   solver.solve(c);
@@ -558,8 +624,10 @@ function linearForm(eq: string | Node, vx: string, vy: string): Lin2 {
   let k = Q0;
   for (const t of diff) {
     if (t.fs.length === 0) k = qadd(k, t.c);
-    else if (t.fs.length === 1 && qeq(t.fs[0].e, Q1) && t.fs[0].b.type === "ident" && t.fs[0].b.name === vx) a = qadd(a, t.c);
-    else if (t.fs.length === 1 && qeq(t.fs[0].e, Q1) && t.fs[0].b.type === "ident" && t.fs[0].b.name === vy) b = qadd(b, t.c);
+    else if (t.fs.length === 1 && qeq(t.fs[0].e, Q1) && t.fs[0].b.type === "ident" && t.fs[0].b.name === vx)
+      a = qadd(a, t.c);
+    else if (t.fs.length === 1 && qeq(t.fs[0].e, Q1) && t.fs[0].b.type === "ident" && t.fs[0].b.name === vy)
+      b = qadd(b, t.c);
     else throw new SymbolicError("unsupported", "the system must be linear with rational coefficients");
   }
   return { a, b, c: qneg(k) };
@@ -608,7 +676,10 @@ export function solveSystemNodes(eqs: Array<string | Node>, vars?: [string, stri
   }
   steps.push({ rule: "cramer", before: `D = ${D.text}`, after: fmtQ(D.v), note: "D = a₁b₂ − a₂b₁" });
   if (D.v.n === 0n) {
-    steps.push({ rule: "cramer", before: `D${x} = ${Dx.text}`, after: fmtQ(Dx.v) }, { rule: "cramer", before: `D${y} = ${Dy.text}`, after: fmtQ(Dy.v) });
+    steps.push(
+      { rule: "cramer", before: `D${x} = ${Dx.text}`, after: fmtQ(Dx.v) },
+      { rule: "cramer", before: `D${y} = ${Dy.text}`, after: fmtQ(Dy.v) },
+    );
     const kind = Dx.v.n === 0n && Dy.v.n === 0n ? "infinite" : "none";
     return { kind, variables: [x, y], values: {}, texts: {}, steps };
   }
@@ -616,7 +687,11 @@ export function solveSystemNodes(eqs: Array<string | Node>, vars?: [string, stri
   steps.push({ rule: "cramer", before: `D${y} = ${Dy.text}`, after: fmtQ(Dy.v), note: `D${y} = a₁c₂ − a₂c₁` });
   const vx = qdiv(Dx.v, D.v);
   const vy = qdiv(Dy.v, D.v);
-  steps.push({ rule: "root", before: `${x} = D${x} / D,  ${y} = D${y} / D`, after: `${x} = ${fmtQ(vx)},  ${y} = ${fmtQ(vy)}` });
+  steps.push({
+    rule: "root",
+    before: `${x} = D${x} / D,  ${y} = D${y} / D`,
+    after: `${x} = ${fmtQ(vx)},  ${y} = ${fmtQ(vy)}`,
+  });
   for (const e of [e1, e2]) {
     const lhs = add(mul(qn(e.a), qn(vx)), mul(qn(e.b), qn(vy)));
     const text = toText(lhs);
@@ -633,4 +708,3 @@ export function solveSystemNodes(eqs: Array<string | Node>, vars?: [string, stri
     steps,
   };
 }
-

@@ -68,15 +68,18 @@ export function installInline(bot: Bot, svc: Svc): void {
     try {
       if (svc.rateLimited(q.from.id)) {
         const lang = detectLang(q.from.language_code, svc.appConfig.defaultLang);
-        await reply([
-          {
-            type: "article",
-            id: "rate",
-            title: t(lang, "rate_limited").slice(0, 100),
-            input_message_content: { message_text: t(lang, "rate_limited") },
-            ...inlineThumb(svc.appConfig.publicBaseUrl, "error"),
-          },
-        ], { cache_time: 5 });
+        await reply(
+          [
+            {
+              type: "article",
+              id: "rate",
+              title: t(lang, "rate_limited").slice(0, 100),
+              input_message_content: { message_text: t(lang, "rate_limited") },
+              ...inlineThumb(svc.appConfig.publicBaseUrl, "error"),
+            },
+          ],
+          { cache_time: 5 },
+        );
         return;
       }
       const u = await loadUser(svc, q.from);
@@ -84,7 +87,10 @@ export function installInline(bot: Bot, svc: Svc): void {
       const text = q.query.trim();
       if (text === "") {
         const url = miniAppUrl(svc);
-        await reply([helpResult(lang, base)], url ? { button: { text: t(lang, "mini_open").slice(0, 64), web_app: { url } } } : {});
+        await reply(
+          [helpResult(lang, base)],
+          url ? { button: { text: t(lang, "mini_open").slice(0, 64), web_app: { url } } } : {},
+        );
         return;
       }
       const c = await computeInput(text, computeOptions(svc, u, q.from.id, false));
@@ -113,7 +119,10 @@ export function installInline(bot: Bot, svc: Svc): void {
       log("error", "calc: inline query failed", { botId: svc.botId, error: errInfo(e) });
       try {
         const lang = detectLang(q.from.language_code, svc.appConfig.defaultLang);
-        await reply([errorResult(lang, q.query, { kind: "error", key: "err_generic", params: {} }, svc.appConfig.publicBaseUrl)], { cache_time: 0 });
+        await reply(
+          [errorResult(lang, q.query, { kind: "error", key: "err_generic", params: {} }, svc.appConfig.publicBaseUrl)],
+          { cache_time: 0 },
+        );
       } catch (e2) {
         log("error", "calc: inline fallback failed", { botId: svc.botId, error: errInfo(e2) });
       }

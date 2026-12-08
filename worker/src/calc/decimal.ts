@@ -101,7 +101,8 @@ export class Decimal {
 
   static parse(str: string): Decimal {
     const mt = NUM_RE.exec(str.trim());
-    if (!mt || ((mt[2] ?? "") + (mt[3] ?? "")).length === 0) throw new CalcError("syntax", "invalid number", { pos: 0 });
+    if (!mt || ((mt[2] ?? "") + (mt[3] ?? "")).length === 0)
+      throw new CalcError("syntax", "invalid number", { pos: 0 });
     const neg = mt[1] === "-";
     const ip = mt[2] ?? "";
     const fp = mt[3] ?? "";
@@ -308,6 +309,7 @@ export class Decimal {
     const keep = digits + 10;
     const fit = (x: Decimal): Decimal => (isInt || x.nd <= keep ? x : x.roundSig(keep));
     let result: Decimal = Decimal.ONE;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- Decimal chain keeps the original receiver alias; cleanup in PR2
     let base: Decimal = this;
     for (;;) {
       if (k & 1) result = fit(result.mul(base));

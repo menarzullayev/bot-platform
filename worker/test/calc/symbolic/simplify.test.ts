@@ -91,7 +91,15 @@ describe("simplify", () => {
     expect(simplify(unk)).toBe(unk);
   });
   it("is idempotent", () => {
-    for (const e of ["(x+1)^2*(x-3)", "x/(x+1)+1/x", "2x^3-4x^2+x/3", "sin(x)^2*cos(x)/x", "e^(2x)*x^2", "(x^2+1)^(3/2)", "sqrt(x+1)*x"]) {
+    for (const e of [
+      "(x+1)^2*(x-3)",
+      "x/(x+1)+1/x",
+      "2x^3-4x^2+x/3",
+      "sin(x)^2*cos(x)/x",
+      "e^(2x)*x^2",
+      "(x^2+1)^(3/2)",
+      "sqrt(x+1)*x",
+    ]) {
       const once = simplify(e);
       expect(toText(simplify(once)), e).toBe(toText(once));
     }
@@ -118,7 +126,8 @@ describe("simplify", () => {
       for (const x of points(0.3, 4, 6)) {
         const u = a(x);
         const v = b(x);
-        if (Number.isFinite(u) && Number.isFinite(v)) expect(close(u, v, 1e-9), `${e} at ${x}: ${u} vs ${v}`).toBe(true);
+        if (Number.isFinite(u) && Number.isFinite(v))
+          expect(close(u, v, 1e-9), `${e} at ${x}: ${u} vs ${v}`).toBe(true);
       }
     }
   });
@@ -159,7 +168,16 @@ describe("toText", () => {
     expect(t("2^3^2")).toBe("2^(3²)");
   });
   it("ascii mode re-parses to the same value", () => {
-    for (const e of ["x^2+2x+1", "sqrt(x+1)/(x-1)", "pi*r^2", "e^(-x^2)", "sin(x)^2*cos(x)", "(a+b)(a-b)", "x^(1/3)", "2^x*3"]) {
+    for (const e of [
+      "x^2+2x+1",
+      "sqrt(x+1)/(x-1)",
+      "pi*r^2",
+      "e^(-x^2)",
+      "sin(x)^2*cos(x)",
+      "(a+b)(a-b)",
+      "x^(1/3)",
+      "2^x*3",
+    ]) {
       const ast = simplify(e);
       const back = parse(toText(ast, { ascii: true }));
       const a = fn(ast, "x");

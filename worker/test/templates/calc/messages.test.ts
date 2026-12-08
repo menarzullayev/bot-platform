@@ -393,7 +393,15 @@ describe("robustness", () => {
 
   it("ignores messages without text", async () => {
     const h = harness();
-    await h.send({ message: { message_id: 1, date: NOW, chat: { id: 5, type: "private", first_name: "A" }, from: { id: 5, is_bot: false, first_name: "A" }, photo: [] } });
+    await h.send({
+      message: {
+        message_id: 1,
+        date: NOW,
+        chat: { id: 5, type: "private", first_name: "A" },
+        from: { id: 5, is_bot: false, first_name: "A" },
+        photo: [],
+      },
+    });
     expect(h.calls).toHaveLength(0);
   });
 

@@ -35,16 +35,7 @@ import {
   type UserState,
 } from "./store";
 import { DEFAULT_STYLE, STYLE_IDS, isStyleId, type StyleId } from "./style";
-import {
-  computeOptions,
-  displayName,
-  isLang,
-  isNotModified,
-  langKeyboard,
-  loadUser,
-  reply,
-  type Svc,
-} from "./shared";
+import { computeOptions, displayName, isLang, isNotModified, langKeyboard, loadUser, reply, type Svc } from "./shared";
 
 const isPrivate = (ctx: Context): boolean => ctx.chat?.type === "private";
 
@@ -190,7 +181,11 @@ async function runSymbolic(svc: Svc, ctx: Context, kind: SymKind, args: string):
   if (failure) {
     const key = symErrorKey(failure.error);
     const url = key === "err_too_complex" && isPrivate(ctx) ? miniAppUrl(svc) : null;
-    await reply(ctx, t(lang, key, { pos: 1, name: "?" }), url ? { reply_markup: new InlineKeyboard().webApp(t(lang, "mini_open"), url) } : {});
+    await reply(
+      ctx,
+      t(lang, key, { pos: 1, name: "?" }),
+      url ? { reply_markup: new InlineKeyboard().webApp(t(lang, "mini_open"), url) } : {},
+    );
     return;
   }
   count(svc.db, svc.botId, `f:${kind}`);
@@ -246,7 +241,11 @@ export function installCommands(bot: Bot, svc: Svc): void {
       }
     }
     const first = priv && u.state.lang === null;
-    await reply(ctx, t(u.lang, "start", { name: esc(displayName(from)) }), first ? { reply_markup: langKeyboard("ls") } : {});
+    await reply(
+      ctx,
+      t(u.lang, "start", { name: esc(displayName(from)) }),
+      first ? { reply_markup: langKeyboard("ls") } : {},
+    );
   });
 
   bot.command("help", async (ctx) => {
@@ -380,7 +379,11 @@ export function installCommands(bot: Bot, svc: Svc): void {
   bot.command("history", async (ctx) => {
     if (!isPrivate(ctx) || !ctx.from) return; // personal data never goes into a group
     const u = await loadUser(svc, ctx.from);
-    if (String(ctx.match ?? "").trim().toLowerCase() === "clear") {
+    if (
+      String(ctx.match ?? "")
+        .trim()
+        .toLowerCase() === "clear"
+    ) {
       await clearHistory(db, botId, ctx.from.id);
       await reply(ctx, t(u.lang, "history_cleared"));
       return;
@@ -424,7 +427,12 @@ export function installCommands(bot: Bot, svc: Svc): void {
     }
     let r: ReturnType<typeof loan>;
     try {
-      r = loan({ principal: parsed.principal, annualRatePct: parsed.annualRatePct, months: parsed.months, type: parsed.type });
+      r = loan({
+        principal: parsed.principal,
+        annualRatePct: parsed.annualRatePct,
+        months: parsed.months,
+        type: parsed.type,
+      });
     } catch {
       await reply(ctx, t(lang, "loan_help"));
       return;
@@ -437,9 +445,11 @@ export function installCommands(bot: Bot, svc: Svc): void {
     const n = Math.min(u.isPro ? 12 : 6, r.schedule.length);
     const rows = r.schedule
       .slice(0, n)
-      .map(
-        (s) =>
-          code(lang, `${s.month}. ${money(s.payment, lang)} = ${money(s.principal, lang)} + ${money(s.interest, lang)} → ${money(s.balance, lang)}`),
+      .map((s) =>
+        code(
+          lang,
+          `${s.month}. ${money(s.payment, lang)} = ${money(s.principal, lang)} + ${money(s.interest, lang)} → ${money(s.balance, lang)}`,
+        ),
       );
     const text = [
       `<b>${t(lang, "loan_label_monthly")}</b>: ${code(lang, pay)}`,
@@ -551,7 +561,9 @@ export function installCommands(bot: Bot, svc: Svc): void {
     }
     await ctx.answerCallbackQuery();
     try {
-      await ctx.editMessageText(`${t(lang, "deleteme_done")}\n\n${t(lang, "deleteme_payments_note")}`, { parse_mode: "HTML" });
+      await ctx.editMessageText(`${t(lang, "deleteme_done")}\n\n${t(lang, "deleteme_payments_note")}`, {
+        parse_mode: "HTML",
+      });
     } catch (e) {
       if (!isNotModified(e)) log("warn", "calc: deleteme edit failed", { botId, error: errInfo(e) });
     }

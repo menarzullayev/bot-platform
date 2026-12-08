@@ -18,8 +18,10 @@ export interface Token {
   value?: Decimal;
 }
 
+// eslint-disable-next-line no-irregular-whitespace -- literal Unicode space or format characters are the regex's matched set
 const SPACE_RE = /[\s  -   　]/;
 // Zero-width and bidi control characters are ignored (they are invisible and must not change the result).
+// eslint-disable-next-line no-irregular-whitespace -- literal Unicode space or format characters are the regex's matched set
 const IGNORABLE_RE = /[​-‏‪-‮⁠-⁤⁦-⁩﻿؜]/;
 const LETTER_RE = /[\p{L}_]/u;
 const IDENT_CONT_RE = /[\p{L}\p{N}\p{M}_]/u;
@@ -98,7 +100,10 @@ export function tokenize(input: string): Token[] {
       i = next;
       continue;
     }
-    if (LETTER_RE.test(c) || (code >= 0xd800 && code <= 0xdbff && LETTER_RE.test(String.fromCodePoint(src.codePointAt(i) ?? 0)))) {
+    if (
+      LETTER_RE.test(c) ||
+      (code >= 0xd800 && code <= 0xdbff && LETTER_RE.test(String.fromCodePoint(src.codePointAt(i) ?? 0)))
+    ) {
       const start = i;
       const first = String.fromCodePoint(src.codePointAt(i) ?? 0);
       i += first.length;
@@ -159,7 +164,7 @@ export function tokenize(input: string): Token[] {
 
 function readNumber(src: string, start: number, callCtx: boolean): { token: Token; next: number } {
   const n = src.length;
-  let i = start;
+  const i = start;
 
   // 0x / 0b / 0o literals
   if (src[i] === "0" && i + 2 <= n) {
@@ -192,14 +197,27 @@ function readNumber(src: string, start: number, callCtx: boolean): { token: Toke
 
   if (intStr.length >= 1 && intStr.length <= 3 && !src.slice(i, j).includes("_")) {
     // thousands grouped by spaces: "1 000 000"
-    while (isSpaceChar(src[j]) && isDigit(src[j + 1]) && isDigit(src[j + 2]) && isDigit(src[j + 3]) && !isDigit(src[j + 4]) && src[j + 4] !== "_") {
+    while (
+      isSpaceChar(src[j]) &&
+      isDigit(src[j + 1]) &&
+      isDigit(src[j + 2]) &&
+      isDigit(src[j + 3]) &&
+      !isDigit(src[j + 4]) &&
+      src[j + 4] !== "_"
+    ) {
       intStr += src.slice(j + 1, j + 4);
       j += 4;
       grouped = true;
     }
     // thousands grouped by commas: "1,234,567" (not inside function-call parentheses; "0,500" is a decimal)
     if (!grouped && !callCtx && intStr !== "0") {
-      while (src[j] === "," && isDigit(src[j + 1]) && isDigit(src[j + 2]) && isDigit(src[j + 3]) && !isDigit(src[j + 4])) {
+      while (
+        src[j] === "," &&
+        isDigit(src[j + 1]) &&
+        isDigit(src[j + 2]) &&
+        isDigit(src[j + 3]) &&
+        !isDigit(src[j + 4])
+      ) {
         intStr += src.slice(j + 1, j + 4);
         j += 4;
         grouped = true;

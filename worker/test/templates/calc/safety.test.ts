@@ -10,7 +10,7 @@ const HOSTILE = [
   "```2+2```",
   "&amp; &lt;b&gt;",
   "1 + <b>2</b>",
-  "<a href=\"javascript:alert(1)\">x</a>",
+  '<a href="javascript:alert(1)">x</a>',
   "5 <i>km</i> to mi",
   "\u0000\u0001 2+2",
   "💥💥💥",
@@ -54,7 +54,10 @@ describe("hostile input never produces unsafe HTML", () => {
     await h.send(inline(input.slice(0, 256)));
     const answers = h.sent("answerInlineQuery");
     expect(answers).toHaveLength(1);
-    for (const r of answers[0].payload.results as { title: string; input_message_content: { message_text: string; parse_mode?: string } }[]) {
+    for (const r of answers[0].payload.results as {
+      title: string;
+      input_message_content: { message_text: string; parse_mode?: string };
+    }[]) {
       expect(r.title).not.toMatch(/<script/i);
       if (r.input_message_content.parse_mode === "HTML") assertSafeHtml(r.input_message_content.message_text, input);
     }
@@ -65,7 +68,8 @@ describe("hostile input never produces unsafe HTML", () => {
     await h.send(guest(`@tezcalc_bot ${input}`));
     const answers = h.sent("answerGuestQuery");
     expect(answers).toHaveLength(1);
-    const c = (answers[0].payload.result as { input_message_content: { message_text: string; parse_mode?: string } }).input_message_content;
+    const c = (answers[0].payload.result as { input_message_content: { message_text: string; parse_mode?: string } })
+      .input_message_content;
     if (c.parse_mode === "HTML") assertSafeHtml(c.message_text, input);
   });
 

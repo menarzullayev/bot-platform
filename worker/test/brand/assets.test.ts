@@ -69,7 +69,18 @@ describe("brand/out SVG assets", () => {
 
 describe("brand sources", () => {
   it("every colour in brand/src SVGs is a placeholder (no hard-coded hex)", () => {
-    for (const n of ["mark", "favicon", "avatar", "description", "stars-pro", "og", "thumb-calc", "thumb-convert", "thumb-loan", "thumb-error"]) {
+    for (const n of [
+      "mark",
+      "favicon",
+      "avatar",
+      "description",
+      "stars-pro",
+      "og",
+      "thumb-calc",
+      "thumb-convert",
+      "thumb-loan",
+      "thumb-error",
+    ]) {
       const s = readFileSync(join(SRC, `${n}.svg`), "utf8");
       expect(s.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
       expect(s).not.toMatch(/<text/); // text is converted to paths

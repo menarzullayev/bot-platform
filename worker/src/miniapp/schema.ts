@@ -28,7 +28,8 @@ function check(rule: Rule, v: unknown): boolean {
 
 /** `required` lists mandatory keys; `nonEmpty` demands at least one known key (partial updates). */
 export function validate(raw: unknown, spec: Spec, opts: { required?: string[]; nonEmpty?: boolean } = {}): Validated {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { ok: false, error: "body must be a JSON object" };
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw))
+    return { ok: false, error: "body must be a JSON object" };
   const out: Record<string, string | number | boolean> = {};
   for (const key of Object.keys(raw)) {
     const rule = Object.hasOwn(spec, key) ? spec[key] : undefined;

@@ -3,9 +3,38 @@ import { CalcError, Decimal } from "../../../src/calc";
 import { DICTIONARIES, LANGS } from "../../../src/i18n";
 import { en } from "../../../src/i18n/en";
 import { parseCalcConfig } from "../../../src/templates/calc/config";
-import { computeConvertCommand, computeInput, fmt, mapCalcError, renderings, type ComputeOptions } from "../../../src/templates/calc/engine";
-import { HINT_INTERVAL_S, Lru, RATES_CACHE_TTL_S, clearAns, getAns, getRatesCached, invalidateRates, resetMemory, setAns, takeHint } from "../../../src/templates/calc/memory";
-import { code, dateOf, esc, fxNote, line, plainError, renderComputed, renderError, resultMessage, shortExpr } from "../../../src/templates/calc/render";
+import {
+  computeConvertCommand,
+  computeInput,
+  fmt,
+  mapCalcError,
+  renderings,
+  type ComputeOptions,
+} from "../../../src/templates/calc/engine";
+import {
+  HINT_INTERVAL_S,
+  Lru,
+  RATES_CACHE_TTL_S,
+  clearAns,
+  getAns,
+  getRatesCached,
+  invalidateRates,
+  resetMemory,
+  setAns,
+  takeHint,
+} from "../../../src/templates/calc/memory";
+import {
+  code,
+  dateOf,
+  esc,
+  fxNote,
+  line,
+  plainError,
+  renderComputed,
+  renderError,
+  resultMessage,
+  shortExpr,
+} from "../../../src/templates/calc/render";
 import {
   HISTORY_KEEP,
   addHistory,
@@ -47,9 +76,12 @@ describe("parseCalcConfig", () => {
     expect(() => parseCalcConfig({ proStars: v })).toThrow(/proStars/);
   });
 
-  it.each(["app", "//evil.test/", "/a/../b", "/a b", "/a?x=1", "/a#x", 5, "/" + "a".repeat(120)])("rejects miniAppPath %j", (v) => {
-    expect(() => parseCalcConfig({ miniAppPath: v })).toThrow(/miniAppPath/);
-  });
+  it.each(["app", "//evil.test/", "/a/../b", "/a b", "/a?x=1", "/a#x", 5, "/" + "a".repeat(120)])(
+    "rejects miniAppPath %j",
+    (v) => {
+      expect(() => parseCalcConfig({ miniAppPath: v })).toThrow(/miniAppPath/);
+    },
+  );
 
   it.each(["@tez_support", "https://t.me/tez_support", "help@tez.uz"])("accepts supportContact %s", (v) => {
     expect(parseCalcConfig({ supportContact: v }).supportContact).toBe(v);
@@ -150,7 +182,10 @@ describe("computeInput", () => {
     const rates = await getRatesCached(db, NOW);
     const fresh = await computeInput("100 USD to UZS", baseOpts({ getRates: async () => rates }));
     expect(fresh).toMatchObject({ kind: "convert", result: "1,200,000 UZS", fx: { stale: false } });
-    const stale = await computeInput("100 USD to UZS", baseOpts({ now: NOW + 5 * 86_400, getRates: async () => rates }));
+    const stale = await computeInput(
+      "100 USD to UZS",
+      baseOpts({ now: NOW + 5 * 86_400, getRates: async () => rates }),
+    );
     expect(stale).toMatchObject({ kind: "convert", fx: { stale: true } });
     invalidateRates(db);
   });
@@ -161,7 +196,15 @@ describe("computeInput", () => {
   });
 
   it("never throws on hostile input", async () => {
-    for (const s of ["(".repeat(500), "\u0000", "1e999999", "((((((((((", "/".repeat(50), "💥", "5 km to ".repeat(10)]) {
+    for (const s of [
+      "(".repeat(500),
+      "\u0000",
+      "1e999999",
+      "((((((((((",
+      "/".repeat(50),
+      "💥",
+      "5 km to ".repeat(10),
+    ]) {
       const c = await computeInput(s, baseOpts());
       expect(["calc", "convert", "error", "not_math"]).toContain(c.kind);
     }
@@ -257,7 +300,17 @@ describe("render helpers", () => {
 
   it("every language renders every error key without leftover placeholders", () => {
     for (const l of LANGS) {
-      for (const key of ["err_syntax", "err_div0", "err_domain", "err_overflow", "err_unknown", "err_too_long", "err_units_mismatch", "err_no_rate", "err_generic"] as const) {
+      for (const key of [
+        "err_syntax",
+        "err_div0",
+        "err_domain",
+        "err_overflow",
+        "err_unknown",
+        "err_too_long",
+        "err_units_mismatch",
+        "err_no_rate",
+        "err_generic",
+      ] as const) {
         const t = renderError(l, { kind: "error", key, params: { pos: 3, name: "foo", pair: "USD/EUR" } });
         expect(t, `${l}.${key}`).not.toMatch(/\{[a-z]+\}/);
       }
@@ -332,13 +385,29 @@ describe("memory", () => {
 describe("store", () => {
   it("defaults for an unknown user", async () => {
     const s = await getUserState(new CalcFakeDb(), "b1", 5);
-    expect(s).toEqual({ exists: false, lang: null, angle: "deg", digits: 12, keepHistory: false, proUntil: 0, style: null });
+    expect(s).toEqual({
+      exists: false,
+      lang: null,
+      angle: "deg",
+      digits: 12,
+      keepHistory: false,
+      proUntil: 0,
+      style: null,
+    });
   });
 
   it("reads and validates a stored row", async () => {
     const db = new CalcFakeDb();
     setUser(db, 5, { lang: "tr", angle: "rad", digits: 20, keep_history: 1, pro_until: 99 });
-    expect(await getUserState(db, "b1", 5)).toEqual({ exists: true, lang: "tr", angle: "rad", digits: 20, keepHistory: true, proUntil: 99, style: null });
+    expect(await getUserState(db, "b1", 5)).toEqual({
+      exists: true,
+      lang: "tr",
+      angle: "rad",
+      digits: 20,
+      keepHistory: true,
+      proUntil: 99,
+      style: null,
+    });
     setUser(db, 7, { style: "glass" });
     expect(await getUserState(db, "b1", 7)).toMatchObject({ style: "glass" });
     setUser(db, 8, { style: "bogus" });
@@ -382,7 +451,8 @@ describe("store", () => {
   it("pruning keeps the newest HISTORY_KEEP rows (every 25th insert)", async () => {
     resetInsertCounter();
     const db = new CalcFakeDb();
-    for (let i = 0; i < HISTORY_KEEP + 5; i++) db.history.push({ id: i + 1, bot_id: "b1", user_id: 5, expr: "e", result: "r", ts: NOW });
+    for (let i = 0; i < HISTORY_KEEP + 5; i++)
+      db.history.push({ id: i + 1, bot_id: "b1", user_id: 5, expr: "e", result: "r", ts: NOW });
     for (let i = 0; i < 25; i++) await addHistory(db, "b1", 5, "n", "n", NOW);
     expect(db.history.filter((h) => h.user_id === 5)).toHaveLength(HISTORY_KEEP);
   });

@@ -28,7 +28,9 @@ async function ctx(
   const fetches: { url: string; init: RequestInit }[] = [];
   const fetchFn = (async (url: string, init: RequestInit) => {
     fetches.push({ url: String(url), init });
-    return fetchImpl ? fetchImpl(String(url), init) : new Response(JSON.stringify({ ok: true, result: "https://t.me/$abc123" }), { status: 200 });
+    return fetchImpl
+      ? fetchImpl(String(url), init)
+      : new Response(JSON.stringify({ ok: true, result: "https://t.me/$abc123" }), { status: 200 });
   }) as unknown as typeof fetch;
   const deps: PlatformDeps = { db, fetchFn, nowMs: () => clock.ms, now: () => Math.floor(clock.ms / 1000) };
   const bodies: string[] = [];
@@ -110,7 +112,16 @@ describe("GET /me", () => {
     expect(j.user).toMatchObject({ id: USER, first_name: "Ivan", language_code: "ru" });
     expect(j.lang).toBe("ru");
     expect(j.pro).toEqual({ is_pro: false, pro_until: 0 });
-    expect(j.settings).toEqual({ angle: "deg", digits: 12, keep_history: false, style: null, contrast: null, density: null, lite: null, fs: null });
+    expect(j.settings).toEqual({
+      angle: "deg",
+      digits: 12,
+      keep_history: false,
+      style: null,
+      contrast: null,
+      density: null,
+      lite: null,
+      fs: null,
+    });
     expect(j.limits.history).toBe(PRO_LIMITS.freeHistory);
     expect(j.pro_stars).toBe(150);
   });
@@ -204,7 +215,13 @@ describe("look-and-feel settings (style, contrast, density, lite, fs)", () => {
     const c = await ctx();
     expect(c.db.users.size).toBe(0);
     expect((await post(c, { style: "techno" })).status).toBe(200);
-    expect(c.db.users.get(`${BOT_ID}:${USER}`)).toMatchObject({ style: "techno", angle: "deg", digits: 12, keep_history: 0, contrast: null });
+    expect(c.db.users.get(`${BOT_ID}:${USER}`)).toMatchObject({
+      style: "techno",
+      angle: "deg",
+      digits: 12,
+      keep_history: 0,
+      contrast: null,
+    });
   });
 
   it("a partial update keeps the other look fields and the classic settings", async () => {
@@ -213,17 +230,44 @@ describe("look-and-feel settings (style, contrast, density, lite, fs)", () => {
     await post(c, { contrast: "high", fs: "xl" });
     const r = await post(c, { density: "compact" });
     expect(((await r.json()) as any).settings).toEqual({
-      angle: "rad", digits: 6, keep_history: false, style: "glass", contrast: "high", density: "compact", lite: null, fs: "xl",
+      angle: "rad",
+      digits: 6,
+      keep_history: false,
+      style: "glass",
+      contrast: "high",
+      density: "compact",
+      lite: null,
+      fs: "xl",
     });
     await post(c, { style: "fintech" });
-    expect((await me(c)).settings).toMatchObject({ style: "fintech", contrast: "high", density: "compact", fs: "xl", angle: "rad" });
+    expect((await me(c)).settings).toMatchObject({
+      style: "fintech",
+      contrast: "high",
+      density: "compact",
+      fs: "xl",
+      angle: "rad",
+    });
   });
 
   it("all five in one request, together with a classic field", async () => {
     const c = await ctx();
-    const r = await post(c, { style: "fintech", contrast: "high", density: "compact", lite: "on", fs: "l", keep_history: true });
+    const r = await post(c, {
+      style: "fintech",
+      contrast: "high",
+      density: "compact",
+      lite: "on",
+      fs: "l",
+      keep_history: true,
+    });
     expect(((await r.json()) as any).settings).toEqual({
-      angle: "deg", digits: 12, keep_history: true, style: "fintech", contrast: "high", density: "compact", lite: "on", fs: "l",
+      angle: "deg",
+      digits: 12,
+      keep_history: true,
+      style: "fintech",
+      contrast: "high",
+      density: "compact",
+      lite: "on",
+      fs: "l",
     });
   });
 
@@ -240,7 +284,18 @@ describe("look-and-feel settings (style, contrast, density, lite, fs)", () => {
 
   it("an unknown stored value (hand-edited row) reads as null, not as garbage", async () => {
     const c = await ctx();
-    c.db.users.set(`${BOT_ID}:${USER}`, { lang: null, angle: "deg", digits: 12, keep_history: 0, pro_until: 0, style: "bogus", contrast: "x", density: null, lite: "ON", fs: "" });
+    c.db.users.set(`${BOT_ID}:${USER}`, {
+      lang: null,
+      angle: "deg",
+      digits: 12,
+      keep_history: 0,
+      pro_until: 0,
+      style: "bogus",
+      contrast: "x",
+      density: null,
+      lite: "ON",
+      fs: "",
+    });
     expect((await me(c)).settings).toMatchObject(UNSET);
   });
 
@@ -264,7 +319,19 @@ describe("POST /settings", () => {
     expect((await post(c, { angle: "rad" })).status).toBe(200);
     expect((await post(c, { digits: 6 })).status).toBe(200);
     const r = await post(c, { keep_history: true, lang: "ar" });
-    expect(await r.json()).toEqual({ settings: { angle: "rad", digits: 6, keep_history: true, style: null, contrast: null, density: null, lite: null, fs: null }, lang: "ar" });
+    expect(await r.json()).toEqual({
+      settings: {
+        angle: "rad",
+        digits: 6,
+        keep_history: true,
+        style: null,
+        contrast: null,
+        density: null,
+        lite: null,
+        fs: null,
+      },
+      lang: "ar",
+    });
     expect(c.db.users.get(`${BOT_ID}:${USER}`)).toMatchObject({ angle: "rad", digits: 6, keep_history: 1, lang: "ar" });
   });
 
@@ -309,7 +376,12 @@ describe("POST /settings", () => {
   it("400 on malformed JSON, 415 on a wrong content type", async () => {
     const c = await ctx();
     expect((await c.call("settings", { method: "POST", initData: good(), rawBody: "{nope" })).status).toBe(400);
-    const r = await c.call("settings", { method: "POST", initData: good(), rawBody: '{"angle":"deg"}', headers: { "content-type": "text/plain" } });
+    const r = await c.call("settings", {
+      method: "POST",
+      initData: good(),
+      rawBody: '{"angle":"deg"}',
+      headers: { "content-type": "text/plain" },
+    });
     expect(r.status).toBe(415);
   });
 
@@ -327,7 +399,11 @@ describe("POST /settings", () => {
     });
     const req = new Request(`https://example.test/api/app/${BOT_ID}/settings`, {
       method: "POST",
-      headers: { authorization: `tma ${good()}`, "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" },
+      headers: {
+        authorization: `tma ${good()}`,
+        "content-type": "application/json",
+        "cf-connecting-ip": "203.0.113.9",
+      },
       body: stream,
       // @ts-expect-error duplex is required by undici for streamed bodies
       duplex: "half",
@@ -340,7 +416,8 @@ describe("POST /settings", () => {
 describe("/history", () => {
   const add = (c: Ctx, expr: string, result: string, user = {}): Promise<Response> =>
     c.call("history", { method: "POST", initData: good(user), body: { expr, result } });
-  const enable = (c: Ctx): Promise<Response> => c.call("settings", { method: "POST", initData: good(), body: { keep_history: true } });
+  const enable = (c: Ctx): Promise<Response> =>
+    c.call("settings", { method: "POST", initData: good(), body: { keep_history: true } });
 
   it("refuses to store while sync is off (409 history_off)", async () => {
     const c = await ctx();
@@ -355,7 +432,11 @@ describe("/history", () => {
     await enable(c);
     expect((await add(c, "1+1", "2")).status).toBe(201);
     await add(c, "2*3", "6");
-    const j = (await (await c.call("history", { initData: good() })).json()) as { items: { expr: string }[]; limit: number; is_pro: boolean };
+    const j = (await (await c.call("history", { initData: good() })).json()) as {
+      items: { expr: string }[];
+      limit: number;
+      is_pro: boolean;
+    };
     expect(j.items.map((i) => i.expr)).toEqual(["2*3", "1+1"]);
     expect(j.limit).toBe(20);
     expect(j.is_pro).toBe(false);
@@ -378,7 +459,8 @@ describe("/history", () => {
     const c = await ctx();
     await enable(c);
     c.db.setPro(BOT_ID, USER, NOW + 1_000_000);
-    for (let i = 0; i < PRO_LIMITS.proHistory; i++) c.db.history.push({ id: i - 5000, bot_id: BOT_ID, user_id: USER, expr: `e${i}`, result: "1", ts: NOW });
+    for (let i = 0; i < PRO_LIMITS.proHistory; i++)
+      c.db.history.push({ id: i - 5000, bot_id: BOT_ID, user_id: USER, expr: `e${i}`, result: "1", ts: NOW });
     expect((await add(c, "last", "9")).status).toBe(201);
     expect(c.db.history.filter((h) => h.user_id === USER)).toHaveLength(PRO_LIMITS.proHistory);
     const j = (await (await c.call("history", { initData: good() })).json()) as { items: unknown[]; limit: number };
@@ -389,7 +471,8 @@ describe("/history", () => {
 
   it("a downgraded user only reads the free limit even if more rows exist", async () => {
     const c = await ctx();
-    for (let i = 0; i < 30; i++) c.db.history.push({ id: i + 1, bot_id: BOT_ID, user_id: USER, expr: `e${i}`, result: "1", ts: NOW });
+    for (let i = 0; i < 30; i++)
+      c.db.history.push({ id: i + 1, bot_id: BOT_ID, user_id: USER, expr: `e${i}`, result: "1", ts: NOW });
     const j = (await (await c.call("history", { initData: good() })).json()) as { items: unknown[] };
     expect(j.items).toHaveLength(20);
   });

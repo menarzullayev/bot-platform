@@ -257,7 +257,10 @@ const ROWS: Record<StepRule, Row> = {
 };
 
 export const STEP_LABELS: Record<StepRule, Record<Lang, StepLabel>> = Object.fromEntries(
-  (Object.keys(ROWS) as StepRule[]).map((rule) => [rule, Object.fromEntries(ORDER.map((lang, i) => [lang, ROWS[rule][i]]))]),
+  (Object.keys(ROWS) as StepRule[]).map((rule) => [
+    rule,
+    Object.fromEntries(ORDER.map((lang, i) => [lang, ROWS[rule][i]])),
+  ]),
 ) as Record<StepRule, Record<Lang, StepLabel>>;
 
 export function stepLabel(rule: StepRule, lang: Lang): StepLabel {

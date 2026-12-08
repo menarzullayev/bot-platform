@@ -44,7 +44,14 @@ function isIntNum(n: Node): n is Extract<Node, { type: "num" }> {
 }
 
 function isHalf(n: Node): boolean {
-  return n.type === "binary" && n.op === "/" && n.left.type === "num" && n.right.type === "num" && n.left.raw === "1" && n.right.raw === "2";
+  return (
+    n.type === "binary" &&
+    n.op === "/" &&
+    n.left.type === "num" &&
+    n.right.type === "num" &&
+    n.left.raw === "1" &&
+    n.right.raw === "2"
+  );
 }
 
 function numText(n: Extract<Node, { type: "num" }>, o: TextOptions): string {
@@ -129,7 +136,13 @@ function emitCall(n: Extract<Node, { type: "call" }>, o: TextOptions): Out {
   const name = n.name.toLowerCase();
   if (name === "sqrt" && n.args.length === 1 && !A) return emitRoot(n.args[0], o);
   if (name === "abs" && n.args.length === 1 && !A) return { s: `|${emit(n.args[0], o).s}|`, p: P_ATOM };
-  if (!A && name === "ln" && n.args.length === 1 && n.args[0].type === "call" && n.args[0].name.toLowerCase() === "abs") {
+  if (
+    !A &&
+    name === "ln" &&
+    n.args.length === 1 &&
+    n.args[0].type === "call" &&
+    n.args[0].name.toLowerCase() === "abs"
+  ) {
     return { s: `ln${emit(n.args[0], o).s}`, p: P_ATOM };
   }
   let shown = n.name;
@@ -142,7 +155,8 @@ function emitCall(n: Extract<Node, { type: "call" }>, o: TextOptions): Out {
 
 function emitRoot(arg: Node, o: TextOptions): Out {
   const a = emit(arg, o);
-  const simple = arg.type === "ident" || (arg.type === "num" && !arg.value.isNegative() && a.s.length <= 6 && !a.s.includes("."));
+  const simple =
+    arg.type === "ident" || (arg.type === "num" && !arg.value.isNegative() && a.s.length <= 6 && !a.s.includes("."));
   return { s: simple ? `√${a.s}` : `√(${a.s})`, p: P_UNARY };
 }
 
@@ -182,8 +196,12 @@ function emitMul(left: Node, right: Node, o: TextOptions): Out {
   const r = emit(right, o);
   const lDiv = left.type === "binary" && left.op === "/";
   const rDiv = right.type === "binary" && right.op === "/";
-  let ls = l.p < P_MUL || lDiv || (left.type === "binary" && (left.op === "mod" || left.op === "of")) ? `(${l.s})` : l.s;
-  let rs = r.p < P_MUL || right.type === "unary" || (right.type === "binary" && (right.op === "mod" || right.op === "of")) ? `(${r.s})` : r.s;
+  let ls =
+    l.p < P_MUL || lDiv || (left.type === "binary" && (left.op === "mod" || left.op === "of")) ? `(${l.s})` : l.s;
+  let rs =
+    r.p < P_MUL || right.type === "unary" || (right.type === "binary" && (right.op === "mod" || right.op === "of"))
+      ? `(${r.s})`
+      : r.s;
   if (rDiv && o.arith !== true) rs = r.s;
   if (lDiv && o.arith === true) ls = l.s.includes(" ") || l.p < P_MUL ? `(${l.s})` : l.s;
   let sep: string;

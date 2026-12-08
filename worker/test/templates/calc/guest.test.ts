@@ -32,7 +32,9 @@ describe("guest mode", () => {
   it("strips the mention wherever it is, case-insensitively", async () => {
     const h = harness();
     await h.send(guest("100 km to mi @TezCalc_Bot"));
-    expect((answers(h)[0].payload.result as Article).input_message_content.message_text).toContain("<code>100 km</code>");
+    expect((answers(h)[0].payload.result as Article).input_message_content.message_text).toContain(
+      "<code>100 km</code>",
+    );
   });
 
   it("includes the alternative renderings in the same message", async () => {
@@ -193,7 +195,9 @@ describe("widget_query", () => {
 
   it("accepts widget_query_id as the id field", async () => {
     const h = harness();
-    await h.send({ widget_query: { widget_query_id: "alt", from: { id: 5, is_bot: false, first_name: "A" }, data: "s:2" } });
+    await h.send({
+      widget_query: { widget_query_id: "alt", from: { id: 5, is_bot: false, first_name: "A" }, data: "s:2" },
+    });
     expect(answerCalls(h)[0].payload.widget_query_id).toBe("alt");
   });
 
@@ -208,7 +212,15 @@ describe("widget_query", () => {
 
   it("other updates pass through untouched", async () => {
     const h = harness();
-    await h.send({ message: { message_id: 1, date: 1, chat: { id: 5, type: "private", first_name: "A" }, from: { id: 5, is_bot: false, first_name: "A", language_code: "en" }, text: "1+1" } });
+    await h.send({
+      message: {
+        message_id: 1,
+        date: 1,
+        chat: { id: 5, type: "private", first_name: "A" },
+        from: { id: 5, is_bot: false, first_name: "A", language_code: "en" },
+        text: "1+1",
+      },
+    });
     expect(h.texts()).toEqual(["<code>1+1</code> = <code>2</code>"]);
     expect(answerCalls(h)).toHaveLength(0);
   });

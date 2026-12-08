@@ -29,7 +29,15 @@ function tg(opts: { fail?: string[]; throwOn?: string[] } = {}) {
 
 describe("ALLOWED_UPDATES", () => {
   it("contains every update type the calc bot consumes (official names)", () => {
-    for (const u of ["message", "callback_query", "pre_checkout_query", "inline_query", "chosen_inline_result", "guest_message", "widget_query"]) {
+    for (const u of [
+      "message",
+      "callback_query",
+      "pre_checkout_query",
+      "inline_query",
+      "chosen_inline_result",
+      "guest_message",
+      "widget_query",
+    ]) {
       expect(ALLOWED_UPDATES).toContain(u);
     }
   });
@@ -43,10 +51,15 @@ describe("ALLOWED_UPDATES", () => {
     const db = new CalcFakeDb();
     const t = tg();
     const fetchFn = (async (url: string, init?: RequestInit) => {
-      if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { id: 1, is_bot: true, username: "tezcalc_bot" } }));
+      if (url.endsWith("/getMe"))
+        return new Response(JSON.stringify({ ok: true, result: { id: 1, is_bot: true, username: "tezcalc_bot" } }));
       return t.fetchFn(url, init);
     }) as unknown as typeof fetch;
-    await handleAdmin(req("POST", "/admin/bots", { id: "c1", token: "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", template: "calc" }), makeEnv(), { db, fetchFn });
+    await handleAdmin(
+      req("POST", "/admin/bots", { id: "c1", token: "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", template: "calc" }),
+      makeEnv(),
+      { db, fetchFn },
+    );
     const hook = t.calls.find((c) => c.method === "setWebhook")!;
     expect(hook.body!.allowed_updates).toEqual(ALLOWED_UPDATES);
   });
@@ -62,7 +75,10 @@ describe("POST /admin/bots/:id/sync-webhook", () => {
 
   it("unknown bot: 404 and no Telegram call", async () => {
     const t = tg();
-    const res = await handleAdmin(req("POST", "/admin/bots/nope/sync-webhook"), makeEnv(), { db: new CalcFakeDb(), fetchFn: t.fetchFn });
+    const res = await handleAdmin(req("POST", "/admin/bots/nope/sync-webhook"), makeEnv(), {
+      db: new CalcFakeDb(),
+      fetchFn: t.fetchFn,
+    });
     expect(res.status).toBe(404);
     expect(t.calls).toHaveLength(0);
   });
@@ -77,7 +93,11 @@ describe("POST /admin/bots/:id/sync-webhook", () => {
     const c = t.calls[0];
     expect(c.method).toBe("setWebhook");
     expect(c.url).toBe(`https://api.telegram.org/bot${TOKEN}/setWebhook`);
-    expect(c.body).toEqual({ url: "https://w.test/wh/c1", secret_token: "stored-secret-xyz", allowed_updates: ALLOWED_UPDATES });
+    expect(c.body).toEqual({
+      url: "https://w.test/wh/c1",
+      secret_token: "stored-secret-xyz",
+      allowed_updates: ALLOWED_UPDATES,
+    });
   });
 
   it("does not drop pending updates", async () => {
@@ -110,7 +130,10 @@ describe("POST /admin/bots/:id/sync-webhook", () => {
   it("Telegram refusing it: 502", async () => {
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: {} });
-    const res = await handleAdmin(req("POST", "/admin/bots/c1/sync-webhook"), makeEnv(), { db, fetchFn: tg({ fail: ["setWebhook"] }).fetchFn });
+    const res = await handleAdmin(req("POST", "/admin/bots/c1/sync-webhook"), makeEnv(), {
+      db,
+      fetchFn: tg({ fail: ["setWebhook"] }).fetchFn,
+    });
     expect(res.status).toBe(502);
   });
 
@@ -119,7 +142,10 @@ describe("POST /admin/bots/:id/sync-webhook", () => {
     setLogSink((_l, line) => lines.push(line));
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: {} });
-    const res = await handleAdmin(req("POST", "/admin/bots/c1/sync-webhook"), makeEnv(), { db, fetchFn: tg({ throwOn: ["setWebhook"] }).fetchFn });
+    const res = await handleAdmin(req("POST", "/admin/bots/c1/sync-webhook"), makeEnv(), {
+      db,
+      fetchFn: tg({ throwOn: ["setWebhook"] }).fetchFn,
+    });
     expect(res.status).toBe(502);
     expect(lines.join("\n")).not.toContain(TOKEN);
   });
@@ -139,7 +165,11 @@ describe("POST /admin/bots/:id/setup for a calc bot", () => {
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: {} });
     const t = tg();
-    const res = await handleAdmin(req("POST", "/admin/bots/c1/setup"), makeEnv(), { db, fetchFn: t.fetchFn, appConfig: APP_CONFIG });
+    const res = await handleAdmin(req("POST", "/admin/bots/c1/setup"), makeEnv(), {
+      db,
+      fetchFn: t.fetchFn,
+      appConfig: APP_CONFIG,
+    });
     const out = (await res.json()) as { ok: boolean; results: { method: string; language: string; ok: boolean }[] };
     expect(out.ok).toBe(true);
     const per = (m: string) => out.results.filter((r) => r.method === m);
@@ -157,7 +187,11 @@ describe("POST /admin/bots/:id/setup for a calc bot", () => {
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: { miniAppPath: "/calc/" } });
     const t = tg();
-    await handleAdmin(req("POST", "/admin/bots/c1/setup"), makeEnv(), { db, fetchFn: t.fetchFn, appConfig: APP_CONFIG });
+    await handleAdmin(req("POST", "/admin/bots/c1/setup"), makeEnv(), {
+      db,
+      fetchFn: t.fetchFn,
+      appConfig: APP_CONFIG,
+    });
     const mb = t.calls.find((c) => c.method === "setChatMenuButton")!;
     expect(mb.body).toEqual({
       menu_button: { type: "web_app", text: "📱 Open Mini App", web_app: { url: "https://calc.test/calc/?b=c1" } },
@@ -176,7 +210,10 @@ describe("POST /admin/bots/:id/setup for a calc bot", () => {
   it("a failing menu button call is reported as a failed result", async () => {
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: {} });
-    const res = await handleAdmin(req("POST", "/admin/bots/c1/setup"), makeEnv(), { db, fetchFn: tg({ fail: ["setChatMenuButton"] }).fetchFn });
+    const res = await handleAdmin(req("POST", "/admin/bots/c1/setup"), makeEnv(), {
+      db,
+      fetchFn: tg({ fail: ["setChatMenuButton"] }).fetchFn,
+    });
     const out = (await res.json()) as { ok: boolean; results: { method: string; ok: boolean }[] };
     expect(out.ok).toBe(false);
     expect(out.results.find((r) => r.method === "setChatMenuButton")!.ok).toBe(false);

@@ -29,7 +29,8 @@ describe("findCurrency", () => {
     });
   }
   it("knows the required ISO list", () => {
-    const need = "USD EUR UZS RUB KZT TRY CNY GBP JPY AED KRW INR CHF CAD AUD KGS TJS UAH PLN SAR BRL EGP BYN AZN GEL".split(" ");
+    const need =
+      "USD EUR UZS RUB KZT TRY CNY GBP JPY AED KRW INR CHF CAD AUD KGS TJS UAH PLN SAR BRL EGP BYN AZN GEL".split(" ");
     const have = new Set(listCurrencies());
     for (const c of need) {
       expect(have.has(c), c).toBe(true);
@@ -37,7 +38,8 @@ describe("findCurrency", () => {
     }
   });
   it("rejects non-currencies and garbage", () => {
-    for (const s of ["", "km", "hello", "xyz", "123", "to", "\u0000", "x".repeat(500)]) expect(findCurrency(s), s).toBeNull();
+    for (const s of ["", "km", "hello", "xyz", "123", "to", "\u0000", "x".repeat(500)])
+      expect(findCurrency(s), s).toBeNull();
     expect(() => findCurrency(undefined as unknown as string)).not.toThrow();
   });
 });

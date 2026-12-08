@@ -48,7 +48,10 @@ describe("profile", () => {
   it("all 19 commands in every language, valid for setMyCommands", () => {
     expect(COMMAND_NAMES).toHaveLength(19);
     for (const [lang, list] of Object.entries(p.commands)) {
-      expect(list.map((c) => c.command), lang).toEqual([...COMMAND_NAMES]);
+      expect(
+        list.map((c) => c.command),
+        lang,
+      ).toEqual([...COMMAND_NAMES]);
       for (const c of list) {
         expect(c.command).toMatch(/^[a-z0-9_]{1,32}$/);
         expect(c.description.length).toBeGreaterThanOrEqual(3);
@@ -236,7 +239,11 @@ describe("through the webhook (platform integration)", () => {
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: {} });
     const rec = recorder();
-    const res = await handleWebhook(post(URL, { update_id: 1, ...text("2+2") }, H), makeEnv(), "c1", { db, configureBot: rec.configureBot, appConfig: APP_CONFIG });
+    const res = await handleWebhook(post(URL, { update_id: 1, ...text("2+2") }, H), makeEnv(), "c1", {
+      db,
+      configureBot: rec.configureBot,
+      appConfig: APP_CONFIG,
+    });
     expect(res.status).toBe(200);
     expect(rec.calls.find((c) => c.method === "sendMessage")?.payload.text).toBe("<code>2+2</code> = <code>4</code>");
   });
@@ -248,7 +255,12 @@ describe("through the webhook (platform integration)", () => {
     const platform = createPlatformState({ limiter: { capacity: 2, windowMs: 60_000 } });
     let sent = 0;
     for (let i = 1; i <= 5; i++) {
-      await handleWebhook(post(URL, { update_id: i, ...text(`${i}+1`) }, H), makeEnv(), "c1", { db, configureBot: rec.configureBot, platform, appConfig: APP_CONFIG });
+      await handleWebhook(post(URL, { update_id: i, ...text(`${i}+1`) }, H), makeEnv(), "c1", {
+        db,
+        configureBot: rec.configureBot,
+        platform,
+        appConfig: APP_CONFIG,
+      });
       sent = rec.calls.filter((c) => c.method === "sendMessage").length;
     }
     // bucket of 2: first two are computed, the others get the short rate_limited reply (still one message each)
@@ -263,7 +275,12 @@ describe("through the webhook (platform integration)", () => {
     const rec = recorder();
     const platform = createPlatformState({ limiter: { capacity: 1, windowMs: 3_600_000 } });
     for (let i = 1; i <= 3; i++) {
-      await handleWebhook(post(URL, { update_id: i, ...text("1+1") }, H), makeEnv(), "c1", { db, configureBot: rec.configureBot, platform, appConfig: APP_CONFIG });
+      await handleWebhook(post(URL, { update_id: i, ...text("1+1") }, H), makeEnv(), "c1", {
+        db,
+        configureBot: rec.configureBot,
+        platform,
+        appConfig: APP_CONFIG,
+      });
     }
     rec.calls.length = 0;
     await handleWebhook(
@@ -271,7 +288,13 @@ describe("through the webhook (platform integration)", () => {
         URL,
         {
           update_id: 99,
-          pre_checkout_query: { id: "pq", from: { id: 5, is_bot: false, first_name: "A" }, currency: "XTR", total_amount: 150, invoice_payload: "pro:c1:5:v1" },
+          pre_checkout_query: {
+            id: "pq",
+            from: { id: 5, is_bot: false, first_name: "A" },
+            currency: "XTR",
+            total_amount: 150,
+            invoice_payload: "pro:c1:5:v1",
+          },
         },
         H,
       ),
@@ -287,7 +310,11 @@ describe("through the webhook (platform integration)", () => {
     const db = new CalcFakeDb();
     await seedBot(db, { id: "c1", template: "calc", config: { proStars: 0 } });
     const rec = recorder();
-    const res = await handleWebhook(post(URL, { update_id: 1, ...text("2+2") }, H), makeEnv(), "c1", { db, configureBot: rec.configureBot, appConfig: APP_CONFIG });
+    const res = await handleWebhook(post(URL, { update_id: 1, ...text("2+2") }, H), makeEnv(), "c1", {
+      db,
+      configureBot: rec.configureBot,
+      appConfig: APP_CONFIG,
+    });
     expect(res.status).toBe(200);
     expect(rec.calls).toHaveLength(0);
   });
@@ -296,11 +323,16 @@ describe("through the webhook (platform integration)", () => {
     const { handleAdmin } = await import("../../../src/admin");
     const db = new CalcFakeDb();
     const fetchFn = (async (url: string) => {
-      if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { id: 1, is_bot: true, username: "tezcalc_bot" } }));
+      if (url.endsWith("/getMe"))
+        return new Response(JSON.stringify({ ok: true, result: { id: 1, is_bot: true, username: "tezcalc_bot" } }));
       return new Response(JSON.stringify({ ok: true, result: true }));
     }) as unknown as typeof fetch;
     const res = await handleAdmin(
-      post("https://w.test/admin/bots", { id: "c1", token: "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", template: "calc", config: { proStars: 120 } }, { authorization: `Bearer ${ADMIN}` }),
+      post(
+        "https://w.test/admin/bots",
+        { id: "c1", token: "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", template: "calc", config: { proStars: 120 } },
+        { authorization: `Bearer ${ADMIN}` },
+      ),
       makeEnv(),
       { db, fetchFn },
     );

@@ -33,7 +33,8 @@ export function errorResponse(e: HttpError): Response {
 /** Reads and parses a JSON body of at most `max` bytes. 413 / 415 / 400 are thrown as HttpError. */
 export async function readJson(req: Request, max = MAX_BODY_BYTES): Promise<unknown> {
   const ct = req.headers.get("content-type") ?? "";
-  if (!/^application\/json\b/i.test(ct)) throw new HttpError(415, "unsupported_media_type", "content-type must be application/json");
+  if (!/^application\/json\b/i.test(ct))
+    throw new HttpError(415, "unsupported_media_type", "content-type must be application/json");
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (Number.isFinite(declared) && declared > max) throw new HttpError(413, "payload_too_large");
   if (!req.body) throw new HttpError(400, "invalid_json", "empty body");
@@ -41,7 +42,8 @@ export async function readJson(req: Request, max = MAX_BODY_BYTES): Promise<unkn
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- workers-types types the request body reader as any; bytes are checked by the size limit below
+    const { done, value }: ReadableStreamReadResult<Uint8Array> = await reader.read();
     if (done) break;
     total += value.byteLength;
     if (total > max) {

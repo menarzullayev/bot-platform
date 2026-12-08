@@ -84,7 +84,17 @@ class RecCtx {
   fillText(text: string, x: number, y: number) {
     const w = this.measureText(text).width;
     const left = this.textAlign === "right" ? x - w : this.textAlign === "center" ? x - w / 2 : x;
-    this.texts.push({ text, x, y, left, right: left + w, font: this.font, direction: this.direction, color: this.fillStyle, align: this.textAlign });
+    this.texts.push({
+      text,
+      x,
+      y,
+      left,
+      right: left + w,
+      font: this.font,
+      direction: this.direction,
+      color: this.fillStyle,
+      align: this.textAlign,
+    });
   }
 }
 
@@ -156,7 +166,13 @@ describe.each(IDS)("%s: drawShareCard", (id) => {
   const kinds = [
     { ...DATA },
     { kind: "convert", title: "Konverter", main: "62.1371", sub: "100 km → mi", footer: "1 km = 0.6214 mi" },
-    { kind: "loan", title: "Moliya", main: "2 496,21", sub: "Oylik to‘lov", footer: "Jami: 59 909,04 · Foiz: 9 909,04" },
+    {
+      kind: "loan",
+      title: "Moliya",
+      main: "2 496,21",
+      sub: "Oylik to‘lov",
+      footer: "Jami: 59 909,04 · Foiz: 9 909,04",
+    },
   ];
 
   it.each([false, true])("paints without errors (dark=%s) and draws every field, the brand and the handle", (dark) => {
@@ -187,7 +203,13 @@ describe.each(IDS)("%s: drawShareCard", (id) => {
   });
 
   it("keeps every text inside the canvas, also for long and right-to-left input", () => {
-    const long = { kind: "calc", title: "حاسبة بسيطة وسريعة جدًا للجميع", main: "123456789012345678901234567890.123456789", sub: "((12+34)*(56-78))/(90+12)^3 + sin(30) + log(1000) + sqrt(144) + 7!", footer: "x".repeat(120) };
+    const long = {
+      kind: "calc",
+      title: "حاسبة بسيطة وسريعة جدًا للجميع",
+      main: "123456789012345678901234567890.123456789",
+      sub: "((12+34)*(56-78))/(90+12)^3 + sin(30) + log(1000) + sqrt(144) + 7!",
+      footer: "x".repeat(120),
+    };
     for (const d of [long, { ...long, main: "١٢٣٫٤٥٦" }]) {
       const c = paint(id, d, true);
       for (const t of c.texts) {
@@ -224,7 +246,10 @@ describe.each(IDS)("%s: drawShareCard", (id) => {
           [tk.onAccent, tk.accent],
         ];
         if (id === "glass") pairs.push([tk.accent, tk.soft]);
-        for (const [fg, bg] of pairs) expect(ratio(fg, bg), `${id} dark=${dark} high=${high} ${fg} on ${bg}`).toBeGreaterThanOrEqual(high ? min : fg === tk.onAccent ? 4.5 : min);
+        for (const [fg, bg] of pairs)
+          expect(ratio(fg, bg), `${id} dark=${dark} high=${high} ${fg} on ${bg}`).toBeGreaterThanOrEqual(
+            high ? min : fg === tk.onAccent ? 4.5 : min,
+          );
       }
   });
 });
@@ -286,7 +311,12 @@ function deps(over: Record<string, any> = {}) {
   const canvas = stubCanvas((q) => Math.round(q * 100_000));
   const d = {
     makeCanvas: () => canvas,
-    api: { card: async (blob: Blob, caption: string) => (cards.push({ blob, caption }), { id: "i", url: "https://x.test/card/i.jpg", prepared_id: "prep-1", prepared_expires_at: 1, expires_at: 2 }) },
+    api: {
+      card: async (blob: Blob, caption: string) => (
+        cards.push({ blob, caption }),
+        { id: "i", url: "https://x.test/card/i.jpg", prepared_id: "prep-1", prepared_expires_at: 1, expires_at: 2 }
+      ),
+    },
     pack: PACK,
     scheme: () => ({ dark: false, high: false }),
     signedIn: true,
@@ -333,8 +363,12 @@ describe("renderCardJpeg", () => {
     const nothing = stubCanvas(() => 1);
     nothing.toBlob = (cb: any) => cb(null);
     await expect(S.renderCardJpeg(DATA, PACK, scheme, () => nothing)).rejects.toThrow();
-    await expect(S.renderCardJpeg(DATA, PACK, scheme, () => stubCanvas(() => 1000, "image/png"))).rejects.toThrow(/JPEG/);
-    await expect(S.renderCardJpeg(DATA, { tokens: TOKENS.fintech }, scheme, () => stubCanvas(() => 1))).rejects.toThrow();
+    await expect(S.renderCardJpeg(DATA, PACK, scheme, () => stubCanvas(() => 1000, "image/png"))).rejects.toThrow(
+      /JPEG/,
+    );
+    await expect(
+      S.renderCardJpeg(DATA, { tokens: TOKENS.fintech }, scheme, () => stubCanvas(() => 1)),
+    ).rejects.toThrow();
     const noCtx = stubCanvas(() => 1);
     noCtx.getContext = () => null;
     await expect(S.renderCardJpeg(DATA, PACK, scheme, () => noCtx)).rejects.toThrow();
@@ -343,7 +377,12 @@ describe("renderCardJpeg", () => {
   it("every real pack renders into a stub canvas through the same path", async () => {
     for (const id of IDS) {
       const canvas = stubCanvas(() => 30_000);
-      const blob = await S.renderCardJpeg(DATA, { tokens: TOKENS[id], drawShareCard: DRAW[id] }, { dark: id === "techno", high: false }, () => canvas);
+      const blob = await S.renderCardJpeg(
+        DATA,
+        { tokens: TOKENS[id], drawShareCard: DRAW[id] },
+        { dark: id === "techno", high: false },
+        () => canvas,
+      );
       expect(blob.type).toBe("image/jpeg");
       expect(canvas.ctx.texts.length).toBeGreaterThan(4);
     }
@@ -368,7 +407,17 @@ describe("shareCard: Telegram paths", () => {
   });
 
   it("prepared_id null: falls back to t.me/share/url with the encoded card URL", async () => {
-    const { d, links, msgs } = deps({ api: { card: async () => ({ id: "i", url: "https://x.test/card/a b.jpg", prepared_id: null, prepared_expires_at: null, expires_at: 0 }) } });
+    const { d, links, msgs } = deps({
+      api: {
+        card: async () => ({
+          id: "i",
+          url: "https://x.test/card/a b.jpg",
+          prepared_id: null,
+          prepared_expires_at: null,
+          expires_at: 0,
+        }),
+      },
+    });
     const r = await S.shareCard(DATA, d);
     expect(r).toEqual({ ok: true, via: "link" });
     expect(msgs).toEqual([]);
@@ -442,7 +491,14 @@ describe("shareCard: errors", () => {
   it("a second tap while the first is running is ignored (busy), and the flag is released afterwards", async () => {
     let release: () => void = () => undefined;
     const gate = new Promise<void>((r) => (release = r));
-    const slow = deps({ api: { card: async () => (await gate, { id: "i", url: "u", prepared_id: "p", prepared_expires_at: null, expires_at: 0 }) } });
+    const slow = deps({
+      api: {
+        card: async () => (
+          await gate,
+          { id: "i", url: "u", prepared_id: "p", prepared_expires_at: null, expires_at: 0 }
+        ),
+      },
+    });
     const first = S.shareCard(DATA, slow.d);
     await Promise.resolve();
     expect(await S.shareCard(DATA, deps().d)).toEqual({ ok: false, reason: "busy" });
@@ -456,7 +512,8 @@ describe("shareCard: errors", () => {
     for (const r of reasons) {
       const key = S.failKey(r);
       expect(key, r).toBeTruthy();
-      for (const lang of ["uz-latn", "uz-cyrl", "ru", "en", "tr", "ar", "es"]) expect(STR.MS[lang][key], `${lang}.${key}`).toBeTruthy();
+      for (const lang of ["uz-latn", "uz-cyrl", "ru", "en", "tr", "ar", "es"])
+        expect(STR.MS[lang][key], `${lang}.${key}`).toBeTruthy();
     }
     expect(S.failKey("unavailable")).toBeNull();
     expect(S.failKey("busy")).toBeNull();
@@ -482,7 +539,11 @@ describe("share helpers", () => {
 describe("api.card", () => {
   const mk = (res: Response) => {
     const seen: any[] = [];
-    const api = A.createApi({ botId: "tezcalc", initData: "query_id=1&hash=ab", fetchFn: async (url: string, init: any) => (seen.push({ url, init }), res) });
+    const api = A.createApi({
+      botId: "tezcalc",
+      initData: "query_id=1&hash=ab",
+      fetchFn: async (url: string, init: any) => (seen.push({ url, init }), res),
+    });
     return { api, seen };
   };
   const OK = { id: "i", url: "u", prepared_id: "p", prepared_expires_at: 1, expires_at: 2 };
@@ -513,7 +574,16 @@ describe("api.card", () => {
 });
 
 describe("strings of the share feature", () => {
-  const keys = ["share", "share_sent", "share_light_title", "share_light_text", "share_err_light", "share_err_rate", "share_err_server", "share_err_render"];
+  const keys = [
+    "share",
+    "share_sent",
+    "share_light_title",
+    "share_light_text",
+    "share_err_light",
+    "share_err_rate",
+    "share_err_server",
+    "share_err_render",
+  ];
   it.each(keys)("%s exists in all 7 languages and differs from the other scripts", (k) => {
     const langs = ["uz-latn", "uz-cyrl", "ru", "en", "tr", "ar", "es"];
     for (const l of langs) expect(STR.MS[l][k], `${l}.${k}`).toBeTruthy();

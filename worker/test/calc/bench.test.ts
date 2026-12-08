@@ -56,8 +56,9 @@ describe("benchmark", () => {
     }
     const avg = total / EXPRESSIONS.length;
     const worst = perExpr.reduce((a, b) => (b[1] > a[1] ? b : a));
-    // eslint-disable-next-line no-console
-    console.log(`calc benchmark: average ${avg.toFixed(3)} ms over ${EXPRESSIONS.length} expressions, worst "${worst[0]}" ${worst[1].toFixed(3)} ms`);
+    console.log(
+      `calc benchmark: average ${avg.toFixed(3)} ms over ${EXPRESSIONS.length} expressions, worst "${worst[0]}" ${worst[1].toFixed(3)} ms`,
+    );
     expect(avg, `average ${avg.toFixed(3)} ms`).toBeLessThan(10);
     expect(worst[1], `worst ${worst[0]} ${worst[1].toFixed(3)} ms`).toBeLessThan(30);
   });

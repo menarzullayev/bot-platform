@@ -21,7 +21,11 @@ describe("verifyInitData: official algorithm", () => {
   });
 
   it("accepts correctly signed data with the user fields kept", async () => {
-    const r = await verifyInitData(initDataFor(BOT_TOKEN, { id: 7, first_name: "Ann", username: "ann" }), BOT_TOKEN, opts);
+    const r = await verifyInitData(
+      initDataFor(BOT_TOKEN, { id: 7, first_name: "Ann", username: "ann" }),
+      BOT_TOKEN,
+      opts,
+    );
     expect(r).toMatchObject({ ok: true, user: { id: 7, first_name: "Ann", username: "ann" } });
   });
 
@@ -60,15 +64,32 @@ describe("verifyInitData: official algorithm", () => {
 
   it("rejects an uppercase or short hash as malformed", async () => {
     const good = initDataFor(BOT_TOKEN);
-    expect((await verifyInitData(good.replace(/hash=([0-9a-f]{64})$/, (_m, h: string) => "hash=" + h.toUpperCase()), BOT_TOKEN, opts)).ok).toBe(false);
-    expect(await verifyInitData(good.replace(/hash=[0-9a-f]{64}$/, "hash=abc"), BOT_TOKEN, opts)).toEqual({ ok: false, reason: "malformed" });
+    expect(
+      (
+        await verifyInitData(
+          good.replace(/hash=([0-9a-f]{64})$/, (_m, h: string) => "hash=" + h.toUpperCase()),
+          BOT_TOKEN,
+          opts,
+        )
+      ).ok,
+    ).toBe(false);
+    expect(await verifyInitData(good.replace(/hash=[0-9a-f]{64}$/, "hash=abc"), BOT_TOKEN, opts)).toEqual({
+      ok: false,
+      reason: "malformed",
+    });
   });
 
   it("rejects a missing hash, empty and oversized input, duplicated keys", async () => {
     const good = initDataFor(BOT_TOKEN);
-    expect(await verifyInitData(good.replace(/&?hash=[0-9a-f]{64}/, ""), BOT_TOKEN, opts)).toEqual({ ok: false, reason: "malformed" });
+    expect(await verifyInitData(good.replace(/&?hash=[0-9a-f]{64}/, ""), BOT_TOKEN, opts)).toEqual({
+      ok: false,
+      reason: "malformed",
+    });
     expect(await verifyInitData("", BOT_TOKEN, opts)).toEqual({ ok: false, reason: "malformed" });
-    expect(await verifyInitData("a=" + "b".repeat(MAX_INITDATA_LEN), BOT_TOKEN, opts)).toEqual({ ok: false, reason: "malformed" });
+    expect(await verifyInitData("a=" + "b".repeat(MAX_INITDATA_LEN), BOT_TOKEN, opts)).toEqual({
+      ok: false,
+      reason: "malformed",
+    });
     expect(await verifyInitData(good + "&auth_date=1", BOT_TOKEN, opts)).toEqual({ ok: false, reason: "malformed" });
   });
 
@@ -81,8 +102,13 @@ describe("verifyInitData: official algorithm", () => {
 
   it("rejects an auth_date from the future beyond the skew allowance", async () => {
     const future = initDataFor(BOT_TOKEN, {}, NOW + 3600);
-    expect(await verifyInitData(future, BOT_TOKEN, { now: NOW, maxAgeS: 3600 })).toEqual({ ok: false, reason: "future" });
-    expect((await verifyInitData(initDataFor(BOT_TOKEN, {}, NOW + 30), BOT_TOKEN, { now: NOW, maxAgeS: 3600 })).ok).toBe(true);
+    expect(await verifyInitData(future, BOT_TOKEN, { now: NOW, maxAgeS: 3600 })).toEqual({
+      ok: false,
+      reason: "future",
+    });
+    expect(
+      (await verifyInitData(initDataFor(BOT_TOKEN, {}, NOW + 30), BOT_TOKEN, { now: NOW, maxAgeS: 3600 })).ok,
+    ).toBe(true);
   });
 
   it("rejects a non-numeric auth_date", async () => {
@@ -127,6 +153,7 @@ describe("parseAuthHeader", () => {
     expect(parseAuthHeader("TMA a=1")).toBe("a=1");
   });
   it("rejects other schemes and empty values", () => {
-    for (const v of [null, "", "Bearer abc", "tma", "tma ", "tmaa=1", "basic dG1h"]) expect(parseAuthHeader(v)).toBeNull();
+    for (const v of [null, "", "Bearer abc", "tma", "tma ", "tmaa=1", "basic dG1h"])
+      expect(parseAuthHeader(v)).toBeNull();
   });
 });

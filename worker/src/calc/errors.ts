@@ -1,14 +1,7 @@
 // Error type shared by every calculator module. Nothing in src/calc lets a raw exception escape evaluate().
 
 export type CalcErrorCode =
-  | "syntax"
-  | "div0"
-  | "domain"
-  | "overflow"
-  | "unknown_ident"
-  | "arg_count"
-  | "too_long"
-  | "too_deep";
+  "syntax" | "div0" | "domain" | "overflow" | "unknown_ident" | "arg_count" | "too_long" | "too_deep";
 
 export interface CalcErrorExtra {
   /** Zero-based UTF-16 offset in the input (syntax errors). */

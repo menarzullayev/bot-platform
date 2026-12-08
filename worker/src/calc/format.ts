@@ -83,7 +83,11 @@ export function formatDecimal(d: Decimal, opts: FormatOptions = {}): string {
 export function formatLocale(lang: LocaleCode): FormatOptions;
 /** Format a value for a language: formatLocale(d, "ru"). */
 export function formatLocale(d: Decimal, lang: LocaleCode, extra?: FormatOptions): string;
-export function formatLocale(a: Decimal | LocaleCode, b?: LocaleCode, extra: FormatOptions = {}): FormatOptions | string {
+export function formatLocale(
+  a: Decimal | LocaleCode,
+  b?: LocaleCode,
+  extra: FormatOptions = {},
+): FormatOptions | string {
   if (typeof a === "string") {
     const sym = LOCALE_SYMBOLS[a] ?? LOCALE_SYMBOLS.en;
     return { groupSep: sym.groupSep, decimalSep: sym.decimalSep };

@@ -53,7 +53,15 @@ function domain(fn: string, msg: string): CalcError {
 
 const constCache = new Map<string, Decimal>();
 
-const CONSTANT_ALIASES: Record<string, string> = { pi: "pi", "π": "pi", e: "e", tau: "tau", "τ": "tau", phi: "phi", "φ": "phi" };
+const CONSTANT_ALIASES: Record<string, string> = {
+  pi: "pi",
+  π: "pi",
+  e: "e",
+  tau: "tau",
+  τ: "tau",
+  phi: "phi",
+  φ: "phi",
+};
 export const CONSTANT_NAMES: readonly string[] = ["pi", "e", "tau", "phi"];
 
 export function isConstant(name: string): boolean {
@@ -81,7 +89,10 @@ export function getConstant(name: string, P: number = Decimal.precision): Decima
       break;
     }
     default:
-      v = D(5).sqrt(P + 5).add(ONE).div(TWO, P); // phi
+      v = D(5)
+        .sqrt(P + 5)
+        .add(ONE)
+        .div(TWO, P); // phi
   }
   constCache.set(key, v);
   return v;
@@ -383,9 +394,7 @@ const BASE: Record<string, FnDef> = {
   gcd: def(1, INF, (a) => Decimal.make(a.map((x) => toBigInt(x, "gcd")).reduce(bgcd), 0)),
   lcm: def(1, INF, (a) =>
     Decimal.make(
-      a
-        .map((x) => toBigInt(x, "lcm"))
-        .reduce((x, y) => (x === 0n || y === 0n ? 0n : babs(x * y) / bgcd(x, y))),
+      a.map((x) => toBigInt(x, "lcm")).reduce((x, y) => (x === 0n || y === 0n ? 0n : babs(x * y) / bgcd(x, y))),
       0,
     ),
   ),
@@ -414,7 +423,8 @@ export const FUNCTION_NAMES: readonly string[] = [...Object.keys(BASE), ...Objec
 
 function lookup(name: string): FnDef | undefined {
   const k = name.toLowerCase();
-  if (!Object.prototype.hasOwnProperty.call(BASE, k) && !Object.prototype.hasOwnProperty.call(ALIASES, k)) return undefined;
+  if (!Object.prototype.hasOwnProperty.call(BASE, k) && !Object.prototype.hasOwnProperty.call(ALIASES, k))
+    return undefined;
   return BASE[ALIASES[k] ?? k];
 }
 

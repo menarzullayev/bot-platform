@@ -40,7 +40,12 @@ describe("glass: contrast of the EFFECTIVE (scrim-blended) colours", () => {
   });
 
   it("uses only #rrggbb colours and pack.css repeats every token, accent-2 and recipe literal", () => {
-    for (const set of [glassTokens.light, glassTokens.dark, glassTokens.contrastHigh.light, glassTokens.contrastHigh.dark]) {
+    for (const set of [
+      glassTokens.light,
+      glassTokens.dark,
+      glassTokens.contrastHigh.light,
+      glassTokens.contrastHigh.dark,
+    ]) {
       expect(Object.keys(set).sort()).toEqual([...TOKEN_NAMES].sort());
       for (const n of TOKEN_NAMES) {
         expect(set[n]).toMatch(/^#[0-9a-f]{6}$/);
@@ -70,7 +75,11 @@ describe("glass: contrast of the EFFECTIVE (scrim-blended) colours", () => {
 
     it(`${scheme}: ink, ink2, accent and danger stay readable on every scrim over every mesh stop`, () => {
       for (const stop of [t.bg, ...rec.mesh]) {
-        for (const [name, a, tint] of [["surface", rec.alpha.surface, rec.scrim], ["field", rec.alpha.field, rec.fieldScrim], ["sheet", rec.alpha.sheet, rec.scrim]] as const) {
+        for (const [name, a, tint] of [
+          ["surface", rec.alpha.surface, rec.scrim],
+          ["field", rec.alpha.field, rec.fieldScrim],
+          ["sheet", rec.alpha.sheet, rec.scrim],
+        ] as const) {
           const eff = over(tint, a, stop);
           const where = `${scheme} ${name} over ${stop} = ${eff}`;
           expect(ratio(t.ink, eff), `ink ${where}`).toBeGreaterThanOrEqual(7);
@@ -106,7 +115,10 @@ describe("glass: contrast of the EFFECTIVE (scrim-blended) colours", () => {
   }
 
   it("high contrast: 7:1 text, solid colours, gradient end readable too", () => {
-    for (const [k, t, a2] of [["light", glassTokens.contrastHigh.light, glassAccent2.highLight], ["dark", glassTokens.contrastHigh.dark, glassAccent2.highDark]] as const) {
+    for (const [k, t, a2] of [
+      ["light", glassTokens.contrastHigh.light, glassAccent2.highLight],
+      ["dark", glassTokens.contrastHigh.dark, glassAccent2.highDark],
+    ] as const) {
       expect(ratio(t.onAccent, a2), k).toBeGreaterThanOrEqual(7);
       expect(ratio(t.ink, t.bg), k).toBeGreaterThanOrEqual(7);
       expect(ratio(t.ink2, t.surface), k).toBeGreaterThanOrEqual(7);
@@ -126,7 +138,8 @@ describe("glass: contrast of the EFFECTIVE (scrim-blended) colours", () => {
   });
 
   it("the swatch colours of the style picker are valid #rrggbb", () => {
-    for (const s of [STYLE_META.glass.swatch.light, STYLE_META.glass.swatch.dark]) for (const c of [s.bg, s.accent, s.key]) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+    for (const s of [STYLE_META.glass.swatch.light, STYLE_META.glass.swatch.dark])
+      for (const c of [s.bg, s.accent, s.key]) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
     expect(STYLE_META.glass.swatch.light.accent).toBe(glassTokens.light.accent);
     expect(STYLE_META.glass.swatch.dark.accent).toBe(glassTokens.dark.accent);
   });
@@ -183,7 +196,8 @@ describe("glass: adaptation-axis CSS (DEC-007)", () => {
     for (const px of radii) expect(px).toBeLessThanOrEqual(14);
     const blurRules = [...CSS.matchAll(/([^{}]+)\{[^}]*backdrop-filter:\s*var\(--bf\)[^}]*\}/g)].map((m) => m[1]);
     const selectors = blurRules.join(",");
-    for (const bad of [".key", ".chip", ".field", ".tabbar", ".btn", ".seg"]) expect(selectors, bad).not.toMatch(new RegExp(`(^|[ ,])\\${bad}(?![\\w-])`));
+    for (const bad of [".key", ".chip", ".field", ".tabbar", ".btn", ".seg"])
+      expect(selectors, bad).not.toMatch(new RegExp(`(^|[ ,])\\${bad}(?![\\w-])`));
     for (const good of [".card", ".display", ".sheet"]) expect(selectors, good).toContain(good);
   });
 
@@ -211,7 +225,9 @@ describe("glass: adaptation-axis CSS (DEC-007)", () => {
     for (const m of CSS.matchAll(/(^|\})\s*([^{}@]+)\{([^}]*)\}/g)) {
       const [, , sel, body] = m;
       if (!/(^|[\s,])\.(page|calc|keypad|sci|pages|app|solve-out|fin-out|fgrid|pair)(?![\w-])/.test(sel)) continue;
-      expect(body, sel).not.toMatch(/(^|;|\s)(display|position|overflow|overflow-x|overflow-y|flex|grid-template-columns|grid-template-rows)\s*:/);
+      expect(body, sel).not.toMatch(
+        /(^|;|\s)(display|position|overflow|overflow-x|overflow-y|flex|grid-template-columns|grid-template-rows)\s*:/,
+      );
     }
   });
 
@@ -254,13 +270,25 @@ describe("Kit contract: glass", () => {
       IconButton: kit.IconButton({ icon: "close", label: "x", onClick: () => undefined }),
       Key: kit.Key({ id: "7", kind: "digit", label: "7", onPress: () => undefined }),
       Chip: kit.Chip({ label: "x", onClick: () => undefined }),
-      Display: kit.Display({ placeholder: "p", inputLabel: "i", onInput: () => undefined, onEnter: () => undefined, onResultClick: () => undefined }),
+      Display: kit.Display({
+        placeholder: "p",
+        inputLabel: "i",
+        onInput: () => undefined,
+        onEnter: () => undefined,
+        onResultClick: () => undefined,
+      }),
       Card: kit.Card({}),
       ResultCard: kit.ResultCard({}),
       Notice: kit.Notice({ kind: "info", text: "x" }),
       Toast: kit.Toast(),
       ProBadge: kit.ProBadge({ label: "Pro", tone: "pro" }),
-      LockedOverlay: kit.LockedOverlay({ preview: document.createElement("div"), title: "t", text: "x", actionLabel: "a", onAction: () => undefined }),
+      LockedOverlay: kit.LockedOverlay({
+        preview: document.createElement("div"),
+        title: "t",
+        text: "x",
+        actionLabel: "a",
+        onAction: () => undefined,
+      }),
       Spinner: kit.Spinner({ label: "wait" }),
       Text: kit.Text({ kind: "hint", text: "x" }),
       Field: kit.Field({ ariaLabel: "f" }),
@@ -276,7 +304,13 @@ describe("Kit contract: glass", () => {
       ListItem: kit.ListItem({ primary: "p", layout: "split", onClick: () => undefined }),
       StepList: kit.StepList([]),
       PlotFrame: kit.PlotFrame({ ariaLabel: "g" }),
-      StylePicker: kit.StylePicker({ options: [], value: "glass", label: "s", soonLabel: "soon", onPick: () => undefined }),
+      StylePicker: kit.StylePicker({
+        options: [],
+        value: "glass",
+        label: "s",
+        soonLabel: "soon",
+        onPick: () => undefined,
+      }),
     };
     expect(Object.keys(made).sort()).toEqual([...KIT_COMPONENTS].sort());
     for (const [name, h] of Object.entries(made)) {
@@ -308,7 +342,13 @@ describe("Kit contract: glass", () => {
     }
     const f = kit.Field({ ariaLabel: "Amount", size: "big" });
     expect(f.input.getAttribute("aria-label")).toBe("Amount");
-    const d = kit.Display({ placeholder: "p", inputLabel: "Expression", onInput: noop, onEnter: noop, onResultClick: noop });
+    const d = kit.Display({
+      placeholder: "p",
+      inputLabel: "Expression",
+      onInput: noop,
+      onEnter: noop,
+      onResultClick: noop,
+    });
     expect(d.input.getAttribute("aria-label")).toBe("Expression");
   });
 
@@ -324,7 +364,14 @@ describe("Kit contract: glass", () => {
     expect(f.input.getAttribute("aria-invalid")).toBe("true");
     f.setInvalid(false);
     expect(f.input.hasAttribute("aria-invalid")).toBe(false);
-    const tabs = kit.Tabs({ tabs: [{ id: "a", icon: "calc", label: "A", badge: "PRO" }, { id: "b", icon: "calc", label: "B" }], active: "a", onSelect: () => undefined });
+    const tabs = kit.Tabs({
+      tabs: [
+        { id: "a", icon: "calc", label: "A", badge: "PRO" },
+        { id: "b", icon: "calc", label: "B" },
+      ],
+      active: "a",
+      onSelect: () => undefined,
+    });
     const tb = [...tabs.el.querySelectorAll('[role="tab"]')];
     expect(tabs.el.getAttribute("role")).toBe("tablist");
     expect(tb.map((t) => t.getAttribute("aria-selected"))).toEqual(["true", "false"]);
@@ -332,7 +379,13 @@ describe("Kit contract: glass", () => {
     expect(tb[0].querySelector('[data-part="label"]')?.textContent).toBe("A");
     tabs.setActive("b");
     expect(tb.map((t) => t.getAttribute("aria-selected"))).toEqual(["false", "true"]);
-    const li = kit.ListItem({ primary: "p", layout: "split", role: "option", selected: true, onClick: () => undefined });
+    const li = kit.ListItem({
+      primary: "p",
+      layout: "split",
+      role: "option",
+      selected: true,
+      onClick: () => undefined,
+    });
     expect(li.el.getAttribute("role")).toBe("option");
     expect(li.el.getAttribute("aria-selected")).toBe("true");
     const sheet = kit.Sheet({ title: "T", closeLabel: "Close" });
@@ -388,7 +441,13 @@ describe("Kit contract: glass", () => {
     expect(k.el.dataset.kind).toBe("digit");
     const eq = kit.Key({ id: "eq", kind: "eq", label: "=", ariaLabel: "equals", onPress });
     expect(eq.el.classList.contains("k-eq")).toBe(true); // the gradient hook of pack.css
-    const d = kit.Display({ placeholder: "p", inputLabel: "i", onInput: () => undefined, onEnter: () => undefined, onResultClick: () => undefined });
+    const d = kit.Display({
+      placeholder: "p",
+      inputLabel: "i",
+      onInput: () => undefined,
+      onEnter: () => undefined,
+      onResultClick: () => undefined,
+    });
     const result = d.el.querySelector('[data-part="result"]');
     expect(result.getAttribute("role")).toBe("status");
     expect(result.getAttribute("aria-live")).toBe("polite");
@@ -402,7 +461,14 @@ describe("Kit contract: glass", () => {
 
   it("ResultCard, Notice, Toast, LockedOverlay, Table: content and roles", () => {
     const r = kit.ResultCard({ variant: "value", live: true });
-    r.update({ title: "Result", mainLabel: "Payment", main: ["1 234"], stats: [{ label: "Total", value: "9 999" }], hint: "h", note: { text: "stale", warn: true } });
+    r.update({
+      title: "Result",
+      mainLabel: "Payment",
+      main: ["1 234"],
+      stats: [{ label: "Total", value: "9 999" }],
+      hint: "h",
+      note: { text: "stale", warn: true },
+    });
     for (const s of ["Result", "Payment", "1 234", "Total", "9 999", "stale"]) expect(r.el.textContent).toContain(s);
     const main = r.el.querySelector('[data-part="main"]');
     expect([main.getAttribute("role"), main.getAttribute("aria-live"), main.tabIndex]).toEqual(["status", "polite", 0]);
@@ -416,11 +482,23 @@ describe("Kit contract: glass", () => {
     t.set("Saved", "ok", false);
     expect(t.el.hasAttribute("data-show")).toBe(false);
     const onAction = vi.fn();
-    const l = kit.LockedOverlay({ preview: document.createElement("p"), title: "Pro", text: "x", actionLabel: "Upgrade", onAction });
+    const l = kit.LockedOverlay({
+      preview: document.createElement("p"),
+      title: "Pro",
+      text: "x",
+      actionLabel: "Upgrade",
+      onAction,
+    });
     expect(l.el.querySelector('[data-part="preview"]').getAttribute("aria-hidden")).toBe("true");
     [...l.el.querySelectorAll("button")].find((b) => b.textContent === "Upgrade").click();
     expect(onAction).toHaveBeenCalledTimes(1);
-    const table = kit.Table({ columns: ["No", "Pay"], rows: [["1", "10"], ["2", "20"]] });
+    const table = kit.Table({
+      columns: ["No", "Pay"],
+      rows: [
+        ["1", "10"],
+        ["2", "20"],
+      ],
+    });
     expect([...table.el.querySelectorAll("td")].map((c) => c.dataset.l)).toEqual(["No", "Pay", "No", "Pay"]);
     table.setRows([["3", "30"]]);
     expect(table.el.querySelectorAll("tbody tr").length).toBe(1);
@@ -443,7 +521,12 @@ describe("Kit contract: glass", () => {
     expect(s.el.textContent).toContain("9");
     const sw0 = { bg: "#ffffff", accent: "#ab3409", key: "#fffaf8" };
     const onPick = vi.fn();
-    const options = ["tactile", "glass", "fintech", "techno"].map((id) => ({ id, name: id, swatch: { light: sw0, dark: sw0 }, available: id !== "tactile" }));
+    const options = ["tactile", "glass", "fintech", "techno"].map((id) => ({
+      id,
+      name: id,
+      swatch: { light: sw0, dark: sw0 },
+      available: id !== "tactile",
+    }));
     const p = kit.StylePicker({ options, value: "glass", label: "Style", soonLabel: "Soon", onPick });
     expect(p.el.getAttribute("role")).toBe("radiogroup");
     const cards = [...p.el.querySelectorAll('[role="radio"]')];
@@ -456,11 +539,22 @@ describe("Kit contract: glass", () => {
 
   it("RTL: the kit sets no physical direction; numbers and formulas carry .ltr", () => {
     document.documentElement.setAttribute("dir", "rtl");
-    const d = kit.Display({ placeholder: "p", inputLabel: "i", onInput: () => undefined, onEnter: () => undefined, onResultClick: () => undefined });
+    const d = kit.Display({
+      placeholder: "p",
+      inputLabel: "i",
+      onInput: () => undefined,
+      onEnter: () => undefined,
+      onResultClick: () => undefined,
+    });
     expect(d.input.getAttribute("dir")).toBe("ltr");
     expect(d.el.querySelector('[data-part="result"]').classList.contains("ltr")).toBe(true);
     expect(kit.Field({ ariaLabel: "x" }).input.getAttribute("dir")).toBe("ltr");
-    expect(kit.Table({ columns: ["a"] }).el.querySelector("table").getAttribute("dir")).toBe("ltr");
+    expect(
+      kit
+        .Table({ columns: ["a"] })
+        .el.querySelector("table")
+        .getAttribute("dir"),
+    ).toBe("ltr");
     document.documentElement.removeAttribute("dir");
   });
 });

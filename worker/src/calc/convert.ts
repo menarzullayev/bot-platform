@@ -24,7 +24,25 @@ export type ConvertResult =
 
 const MAX_INPUT = 200;
 const MAX_TOKENS = 40;
-const CONNECTORS = new Set(["to", "in", "into", "as", "ga", "в", "на", "na", "en", "a", "->", "→", "=>", "⇒", "➔", "➜", "="]);
+const CONNECTORS = new Set([
+  "to",
+  "in",
+  "into",
+  "as",
+  "ga",
+  "в",
+  "на",
+  "na",
+  "en",
+  "a",
+  "->",
+  "→",
+  "=>",
+  "⇒",
+  "➔",
+  "➜",
+  "=",
+]);
 const SYMBOLS = "$€£¥₽₺₸₴₹₩₼₾";
 const UNIT_START = /[\p{L}°$€£¥₽₺₸₴₹₩₼₾元円′″]/u;
 
@@ -98,6 +116,7 @@ function tryPair(left: string, rightRaw: string): ConvertQuery | null {
 export function parseConvertQuery(input: string): ConvertQuery | null {
   try {
     if (typeof input !== "string" || input.length === 0 || input.length > MAX_INPUT) return null;
+    // eslint-disable-next-line no-irregular-whitespace -- literal Unicode space or format characters are the regex's matched set
     let s = input.replace(/[   ]/g, " ").trim();
     let hasCmd = false;
     const cmd = /^\/[A-Za-z_]+(?:@\w+)?(?:\s+|$)/.exec(s);
@@ -135,7 +154,13 @@ export function runConvert(q: ConvertQuery, rates: FxRates | null): ConvertResul
       if (!q.fromUnit || !q.toUnit) return { ok: false, code: "unknown_unit", pair };
       const eff = resolveUnitPair(q.fromUnit, q.toUnit);
       if (!eff) return { ok: false, code: "units_mismatch", pair };
-      return { ok: true, value: convertUnit(q.value, q.fromUnit, q.toUnit), from: eff[0].code, to: eff[1].code, kind: "unit" };
+      return {
+        ok: true,
+        value: convertUnit(q.value, q.fromUnit, q.toUnit),
+        from: eff[0].code,
+        to: eff[1].code,
+        kind: "unit",
+      };
     }
     if (!rates) return { ok: false, code: "no_rate", pair };
     const v = convertCurrency(q.value, q.from, q.to, rates);

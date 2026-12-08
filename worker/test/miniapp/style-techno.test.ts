@@ -38,7 +38,12 @@ describe("techno contrast gate (WCAG)", () => {
   });
 
   it("uses only #rrggbb colours and defines every token in every set", () => {
-    for (const set of [technoTokens.light, technoTokens.dark, technoTokens.contrastHigh.light, technoTokens.contrastHigh.dark]) {
+    for (const set of [
+      technoTokens.light,
+      technoTokens.dark,
+      technoTokens.contrastHigh.light,
+      technoTokens.contrastHigh.dark,
+    ]) {
       expect(Object.keys(set).sort()).toEqual([...TOKEN_NAMES].sort());
       for (const v of Object.values(set)) expect(v).toMatch(/^#[0-9a-f]{6}$/);
     }
@@ -46,10 +51,21 @@ describe("techno contrast gate (WCAG)", () => {
 
   it("pack.css repeats exactly these colours and declares every token variable for every mode", () => {
     const css = CSS.toLowerCase();
-    for (const set of [technoTokens.light, technoTokens.dark, technoTokens.contrastHigh.light, technoTokens.contrastHigh.dark]) {
+    for (const set of [
+      technoTokens.light,
+      technoTokens.dark,
+      technoTokens.contrastHigh.light,
+      technoTokens.contrastHigh.dark,
+    ]) {
       for (const n of TOKEN_NAMES) expect(css, `${n} ${set[n]}`).toContain(`${TOKEN_VARS[n]}: ${set[n]}`);
     }
-    for (const sel of ['[data-contrast="high"]', '[data-theme="dark"]', '[data-theme="light"]', "prefers-color-scheme: dark"]) expect(css).toContain(sel);
+    for (const sel of [
+      '[data-contrast="high"]',
+      '[data-theme="dark"]',
+      '[data-theme="light"]',
+      "prefers-color-scheme: dark",
+    ])
+      expect(css).toContain(sel);
   });
 
   it("brand (DEC-009): vermilion accent, light #ab3409 / dark #ff9254, white / #2a1202 on it", () => {
@@ -63,8 +79,16 @@ describe("techno contrast gate (WCAG)", () => {
 
   it("the picker swatch is consistent with the tokens (bg, accent, key = surface)", () => {
     const s = STYLE_META.techno.swatch;
-    expect(s.light).toEqual({ bg: technoTokens.light.bg, accent: technoTokens.light.accent, key: technoTokens.light.surface });
-    expect(s.dark).toEqual({ bg: technoTokens.dark.bg, accent: technoTokens.dark.accent, key: technoTokens.dark.surface });
+    expect(s.light).toEqual({
+      bg: technoTokens.light.bg,
+      accent: technoTokens.light.accent,
+      key: technoTokens.light.surface,
+    });
+    expect(s.dark).toEqual({
+      bg: technoTokens.dark.bg,
+      accent: technoTokens.dark.accent,
+      key: technoTokens.dark.surface,
+    });
   });
 
   it("the semantic success colour is green and readable on bg and surface (not the accent)", () => {
@@ -75,7 +99,8 @@ describe("techno contrast gate (WCAG)", () => {
       ["#5fe3a8", [technoTokens.dark.bg, technoTokens.dark.surface]],
       ["#0b5a37", [technoTokens.contrastHigh.light.bg, technoTokens.contrastHigh.light.surface]],
       ["#7ff0bd", [technoTokens.contrastHigh.dark.bg, technoTokens.contrastHigh.dark.surface]],
-    ] as const) for (const bg of bgs) expect(ratio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    ] as const)
+      for (const bg of bgs) expect(ratio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 
   it("the second brand colour (accent-2) is readable on the page in every mode", () => {
@@ -86,12 +111,27 @@ describe("techno contrast gate (WCAG)", () => {
   });
 
   it("danger stays distinguishable from the accent in every mode (different hue family, not a clone)", () => {
-    for (const set of [technoTokens.light, technoTokens.dark, technoTokens.contrastHigh.light, technoTokens.contrastHigh.dark]) expect(set.danger).not.toBe(set.accent);
+    for (const set of [
+      technoTokens.light,
+      technoTokens.dark,
+      technoTokens.contrastHigh.light,
+      technoTokens.contrastHigh.dark,
+    ])
+      expect(set.danger).not.toBe(set.accent);
   });
 
   it("negative: weakening a vermilion token is caught by the gate", () => {
-    expect(checkTokens({ ...technoTokens, light: { ...technoTokens.light, accent: "#e0561f" } }).some((x) => x.startsWith("light:") && x.includes("accent"))).toBe(true);
-    expect(checkTokens({ ...technoTokens, contrastHigh: { ...technoTokens.contrastHigh, dark: { ...technoTokens.contrastHigh.dark, ink2: "#777777" } } }).some((x) => x.startsWith("contrastHigh.dark:"))).toBe(true);
+    expect(
+      checkTokens({ ...technoTokens, light: { ...technoTokens.light, accent: "#e0561f" } }).some(
+        (x) => x.startsWith("light:") && x.includes("accent"),
+      ),
+    ).toBe(true);
+    expect(
+      checkTokens({
+        ...technoTokens,
+        contrastHigh: { ...technoTokens.contrastHigh, dark: { ...technoTokens.contrastHigh.dark, ink2: "#777777" } },
+      }).some((x) => x.startsWith("contrastHigh.dark:")),
+    ).toBe(true);
   });
 });
 
@@ -102,7 +142,8 @@ describe("techno pack stylesheet: axes, effects, geometry, RTL", () => {
       n++;
       expect(m[1], `font-size: ${m[1]}`).toContain("var(--fs)");
     }
-    for (const m of CSS_CODE.matchAll(/(?:^|[;{\s])font:\s*([^;}]+)/g)) expect(m[1], `font: ${m[1]}`).toContain("var(--fs)");
+    for (const m of CSS_CODE.matchAll(/(?:^|[;{\s])font:\s*([^;}]+)/g))
+      expect(m[1], `font: ${m[1]}`).toContain("var(--fs)");
     expect(n).toBeGreaterThan(40);
   });
 
@@ -141,7 +182,9 @@ describe("techno pack stylesheet: axes, effects, geometry, RTL", () => {
   });
 
   it("reduced motion: the blinking cursor is switched off", () => {
-    expect(CSS_CODE).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.result::after\s*\{\s*animation:\s*none/);
+    expect(CSS_CODE).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.result::after\s*\{\s*animation:\s*none/,
+    );
   });
 
   it("system monospace stack only: no web fonts, no remote URLs (CSP)", () => {
@@ -153,7 +196,8 @@ describe("techno pack stylesheet: axes, effects, geometry, RTL", () => {
   it("uppercase tracking is safe: it shrinks on narrow windows and is off in Arabic (RTL)", () => {
     expect(CSS_CODE).toMatch(/@media \(max-width: 359px\)\s*\{\s*:root\s*\{\s*--ls:\s*0\.02em/);
     expect(CSS_CODE).toMatch(/:root\[dir="rtl"\]\s*\{\s*--ls:\s*0em/);
-    for (const m of CSS_CODE.matchAll(/letter-spacing:\s*([^;}]+)/g)) expect(m[1], `letter-spacing: ${m[1]}`).toMatch(/var\(--ls\)|^0$|^0em$|^-0\.0\dem$/);
+    for (const m of CSS_CODE.matchAll(/letter-spacing:\s*([^;}]+)/g))
+      expect(m[1], `letter-spacing: ${m[1]}`).toMatch(/var\(--ls\)|^0$|^0em$|^-0\.0\dem$/);
   });
 
   it("narrow windows: table cells (core turns rows into blocks) wrap instead of overflowing, restoring white-space: normal", () => {
@@ -163,7 +207,9 @@ describe("techno pack stylesheet: axes, effects, geometry, RTL", () => {
   });
 
   it("larger text scales keep the six tab labels on one line (smaller size, tighter tracking)", () => {
-    expect(CSS_CODE).toMatch(/\[data-fs="l"\] \.tab-label,\s*:root\[data-fs="xl"\] \.tab-label\s*\{[^}]*font-size:\s*calc\(8\.5px \* var\(--fs\)\)/);
+    expect(CSS_CODE).toMatch(
+      /\[data-fs="l"\] \.tab-label,\s*:root\[data-fs="xl"\] \.tab-label\s*\{[^}]*font-size:\s*calc\(8\.5px \* var\(--fs\)\)/,
+    );
   });
 
   it("calculator keys and unit chips are never uppercased (case carries meaning: e / E, mm / Mm)", () => {
@@ -175,17 +221,31 @@ describe("techno pack stylesheet: axes, effects, geometry, RTL", () => {
     // selectors keyed on data-ui / data-part may paint (position:relative for the corner brackets is the one allowed exception)
     for (const m of CSS_CODE.matchAll(/([^{}]*\[data-(?:ui|part)=[^{}]*)\{([^}]*)\}/g)) {
       const body = m[2];
-      expect(body, m[1]).not.toMatch(/(?:^|[;\s])(?:display|overflow|overflow-x|overflow-y|flex|flex-direction|grid-template-columns|grid-template-rows)\s*:/);
-      if (/(?:^|[;\s])position\s*:/.test(body) && !/::before$/.test(m[1].trim())) expect(body, m[1]).toMatch(/position:\s*(?:relative|absolute)/);
+      expect(body, m[1]).not.toMatch(
+        /(?:^|[;\s])(?:display|overflow|overflow-x|overflow-y|flex|flex-direction|grid-template-columns|grid-template-rows)\s*:/,
+      );
+      if (/(?:^|[;\s])position\s*:/.test(body) && !/::before$/.test(m[1].trim()))
+        expect(body, m[1]).toMatch(/position:\s*(?:relative|absolute)/);
     }
     // the page layout classes of core are never restyled with layout properties
-    for (const m of CSS_CODE.matchAll(/(?:^|\})\s*((?:\.page|\.app|\.pages|\.calc|\.keypad|\.sci|\.pair|\.solve-out|\.fin-out|\.fn-list|\.graph-tools)(?:\.[a-z-]+)?)\s*\{([^}]*)\}/g)) {
-      expect(m[2], m[1]).not.toMatch(/(?:^|[;\s])(?:display|position|overflow|flex|grid-template-columns|grid-template-rows|height|width)\s*:/);
+    for (const m of CSS_CODE.matchAll(
+      /(?:^|\})\s*((?:\.page|\.app|\.pages|\.calc|\.keypad|\.sci|\.pair|\.solve-out|\.fin-out|\.fn-list|\.graph-tools)(?:\.[a-z-]+)?)\s*\{([^}]*)\}/g,
+    )) {
+      expect(m[2], m[1]).not.toMatch(
+        /(?:^|[;\s])(?:display|position|overflow|flex|grid-template-columns|grid-template-rows|height|width)\s*:/,
+      );
     }
   });
 
   it("states are styled through ARIA attributes, not state classes", () => {
-    for (const a of ['[aria-pressed="true"]', '[aria-checked="true"]', '[aria-selected="true"]', '[aria-invalid="true"]', ":checked"]) expect(CSS_CODE).toContain(a);
+    for (const a of [
+      '[aria-pressed="true"]',
+      '[aria-checked="true"]',
+      '[aria-selected="true"]',
+      '[aria-invalid="true"]',
+      ":checked",
+    ])
+      expect(CSS_CODE).toContain(a);
     expect(CSS_CODE).not.toMatch(/\.(?:active|selected|checked|pressed|on)\b[^-]/);
   });
 
@@ -206,7 +266,8 @@ describe("techno pack stylesheet: axes, effects, geometry, RTL", () => {
   });
 
   it("core.css keeps owning the layout this pack depends on (no-scroll rules for the six pages)", () => {
-    for (const s of ["max-width: 359px", '[data-ui="chooser"]', ".keypad", "max-height: 679px", '[data-ui="table"]']) expect(CORE).toContain(s);
+    for (const s of ["max-width: 359px", '[data-ui="chooser"]', ".keypad", "max-height: 679px", '[data-ui="table"]'])
+      expect(CORE).toContain(s);
   });
 });
 
@@ -253,7 +314,13 @@ describe("techno Kit contract", () => {
       Notice: kit.Notice({ kind: "info", text: "x" }),
       Toast: kit.Toast(),
       ProBadge: kit.ProBadge({ label: "Pro", tone: "pro" }),
-      LockedOverlay: kit.LockedOverlay({ preview: document.createElement("div"), title: "t", text: "x", actionLabel: "a", onAction: noop }),
+      LockedOverlay: kit.LockedOverlay({
+        preview: document.createElement("div"),
+        title: "t",
+        text: "x",
+        actionLabel: "a",
+        onAction: noop,
+      }),
       Spinner: kit.Spinner({ label: "wait" }),
       Text: kit.Text({ kind: "hint", text: "x" }),
       Field: kit.Field({ ariaLabel: "f" }),
@@ -292,7 +359,13 @@ describe("techno Kit contract", () => {
     }
     const f = kit.Field({ ariaLabel: "Amount" });
     expect(f.input.getAttribute("aria-label")).toBe("Amount");
-    const d = kit.Display({ placeholder: "p", inputLabel: "Expression", onInput: noop, onEnter: noop, onResultClick: noop });
+    const d = kit.Display({
+      placeholder: "p",
+      inputLabel: "Expression",
+      onInput: noop,
+      onEnter: noop,
+      onResultClick: noop,
+    });
     expect(d.input.getAttribute("aria-label")).toBe("Expression");
     const sl = kit.Slider({ label: "Digits", min: 0, max: 20, step: 1, value: 1, onChange: noop });
     expect(sl.input.getAttribute("aria-label")).toBe("Digits");
@@ -329,7 +402,9 @@ describe("techno Kit contract", () => {
     expect(b.el.textContent).toContain("Stop");
     b.setDisabled(true);
     expect(b.el.disabled).toBe(true);
-    expect(kit.Button({ icon: "trash", ariaLabel: "Delete", onClick: noop }).el.querySelector('[data-part="label"]')).toBeNull();
+    expect(
+      kit.Button({ icon: "trash", ariaLabel: "Delete", onClick: noop }).el.querySelector('[data-part="label"]'),
+    ).toBeNull();
   });
 
   it("toggle state is ARIA: IconButton and Chip keep aria-pressed only when they are toggles", () => {
@@ -389,8 +464,16 @@ describe("techno Kit contract", () => {
     expect(kit.Card({ tone: "error", class: "form fgrid" }, "text").el.classList.contains("fgrid")).toBe(true);
     const onMain = vi.fn();
     const r = kit.ResultCard({ variant: "hero", live: true, onMainClick: onMain });
-    r.update({ title: "Loan", mainLabel: "Payment", main: ["2 643 554,86"], stats: [{ label: "Total", value: "63 445" }], hint: "24%", note: { text: "Stale", warn: true } });
-    for (const s of ["Loan", "Payment", "2 643 554,86", "Total", "63 445", "24%", "Stale"]) expect(r.el.textContent).toContain(s);
+    r.update({
+      title: "Loan",
+      mainLabel: "Payment",
+      main: ["2 643 554,86"],
+      stats: [{ label: "Total", value: "63 445" }],
+      hint: "24%",
+      note: { text: "Stale", warn: true },
+    });
+    for (const s of ["Loan", "Payment", "2 643 554,86", "Total", "63 445", "24%", "Stale"])
+      expect(r.el.textContent).toContain(s);
     const main = r.el.querySelector('[data-part="main"]') as HTMLElement;
     expect(main.getAttribute("role")).toBe("status");
     expect(main.tabIndex).toBe(0);
@@ -432,7 +515,13 @@ describe("techno Kit contract", () => {
   it("LockedOverlay: preview aria-hidden, action works", () => {
     const onAction = vi.fn();
     const p = document.createElement("p");
-    const l = kit.LockedOverlay({ preview: p, title: "Pro only", text: "Upgrade", actionLabel: "Upgrade now", onAction });
+    const l = kit.LockedOverlay({
+      preview: p,
+      title: "Pro only",
+      text: "Upgrade",
+      actionLabel: "Upgrade now",
+      onAction,
+    });
     expect(l.el.querySelector('[data-part="preview"]')?.getAttribute("aria-hidden")).toBe("true");
     expect(l.el.querySelector('[data-part="lock-text"]')?.textContent).toBe("Upgrade");
     ([...l.el.querySelectorAll("button")].find((b) => nameOf(b) === "Upgrade now") as HTMLButtonElement).click();
@@ -441,7 +530,15 @@ describe("techno Kit contract", () => {
 
   it("Field: label part, value, invalid state through aria-invalid, ltr default", () => {
     const onInput = vi.fn();
-    const f = kit.Field({ label: "Amount", ariaLabel: "Amount", value: "5", inputMode: "decimal", size: "big", maxLength: 12, onInput });
+    const f = kit.Field({
+      label: "Amount",
+      ariaLabel: "Amount",
+      value: "5",
+      inputMode: "decimal",
+      size: "big",
+      maxLength: 12,
+      onInput,
+    });
     expect(f.el.tagName).toBe("LABEL");
     expect(f.el.querySelector('[data-part="label"]')?.textContent).toBe("Amount");
     expect(f.input.value).toBe("5");
@@ -461,7 +558,9 @@ describe("techno Kit contract", () => {
       const onPick = vi.fn();
       const c = kit[comp]({ options: OPTS, value: "a", label: "Group", onPick });
       document.body.append(c.el);
-      const group = c.el.matches('[role="radiogroup"]') ? c.el : (c.el.querySelector('[role="radiogroup"]') as HTMLElement);
+      const group = c.el.matches('[role="radiogroup"]')
+        ? c.el
+        : (c.el.querySelector('[role="radiogroup"]') as HTMLElement);
       expect(group.getAttribute("aria-label")).toBe("Group");
       const radios = [...group.querySelectorAll('[role="radio"]')] as HTMLElement[];
       const checked = (): string[] => radios.map((r) => r.getAttribute("aria-checked") ?? "");
@@ -488,7 +587,14 @@ describe("techno Kit contract", () => {
 
   it("Chooser: grid + native select parts, langs, select change picks", () => {
     const onPick = vi.fn();
-    const c = kit.Chooser({ options: OPTS, value: "a", label: "Group", langs: ["uz-Latn", "ru", "ar"], roomy: true, onPick });
+    const c = kit.Chooser({
+      options: OPTS,
+      value: "a",
+      label: "Group",
+      langs: ["uz-Latn", "ru", "ar"],
+      roomy: true,
+      onPick,
+    });
     expect(c.el.dataset.roomy).toBeDefined();
     expect(c.el.querySelector('[data-part="grid"]')?.getAttribute("role")).toBe("radiogroup");
     const select = c.el.querySelector('[data-part="select"] select') as HTMLSelectElement;
@@ -528,7 +634,14 @@ describe("techno Kit contract", () => {
     expect(kit.Row({}, "x").el.querySelector('[data-part="label"]')).toBeNull();
 
     const onSelect = vi.fn();
-    const tabs = kit.Tabs({ tabs: [{ id: "calc", icon: "calc", label: "Calc" }, { id: "solve", icon: "solve", label: "Solve", badge: "Pro" }], active: "calc", onSelect });
+    const tabs = kit.Tabs({
+      tabs: [
+        { id: "calc", icon: "calc", label: "Calc" },
+        { id: "solve", icon: "solve", label: "Solve", badge: "Pro" },
+      ],
+      active: "calc",
+      onSelect,
+    });
     expect(tabs.el.getAttribute("role")).toBe("tablist");
     const btns = [...tabs.el.querySelectorAll('[role="tab"]')] as HTMLElement[];
     expect(btns.map((b) => b.getAttribute("aria-label"))).toEqual(["Calc", "Solve"]);
@@ -556,19 +669,48 @@ describe("techno Kit contract", () => {
     expect(t.el.querySelector("table")?.getAttribute("dir")).toBe("ltr");
     expect([...t.el.querySelectorAll("th")].map((c) => c.textContent)).toEqual(["Month", "Payment"]);
     expect([...t.el.querySelectorAll("td")].map((c) => c.getAttribute("data-l"))).toEqual(["Month", "Payment"]);
-    t.setRows([["1", "1"], ["2", "2"]]);
+    t.setRows([
+      ["1", "1"],
+      ["2", "2"],
+    ]);
     expect(t.el.querySelectorAll("tbody tr").length).toBe(2);
     t.setRows([]);
     expect(t.el.querySelectorAll("tbody tr").length).toBe(0);
 
-    const split = kit.ListItem({ primary: "USD", secondary: "US Dollar", layout: "split", role: "option", selected: true, onClick: noop });
-    expect([split.el.getAttribute("role"), split.el.getAttribute("aria-selected"), split.el.textContent]).toEqual(["option", "true", "USDUS Dollar"]);
-    expect(kit.ListItem({ primary: "EUR", layout: "split", role: "option", onClick: noop }).el.getAttribute("aria-selected")).toBe("false");
-    const stacked = kit.ListItem({ primary: "= 4", secondary: "2+2", layout: "stacked", ariaLabel: "2+2 = 4", onClick: noop });
-    expect([stacked.el.textContent, stacked.el.getAttribute("aria-label"), stacked.el.hasAttribute("role")]).toEqual(["2+2= 4", "2+2 = 4", false]);
+    const split = kit.ListItem({
+      primary: "USD",
+      secondary: "US Dollar",
+      layout: "split",
+      role: "option",
+      selected: true,
+      onClick: noop,
+    });
+    expect([split.el.getAttribute("role"), split.el.getAttribute("aria-selected"), split.el.textContent]).toEqual([
+      "option",
+      "true",
+      "USDUS Dollar",
+    ]);
+    expect(
+      kit.ListItem({ primary: "EUR", layout: "split", role: "option", onClick: noop }).el.getAttribute("aria-selected"),
+    ).toBe("false");
+    const stacked = kit.ListItem({
+      primary: "= 4",
+      secondary: "2+2",
+      layout: "stacked",
+      ariaLabel: "2+2 = 4",
+      onClick: noop,
+    });
+    expect([stacked.el.textContent, stacked.el.getAttribute("aria-label"), stacked.el.hasAttribute("role")]).toEqual([
+      "2+2= 4",
+      "2+2 = 4",
+      false,
+    ]);
 
     const code = document.createElement("code");
-    const sl = kit.StepList([{ name: "Power rule", body: ["d/dx ", code] }, { name: "Done", body: [] }]);
+    const sl = kit.StepList([
+      { name: "Power rule", body: ["d/dx ", code] },
+      { name: "Done", body: [] },
+    ]);
     expect([sl.el.tagName, sl.el.querySelectorAll("li").length]).toEqual(["OL", 2]);
     expect(sl.el.querySelector("code")).toBe(code);
 
@@ -614,7 +756,12 @@ describe("techno Kit contract", () => {
     const before = b.el.outerHTML;
     applyAxes({ contrast: "high", density: "compact", lite: "on", fs: "xl" });
     const root = document.documentElement;
-    expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual(["high", "compact", "on", "xl"]);
+    expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual([
+      "high",
+      "compact",
+      "on",
+      "xl",
+    ]);
     expect(b.el.outerHTML).toBe(before);
     applyAxes({ contrast: "normal", density: "comfortable", lite: "auto", fs: "m" });
   });
@@ -637,6 +784,8 @@ describe("techno negative cases (the checks above can fail)", () => {
 
   it("an uppercase rule with a fixed tracking (breaks Arabic joining) would be caught", () => {
     const bad = ".x{text-transform:uppercase;letter-spacing:.1em}";
-    expect([...bad.matchAll(/letter-spacing:\s*([^;}]+)/g)].some((m) => !/var\(--ls\)|^0$|^0em$|^-0\.0\dem$/.test(m[1]))).toBe(true);
+    expect(
+      [...bad.matchAll(/letter-spacing:\s*([^;}]+)/g)].some((m) => !/var\(--ls\)|^0$|^0em$|^-0\.0\dem$/.test(m[1])),
+    ).toBe(true);
   });
 });
