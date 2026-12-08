@@ -10,7 +10,7 @@ import {
   percentChange,
   simpleInterest,
   vat,
-} from "../../src/calc";
+} from "../../src/modules/calc/domain";
 
 const fx = (d: Decimal | undefined, dp = 2): string => (d as Decimal).toFixed(dp);
 

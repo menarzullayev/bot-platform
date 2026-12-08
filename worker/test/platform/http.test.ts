@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { globalFetch } from "../../src/http";
+import { globalFetch } from "../../src/shared/http";
 
 describe("globalFetch", () => {
   afterEach(() => vi.unstubAllGlobals());

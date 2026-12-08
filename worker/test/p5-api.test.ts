@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getDegradation } from "../src/degrade";
-import { setLogLevel, setLogSink } from "../src/log";
-import { count, flushMetrics, pendingSum } from "../src/metrics";
+import { getDegradation } from "../src/infrastructure/degrade";
+import { setLogLevel, setLogSink } from "../src/infrastructure/log";
+import { count, flushMetrics, pendingSum } from "../src/infrastructure/metrics";
 import { NOW, apiCtx, dayOfSec, type ApiCtx } from "./p5-helpers";
 
 afterEach(() => {

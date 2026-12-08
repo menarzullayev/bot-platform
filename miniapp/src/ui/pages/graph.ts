@@ -1,8 +1,8 @@
 // Graph page: canvas plotting of up to four functions with pan, pinch/wheel zoom, tracing and a table of values.
 // Lazy-loaded (it pulls in the symbolic parser). Angles are radians here, as in the numeric sampler.
 
-import { compileFast } from "../../../../worker/src/calc/symbolic/numeric";
-import { parseExpression } from "../../../../worker/src/calc/symbolic/solve";
+import { compileFast } from "../../../../worker/src/modules/calc/domain/symbolic/numeric";
+import { parseExpression } from "../../../../worker/src/modules/calc/domain/symbolic/solve";
 import { bounds, defaultView, fitView, formatTick, niceStep, panBy, samplePlot, tableRows, ticks, toScreen, toWorld, traceAt, zoomAt, type Fn, type Plot, type View } from "../../lib/plot";
 import { parseNumber } from "../../lib/num";
 import { clear, h } from "../dom";

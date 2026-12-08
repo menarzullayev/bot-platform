@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Decimal } from "../../src/calc/decimal";
-import { loan } from "../../src/calc/finance";
+import { Decimal } from "../../src/modules/calc/domain/decimal";
+import { loan } from "../../src/modules/calc/domain/finance";
 import { ApiError, createApi } from "../../../miniapp/src/lib/api";
 import { MAIN_PAD, SCI_KEYS, applyKey, backspace, insertAt, runCalc, type KeyDef } from "../../../miniapp/src/lib/calc";
 import {
@@ -29,7 +29,7 @@ import {
   traceAt,
   zoomAt,
 } from "../../../miniapp/src/lib/plot";
-import { sampleFunction } from "../../src/calc/symbolic/numeric";
+import { sampleFunction } from "../../src/modules/calc/domain/symbolic/numeric";
 
 const P = { lang: "en", angle: "deg", digits: 12 } as const;
 

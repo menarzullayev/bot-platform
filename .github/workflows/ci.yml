@@ -17,6 +17,7 @@ jobs:
       working-directory: worker
       diff-cover-min: 0
       required-files: false
+      dependency-cruiser: true
       fluent-check: false
 
   # Screenshot regression (DEC-017): 4 styles x 2 themes x 3 viewports x 6 pages + layout checks. Separate job (no `needs`),

@@ -4,9 +4,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Db, Stmt } from "../src/db";
-import { dayOf } from "../src/metrics";
-import type { CacheLike } from "../src/miniapp/cards";
+import type { Db, Stmt } from "../src/infrastructure/db";
+import { dayOf } from "../src/infrastructure/metrics";
+import type { CacheLike } from "../src/infrastructure/cards";
 import { makeBotRow } from "./miniapp/util";
 
 export * from "./miniapp/util";
@@ -206,9 +206,9 @@ export function eqBytes(a: Uint8Array | ArrayBuffer | number[], b: Uint8Array): 
 
 // ---- Mini App API context on a real SQLite -------------------------------------------------------------------------
 
-import { handleAppApi } from "../src/miniapp/api";
-import type { Env } from "../src/env";
-import type { PlatformDeps } from "../src/templates";
+import { handleAppApi } from "../src/presentation/miniapp/api";
+import type { Env } from "../src/infrastructure/env";
+import type { PlatformDeps } from "../src/modules/templates/application";
 import { ADMIN_TOKEN, BOT_ID, BOT_TOKEN, NOW, apiRequest, initDataFor } from "./miniapp/util";
 import { TEST_KEY } from "./helpers";
 

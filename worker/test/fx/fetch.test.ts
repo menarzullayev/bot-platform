@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertCurrency, Decimal } from "../../src/calc";
+import { convertCurrency, Decimal } from "../../src/modules/calc/domain";
 import {
   CBU_URL,
   ER_API_URL,
@@ -9,7 +9,7 @@ import {
   parseErApi,
   type FetchFn,
   type FetchResponseLike,
-} from "../../src/fx/fetch";
+} from "../../src/modules/fx/infrastructure/fetch";
 
 const NOW = 1_800_000_000;
 const now = () => NOW;

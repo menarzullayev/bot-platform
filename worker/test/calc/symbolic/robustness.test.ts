@@ -11,7 +11,7 @@ import {
   solveEquation,
   solveSystem,
   toText,
-} from "../../../src/calc";
+} from "../../../src/modules/calc/domain";
 import { rng } from "./util";
 
 describe("edge cases", () => {

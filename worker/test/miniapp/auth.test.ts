@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { MAX_INITDATA_LEN, buildDataCheckString, parseAuthHeader, verifyInitData } from "../../src/miniapp/auth";
+import {
+  MAX_INITDATA_LEN,
+  buildDataCheckString,
+  parseAuthHeader,
+  verifyInitData,
+} from "../../src/presentation/miniapp/auth";
 import { BOT_TOKEN, NOW, initDataFor, signInitData } from "./util";
 
 const opts = { now: NOW + 10, maxAgeS: 3600 };

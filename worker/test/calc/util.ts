@@ -1,4 +1,4 @@
-import { evaluate, type CalcError, type EvalOptions } from "../../src/calc";
+import { evaluate, type CalcError, type EvalOptions } from "../../src/modules/calc/domain";
 
 /** Evaluate and return the exact value as a plain string; throws if evaluation failed. */
 export function val(input: string, opts?: EvalOptions): string {

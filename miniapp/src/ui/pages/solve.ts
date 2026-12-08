@@ -12,7 +12,7 @@ import {
   stepLabel,
   type Failure,
   type Step,
-} from "../../../../worker/src/calc/symbolic";
+} from "../../../../worker/src/modules/calc/domain/symbolic";
 import { clear, h } from "../dom";
 import { buyPro } from "../overlays";
 import { refreshMe } from "../session";

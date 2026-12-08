@@ -2,8 +2,8 @@
 // no user or text in the key, and a rejected or failed action does not count.
 
 import { describe, expect, it } from "vitest";
-import { dayOf, pendingEvents, pendingSum } from "../src/metrics";
-import { buildPayload } from "../src/pro";
+import { dayOf, pendingEvents, pendingSum } from "../src/infrastructure/metrics";
+import { buildPayload } from "../src/modules/pro/application";
 import { guest, harness, inline, setUser, text } from "./templates/calc/util";
 import {
   harness as proHarness,

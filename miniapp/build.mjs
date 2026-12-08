@@ -22,7 +22,7 @@ const root = resolve(here, "..");
 const requireFromWorker = createRequire(resolve(root, "worker/package.json"));
 const esbuild = requireFromWorker("esbuild");
 
-const DICTIONARY_FILE = /[\\/]worker[\\/]src[\\/]i18n[\\/](ar|en|es|ru|tr|uz-latn)\.ts$/;
+const DICTIONARY_FILE = /[\\/]worker[\\/]src[\\/]shared[\\/]i18n[\\/](ar|en|es|ru|tr|uz-latn)\.ts$/;
 
 /** Replaces each bot dictionary module with a literal containing only the whitelisted keys. */
 function i18nSubsetPlugin(keys) {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { Db } from "../src/db";
-import { setLogSink } from "../src/log";
+import type { Db } from "../src/infrastructure/db";
+import { setLogSink } from "../src/infrastructure/log";
 import {
   FLUSH_AGE_MS,
   FLUSH_EVENTS,
@@ -21,7 +21,7 @@ import {
   readRange,
   resetMetrics,
   setMetric,
-} from "../src/metrics";
+} from "../src/infrastructure/metrics";
 import { FakeCtx, SqliteDb } from "./p5-helpers";
 
 afterEach(() => setLogSink(null));

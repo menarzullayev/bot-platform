@@ -76,8 +76,8 @@ npm run new-style -- <id> "<Name>" [--dry-run]
   3. `miniapp/src/styles/<id>/index.ts`: `meta: STYLE_META.<id>`.
   4. `miniapp/src/styles/registry.ts`: add the loader to `LOADERS` (this makes the style selectable and lazy).
   5. `miniapp/src/catalog-keys.json`: add `style_<id>`.
-  6. `worker/src/i18n/types.ts` (two key lists) and the 7 dictionaries `worker/src/i18n/{ar,en,es,ru,tr,uz-latn,uz-cyrl}.ts`: the name `style_<id>`.
-  7. `worker/src/templates/calc/style.ts`: add the id to the server-side `STYLE_IDS` (settings API, `/style`).
+  6. `worker/src/shared/i18n/types.ts` (two key lists) and the 7 dictionaries `worker/src/shared/i18n/{ar,en,es,ru,tr,uz-latn,uz-cyrl}.ts`: the name `style_<id>`.
+  7. `worker/src/modules/calc/application/style.ts`: add the id to the server-side `STYLE_IDS` (settings API, `/style`).
   8. Optional: `site/build.mjs` + `site/src/texts.mjs` (landing demo), `styles/<id>/share.ts` (share card).
 
 ## 3. Start from the atlas: `atlas-import`

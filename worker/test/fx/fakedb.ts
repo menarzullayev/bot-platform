@@ -1,6 +1,6 @@
 // Minimal in-memory stand-in for D1, only for the fx_rates statements used by src/fx/store.ts.
 
-import type { Db, Stmt } from "../../src/db";
+import type { Db, Stmt } from "../../src/infrastructure/db";
 
 export interface FxRow {
   base: string;

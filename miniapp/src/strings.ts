@@ -2,8 +2,8 @@
 // bot's i18n catalog instead (see i18n.ts). Column order of every row: uz-latn, ru, en, tr, ar, es.
 // uz-cyrl is not written by hand: it is derived from uz-latn with the platform's deterministic transliteration.
 
-import { latinToCyrillic } from "../../worker/src/i18n/translit";
-import type { Lang } from "../../worker/src/i18n/types";
+import { latinToCyrillic } from "../../worker/src/shared/i18n/translit";
+import type { Lang } from "../../worker/src/shared/i18n/types";
 
 type Row = readonly [uz: string, ru: string, en: string, tr: string, ar: string, es: string];
 

@@ -2,7 +2,7 @@
 // on the main screen; style picker and the adaptation axes (DEC-007) in the "Appearance" bottom sheet.
 // Style/axis changes apply at once (main.ts listens to the state change).
 
-import { LANG_LABELS, LANGS } from "../../../../worker/src/i18n/types";
+import { LANG_LABELS, LANGS } from "../../../../worker/src/shared/i18n/types";
 import { effectiveStyle, listStyles } from "../../styles/registry";
 import { clear, h } from "../dom";
 import { buyPro, openSheet, toast } from "../overlays";

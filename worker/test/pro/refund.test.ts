@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { handleAdmin } from "../../src/admin";
-import { getEntitlement, grantPeriod, buildPayload } from "../../src/pro";
-import { setLogSink } from "../../src/log";
+import { handleAdmin } from "../../src/presentation/http/admin";
+import { getEntitlement, grantPeriod, buildPayload } from "../../src/modules/pro/application";
+import { setLogSink } from "../../src/infrastructure/log";
 import { ADMIN, FakeDb, makeEnv, seedBot } from "../helpers";
 import { NOW, PERIOD } from "./util";
 

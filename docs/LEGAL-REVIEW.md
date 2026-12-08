@@ -1,6 +1,6 @@
 # Legal text review pack: @tezcalc_bot
 
-Generated from the live i18n catalog (`src/i18n`). Texts are sent as Telegram HTML (`<b>`, `<code>`); tags are shown as-is.
+Generated from the live i18n catalog (`src/shared/i18n`). Texts are sent as Telegram HTML (`<b>`, `<code>`); tags are shown as-is.
 
 ## What the reviewer should verify
 

@@ -4,10 +4,10 @@ Bitta Cloudflare Worker, ko'p Telegram bot (webhook). TypeScript + grammY, bot r
 
 ## Arxitektura
 
-- `POST /wh/:botId` Telegram webhook (`src/webhook.ts`). Tartib: bot topiladi (404) -> secret_token (401) -> `enabled=0` bo'lsa 200 -> `update_id` dedup (har bot uchun LRU, 1000 ta, TTL 10 daqiqa) -> per-user tezlik cheklovi (token bucket, 20 update / 10 s, kalit `botId:userId`) -> shablon. Autentifikatsiyadan o'tgach javob **har doim 200** (handler xatosi ham): aks holda Telegram cheksiz qayta yuboradi. Xatolar `log.error` bilan yoziladi, token/secret yozilmaydi.
-- Shablonlar `src/templates/index.ts` registrida (`getTemplate(name)`, `registerTemplate`). Interfeys: `parseConfig`, `install(bot, ctx)`, ixtiyoriy `profile(config)`, `scheduled(env, deps)`, `rateLimit` (`false` = platforma cheklovidan tashqarida, `ctx.rateLimited(userId)` bilan o'zi cheklaydi). Hozir: `forcesub` (1-5 kanal a'zoligi, bot kanalda admin bo'lishi kerak).
+- `POST /wh/:botId` Telegram webhook (`src/presentation/http/webhook.ts`). Tartib: bot topiladi (404) -> secret_token (401) -> `enabled=0` bo'lsa 200 -> `update_id` dedup (har bot uchun LRU, 1000 ta, TTL 10 daqiqa) -> per-user tezlik cheklovi (token bucket, 20 update / 10 s, kalit `botId:userId`) -> shablon. Autentifikatsiyadan o'tgach javob **har doim 200** (handler xatosi ham): aks holda Telegram cheksiz qayta yuboradi. Xatolar `log.error` bilan yoziladi, token/secret yozilmaydi.
+- Shablonlar `src/modules/templates/application/index.ts` registrida (`getTemplate(name)`, `registerTemplate`). Interfeys: `parseConfig`, `install(bot, ctx)`, ixtiyoriy `profile(config)`, `scheduled(env, deps)`, `rateLimit` (`false` = platforma cheklovidan tashqarida, `ctx.rateLimited(userId)` bilan o'zi cheklaydi). Hozir: `forcesub` (1-5 kanal a'zoligi, bot kanalda admin bo'lishi kerak).
 - Cron (`wrangler.toml` `crons = ["0 * * * *"]`, har soat): `scheduled()` barcha yoqilgan botlar shablonlarining `scheduled()` ini chaqiradi; bitta bot xatosi boshqalarni to'xtatmaydi.
-- `src/log.ts`: JSON qatorli log, `LOG_LEVEL` ni hurmat qiladi, token/secret/authorization/key kalitlari va bot token ko'rinishidagi qatorlar niqoblanadi.
+- `src/infrastructure/log.ts`: JSON qatorli log, `LOG_LEVEL` ni hurmat qiladi, token/secret/authorization/key kalitlari va bot token ko'rinishidagi qatorlar niqoblanadi.
 - Dedup va tezlik cheklovi izolyat xotirasida (best-effort; izolyat qayta ishga tushsa tiklanadi).
 
 ## Admin API (hammasi `Authorization: Bearer ADMIN_TOKEN`)

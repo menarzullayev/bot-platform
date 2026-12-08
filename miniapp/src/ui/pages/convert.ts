@@ -1,6 +1,6 @@
 // Converter page: unit categories + currencies, searchable pickers, swap, live result and rate line.
 
-import { Decimal } from "../../../../worker/src/calc/decimal";
+import { Decimal } from "../../../../worker/src/modules/calc/domain/decimal";
 import { availableCurrencies, categories, convert, defaultPair, itemsOf, searchItems, type Category } from "../../lib/convert";
 import { formatResult, isolateLtr, parseNumber } from "../../lib/num";
 import { isRtl } from "../../i18n";

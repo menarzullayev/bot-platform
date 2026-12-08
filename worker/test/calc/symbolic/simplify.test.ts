@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Decimal, parse, simplify, toText, type Ast } from "../../../src/calc";
+import { Decimal, parse, simplify, toText, type Ast } from "../../../src/modules/calc/domain";
 import { close, fn, points } from "./util";
 
 const s = (e: string): string => toText(simplify(e));

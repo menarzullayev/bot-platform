@@ -2,10 +2,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { LANGS, type Lang } from "../../src/env";
-import { buildCalculatorWidget } from "../../src/widget/calculator";
-import { INNER_KEYS, WIDGET_LABELS } from "../../src/widget/labels";
-import { WIDGET_SEND_PREFIX, parseWidgetSendData, widgetSendParams } from "../../src/widget/send";
+import { LANGS, type Lang } from "../../src/infrastructure/env";
+import { buildCalculatorWidget } from "../../src/modules/widget/domain/calculator";
+import { INNER_KEYS, WIDGET_LABELS } from "../../src/modules/widget/domain/labels";
+import {
+  WIDGET_SEND_PREFIX,
+  parseWidgetSendData,
+  widgetSendParams,
+} from "../../src/modules/widget/infrastructure/send";
 
 const HTML_MAX = 30000; // spec: <= 30000 (API limit 32768)
 const ZLIB_MAX = 3800; // spec: <= 3800 (API limit 4096, node zlib may differ by a few dozen bytes)

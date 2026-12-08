@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CalcError, evaluate, formatDecimal } from "../../src/calc";
+import { CalcError, evaluate, formatDecimal } from "../../src/modules/calc/domain";
 import { err, val } from "./util";
 
 /** Small deterministic PRNG so failures are reproducible. */

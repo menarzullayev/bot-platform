@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { handleAdmin } from "../src/admin";
-import type { AppConfig } from "../src/env";
-import { setLogSink } from "../src/log";
-import { count } from "../src/metrics";
+import { handleAdmin } from "../src/presentation/http/admin";
+import type { AppConfig } from "../src/infrastructure/env";
+import { setLogSink } from "../src/infrastructure/log";
+import { count } from "../src/infrastructure/metrics";
 import { ADMIN, makeEnv } from "./helpers";
 import { SqliteDb, dayOfSec } from "./p5-helpers";
 

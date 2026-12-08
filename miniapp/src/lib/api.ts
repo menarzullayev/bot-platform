@@ -1,4 +1,4 @@
-// Typed client of the Mini App server API (worker/src/miniapp/api.ts). Same origin, so no CORS and no credentials.
+// Typed client of the Mini App server API (worker/src/presentation/miniapp/api.ts). Same origin, so no CORS and no credentials.
 // DOM-free: `fetch` is injectable for tests.
 
 export const BOT_ID_RE = /^[A-Za-z0-9_-]{1,32}$/;

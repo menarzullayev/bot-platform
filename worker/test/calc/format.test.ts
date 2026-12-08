@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Decimal, evaluate, formatDecimal, formatLocale, type LocaleCode } from "../../src/calc";
+import { Decimal, evaluate, formatDecimal, formatLocale, type LocaleCode } from "../../src/modules/calc/domain";
 
 const D = (x: string | number) => Decimal.from(x);
 const f = (x: string, o = {}) => formatDecimal(D(x), o);

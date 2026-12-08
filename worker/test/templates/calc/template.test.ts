@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { runScheduled } from "../../../src/index";
-import { LANGS, COMMAND_NAMES, DICTIONARIES } from "../../../src/i18n";
-import { loadRates } from "../../../src/fx/store";
-import { setLogSink } from "../../../src/log";
-import { getTemplate, listTemplateNames } from "../../../src/templates";
-import { FX_REFRESH_AFTER_S, buildProfile, calcTemplate, refreshRates } from "../../../src/templates/calc";
-import { parseCalcConfig } from "../../../src/templates/calc/config";
-import { getRatesCached, invalidateRates } from "../../../src/templates/calc/memory";
-import { handleWebhook } from "../../../src/webhook";
-import { createPlatformState } from "../../../src/ratelimit";
+import { runScheduled } from "../../../src/runtime";
+import { LANGS, COMMAND_NAMES, DICTIONARIES } from "../../../src/shared/i18n";
+import { loadRates } from "../../../src/modules/fx/infrastructure/store";
+import { setLogSink } from "../../../src/infrastructure/log";
+import { getTemplate, listTemplateNames } from "../../../src/modules/templates/application";
+import { FX_REFRESH_AFTER_S, buildProfile, calcTemplate, refreshRates } from "../../../src/modules/calc/application";
+import { parseCalcConfig } from "../../../src/modules/calc/application/config";
+import { getRatesCached, invalidateRates } from "../../../src/modules/calc/application/memory";
+import { handleWebhook } from "../../../src/presentation/http/webhook";
+import { createPlatformState } from "../../../src/infrastructure/ratelimit";
 import { APP_CONFIG, CBU_BODY, CalcFakeDb, NOW, fakeFetch, seedRates, text } from "./util";
 import { ADMIN, makeEnv, post, seedBot } from "../../helpers";
 
@@ -320,7 +320,7 @@ describe("through the webhook (platform integration)", () => {
   });
 
   it("admin can register a calc bot with a config and see it listed", async () => {
-    const { handleAdmin } = await import("../../../src/admin");
+    const { handleAdmin } = await import("../../../src/presentation/http/admin");
     const db = new CalcFakeDb();
     const fetchFn = (async (url: string) => {
       if (url.endsWith("/getMe"))

@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DICTIONARIES } from "../../src/i18n";
-import { SITE_CSP, siteCandidates } from "../../src/site";
+import { DICTIONARIES } from "../../src/shared/i18n";
+import { SITE_CSP, siteCandidates } from "../../src/presentation/http/site";
 import { buildSite, telegramToHtml } from "../../../site/build.mjs";
 import { BASE, LANGS, PAGES, allFiles, buildToTmp, pageFile, pagePath, type Built } from "./helpers";
 

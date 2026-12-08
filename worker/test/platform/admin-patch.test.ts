@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handleAdmin } from "../../src/admin";
+import { handleAdmin } from "../../src/presentation/http/admin";
 import { ADMIN, FakeDb, makeEnv, seedBot } from "../helpers";
 
 function patch(body: unknown, auth = ADMIN) {

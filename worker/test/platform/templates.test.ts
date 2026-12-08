@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import worker, { runScheduled } from "../../src/index";
-import { getTemplate, listTemplateNames, registerTemplate, unregisterTemplate } from "../../src/templates";
-import { setLogSink } from "../../src/log";
+import worker, { runScheduled } from "../../src/runtime";
+import {
+  getTemplate,
+  listTemplateNames,
+  registerTemplate,
+  unregisterTemplate,
+} from "../../src/modules/templates/application";
+import { setLogSink } from "../../src/infrastructure/log";
 import { FakeDb, makeEnv, seedBot } from "../helpers";
 
 afterEach(() => {

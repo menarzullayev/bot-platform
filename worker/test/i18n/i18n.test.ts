@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANGS as ENV_LANGS } from "../../src/env";
+import { LANGS as ENV_LANGS } from "../../src/infrastructure/env";
 import {
   COMMAND_NAMES,
   DICTIONARIES,
@@ -18,10 +18,10 @@ import {
   wrapForRtl,
   type Lang,
   type MessageKey,
-} from "../../src/i18n";
-import { en } from "../../src/i18n/en";
-import { withoutProtected } from "../../src/i18n/translit";
-import { uzLatn } from "../../src/i18n/uz-latn";
+} from "../../src/shared/i18n";
+import { en } from "../../src/shared/i18n/en";
+import { withoutProtected } from "../../src/shared/i18n/translit";
+import { uzLatn } from "../../src/shared/i18n/uz-latn";
 
 const placeholdersOf = (s: string): string[] => [...new Set(s.match(/\{[A-Za-z_][A-Za-z0-9_]*\}/g) ?? [])].sort();
 const entries = (lang: Lang): [MessageKey, string][] => MESSAGE_KEYS.map((k) => [k, DICTIONARIES[lang][k]]);

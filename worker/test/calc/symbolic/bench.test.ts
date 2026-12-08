@@ -10,7 +10,7 @@ import {
   solveEquation,
   solveSystem,
   parseExpression,
-} from "../../../src/calc";
+} from "../../../src/modules/calc/domain";
 
 // Typical bot / Mini App requests. Target on the bot server: < 5 ms per call (limits here are looser for slow CI).
 const OPS: Array<[string, () => unknown]> = [

@@ -1,7 +1,7 @@
 // Calculator page: expression editor with live preview, scientific strip, keypad and history sheet.
 // All visuals come from ctx.kit; this file owns state and behaviour only.
 
-import type { Decimal } from "../../../../worker/src/calc/decimal";
+import type { Decimal } from "../../../../worker/src/modules/calc/domain/decimal";
 import { applyKey, MAIN_PAD, runCalc, SCI_KEYS, type EditState, type KeyDef } from "../../lib/calc";
 import { isolateLtr } from "../../lib/num";
 import { isRtl } from "../../i18n";

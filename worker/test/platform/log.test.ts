@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { log, redact, setLogLevel, setLogSink } from "../../src/log";
+import { log, redact, setLogLevel, setLogSink } from "../../src/infrastructure/log";
 
 const lines: { level: string; line: string }[] = [];
 setLogSink((level, line) => lines.push({ level, line }));

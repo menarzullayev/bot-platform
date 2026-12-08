@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decryptToken, encryptToken, randomSecret, timingSafeEqual } from "../src/crypto";
+import { decryptToken, encryptToken, randomSecret, timingSafeEqual } from "../src/infrastructure/crypto";
 import { TEST_KEY } from "./helpers";
 
 describe("crypto", () => {

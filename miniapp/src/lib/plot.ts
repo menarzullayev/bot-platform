@@ -1,7 +1,7 @@
 // Graph geometry and sampling. Pure, DOM-free (the canvas drawing lives in ui/graph.ts).
 // A View maps world coordinates to pixels: screenX = w/2 + (x - cx) * sx, screenY = h/2 - (y - cy) * sy.
 
-import { autoRange, sampleFunction, toSegments, type Sampled } from "../../../worker/src/calc/symbolic/numeric";
+import { autoRange, sampleFunction, toSegments, type Sampled } from "../../../worker/src/modules/calc/domain/symbolic/numeric";
 
 export interface View {
   cx: number;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { ALLOWED_UPDATES, handleAdmin } from "../../../src/admin";
-import { setLogSink } from "../../../src/log";
+import { ALLOWED_UPDATES, handleAdmin } from "../../../src/presentation/http/admin";
+import { setLogSink } from "../../../src/infrastructure/log";
 import { ADMIN, makeEnv, seedBot } from "../../helpers";
 import { APP_CONFIG, CalcFakeDb } from "./util";
 

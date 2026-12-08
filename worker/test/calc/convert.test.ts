@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseConvertQuery, runConvert, type FxRates } from "../../src/calc";
+import { parseConvertQuery, runConvert, type FxRates } from "../../src/modules/calc/domain";
 
 const rates: FxRates = { base: "USD", rates: { UZS: "12000", EUR: "0.9", RUB: "90", GBP: "0.8" }, updatedAt: 1 };
 

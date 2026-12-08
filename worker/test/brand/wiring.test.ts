@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { INLINE_THUMB_SIZE, INVOICE_PHOTO, inlineThumb, invoicePhoto } from "../../src/pro";
+import { INLINE_THUMB_SIZE, INVOICE_PHOTO, inlineThumb, invoicePhoto } from "../../src/modules/pro/application";
 import { BOT_TOKEN, NOW as APP_NOW, apiRequest, initDataFor, setup } from "../miniapp/util";
-import { handleAppApi } from "../../src/miniapp/api";
+import { handleAppApi } from "../../src/presentation/miniapp/api";
 import { callback, harness, inline, seedRates } from "../templates/calc/util";
 
 const BASE = "https://calc.test";

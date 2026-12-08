@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latinToCyrillic, withoutProtected } from "../../src/i18n/translit";
+import { latinToCyrillic, withoutProtected } from "../../src/shared/i18n/translit";
 
 // [uz-latn, uz-cyrl]
 const WORDS: [string, string][] = [

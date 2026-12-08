@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertCurrency, Decimal, findCurrency, listCurrencies, type FxRates } from "../../src/calc";
+import { convertCurrency, Decimal, findCurrency, listCurrencies, type FxRates } from "../../src/modules/calc/domain";
 
 // 1 USD = 12000 UZS = 0.9 EUR = 90 RUB
 const usdRates: FxRates = { base: "USD", rates: { UZS: "12000", EUR: "0.9", RUB: "90", USD: "1" }, updatedAt: 1000 };

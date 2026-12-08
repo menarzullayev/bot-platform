@@ -2,8 +2,8 @@
 // The build keeps only the catalog keys listed in catalog-keys.json (see build.mjs), so unlisted keys are absent
 // from the bundle; tests make sure every key used here is listed.
 
-import { DICTIONARIES, detectLang, isLang, isRtl } from "../../worker/src/i18n";
-import type { Lang, MessageKey } from "../../worker/src/i18n/types";
+import { DICTIONARIES, detectLang, isLang, isRtl } from "../../worker/src/shared/i18n";
+import type { Lang, MessageKey } from "../../worker/src/shared/i18n/types";
 import { ms, MS, type MsKey } from "./strings";
 
 export { detectLang, isLang, isRtl };
