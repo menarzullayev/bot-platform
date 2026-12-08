@@ -16,7 +16,14 @@ beforeAll(async () => {
 afterAll(() => b.cleanup());
 
 const TYPES: Record<string, string> = {
-  html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", svg: "image/svg+xml", txt: "text/plain", xml: "application/xml", jpg: "image/jpeg", png: "image/png",
+  html: "text/html; charset=utf-8",
+  css: "text/css",
+  js: "text/javascript",
+  svg: "image/svg+xml",
+  txt: "text/plain",
+  xml: "application/xml",
+  jpg: "image/jpeg",
+  png: "image/png",
 };
 
 /** ASSETS fake backed by the real build output: exact file match only, like html_handling = "none". */
@@ -31,7 +38,10 @@ function assets(dir: string) {
         const file = join(dir, path);
         if (!statSync(file).isFile()) throw new Error("dir");
         const ext = path.slice(path.lastIndexOf(".") + 1);
-        return new Response(readFileSync(file), { status: 200, headers: { "content-type": TYPES[ext] ?? "application/octet-stream" } });
+        return new Response(readFileSync(file), {
+          status: 200,
+          headers: { "content-type": TYPES[ext] ?? "application/octet-stream" },
+        });
       } catch {
         return new Response("nope", { status: 404 });
       }
@@ -51,7 +61,9 @@ function get(path: string, init?: RequestInit) {
     INITDATA_MAX_AGE_S: "3600",
     ASSETS: a.fetcher,
   } as Env;
-  return worker.fetch(new Request(BASE + path, init), env, new FakeCtx() as unknown as ExecutionContext).then((r) => ({ r, requested: a.requested }));
+  return worker
+    .fetch(new Request(BASE + path, init), env, new FakeCtx() as unknown as ExecutionContext)
+    .then((r) => ({ r, requested: a.requested }));
 }
 
 describe("landing and legal pages through the Worker", () => {
@@ -87,7 +99,16 @@ describe("landing and legal pages through the Worker", () => {
   });
 
   it("every page response carries the strict site CSP and the other security headers; html is revalidated", async () => {
-    for (const p of ["/", "/ru/", "/privacy", "/ar/terms", "/site/" + b.result.cssName, "/robots.txt", "/sitemap.xml", "/favicon.svg"]) {
+    for (const p of [
+      "/",
+      "/ru/",
+      "/privacy",
+      "/ar/terms",
+      "/site/" + b.result.cssName,
+      "/robots.txt",
+      "/sitemap.xml",
+      "/favicon.svg",
+    ]) {
       const { r } = await get(p);
       expect(r.status, p).toBe(200);
       expect(r.headers.get("content-security-policy"), p).toBe(SITE_CSP);

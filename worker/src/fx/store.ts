@@ -21,9 +21,14 @@ export async function saveRates(db: Db, rates: FxRates, source: string, now: num
     const values = chunk.map(() => "(?, ?, ?, ?, ?)").join(", ");
     const args: unknown[] = [];
     for (const q of chunk) args.push(rates.base, q, rates.rates[q], now, source);
-    stmts.push(db.prepare(`INSERT OR REPLACE INTO fx_rates (base, quote, rate, updated_at, source) VALUES ${values}`).bind(...args));
+    stmts.push(
+      db
+        .prepare(`INSERT OR REPLACE INTO fx_rates (base, quote, rate, updated_at, source) VALUES ${values}`)
+        .bind(...args),
+    );
   }
   stmts.push(db.prepare("DELETE FROM fx_rates WHERE base != ?").bind(rates.base));
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- method is called with the database as receiver below
   const b = (db as Db & BatchCapable).batch;
   if (typeof b === "function") await b.call(db, stmts);
   else for (const s of stmts) await s.run();

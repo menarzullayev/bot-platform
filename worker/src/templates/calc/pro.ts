@@ -71,7 +71,11 @@ export function installPro(bot: Bot, d: ProDeps): void {
     const uid = ctx.from?.id;
     if (uid === undefined) return;
     const lang = await resolveLang(ctx, d);
-    if (String(ctx.match ?? "").trim().toLowerCase() === "cancel") {
+    if (
+      String(ctx.match ?? "")
+        .trim()
+        .toLowerCase() === "cancel"
+    ) {
       await ctx.reply(t(lang, "pro_cancel_info"), { parse_mode: "HTML" });
       return;
     }
@@ -104,10 +108,18 @@ export function installPro(bot: Bot, d: ProDeps): void {
         return;
       }
       const title = stripHtml(t(lang, "pro_title")).slice(0, 32);
-      const description = stripHtml(t(lang, "pro_features")).replace(/\s*\n\s*/g, ", ").slice(0, 255);
-      const link = await ctx.api.createInvoiceLink(title, description, buildPayload(d.botId, uid), "", STARS_CURRENCY, [
-        { label: title, amount: d.proStars },
-      ], { subscription_period: SUBSCRIPTION_PERIOD_S, ...invoicePhoto(d.publicBaseUrl) });
+      const description = stripHtml(t(lang, "pro_features"))
+        .replace(/\s*\n\s*/g, ", ")
+        .slice(0, 255);
+      const link = await ctx.api.createInvoiceLink(
+        title,
+        description,
+        buildPayload(d.botId, uid),
+        "",
+        STARS_CURRENCY,
+        [{ label: title, amount: d.proStars }],
+        { subscription_period: SUBSCRIPTION_PERIOD_S, ...invoicePhoto(d.publicBaseUrl) },
+      );
       count(d.db, d.botId, "pro:view");
       await ctx.reply(`${t(lang, "pro_title")}\n\n${t(lang, "pro_price", { stars: d.proStars })}`, {
         parse_mode: "HTML",
@@ -161,7 +173,12 @@ export function installPro(bot: Bot, d: ProDeps): void {
       const r = await processSuccessfulPayment(d.db, { botId: d.botId, fromId, sp, now: d.now() });
       if (!r.ok) {
         // Money moved but we cannot attribute it: surface it for manual reconciliation / refund.
-        log("error", "pro: successful_payment rejected", { botId: d.botId, userId: fromId, chargeId, reason: r.reason });
+        log("error", "pro: successful_payment rejected", {
+          botId: d.botId,
+          userId: fromId,
+          chargeId,
+          reason: r.reason,
+        });
         await ctx.reply(t(lang, "err_generic") + "\n/paysupport", { parse_mode: "HTML" });
         return;
       }
@@ -178,9 +195,7 @@ export function installPro(bot: Bot, d: ProDeps): void {
         stars: sp.total_amount,
         proUntil: r.proUntil,
       });
-      const text = r.renewal
-        ? t(lang, "pro_active", { date: formatDate(r.proUntil) })
-        : t(lang, "pro_thanks");
+      const text = r.renewal ? t(lang, "pro_active", { date: formatDate(r.proUntil) }) : t(lang, "pro_thanks");
       await ctx.reply(text, { parse_mode: "HTML" });
     } catch (e) {
       // Webhook answers 200 regardless, so Telegram will not redeliver: the charge id in this log line is the recovery key.

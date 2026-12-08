@@ -19,7 +19,10 @@ describe("webhook", () => {
     const rec = recorder("left");
     const bad: Record<string, string>[] = [{}, { "x-telegram-bot-api-secret-token": "xato" }];
     for (const h of bad) {
-      const res = await handleWebhook(post(URL, startUpdate, h), makeEnv(), "b1", { db, configureBot: rec.configureBot });
+      const res = await handleWebhook(post(URL, startUpdate, h), makeEnv(), "b1", {
+        db,
+        configureBot: rec.configureBot,
+      });
       expect(res.status).toBe(401);
     }
     expect(rec.calls).toHaveLength(0);
@@ -86,7 +89,9 @@ describe("forcesub konfiguratsiyasi", () => {
   it("bo'sh, ko'p yoki noto'g'ri kanallarni rad etadi", () => {
     expect(() => parseForceSubConfig({ channels: [] })).toThrow();
     expect(() => parseForceSubConfig({})).toThrow();
-    expect(() => parseForceSubConfig({ channels: ["@a1234", "@a1235", "@a1236", "@a1237", "@a1238", "@a1239"] })).toThrow();
+    expect(() =>
+      parseForceSubConfig({ channels: ["@a1234", "@a1235", "@a1236", "@a1237", "@a1238", "@a1239"] }),
+    ).toThrow();
     expect(() => parseForceSubConfig({ channels: ["kanal"] })).toThrow();
     expect(() => parseForceSubConfig({ channels: ["@ab"] })).toThrow();
   });

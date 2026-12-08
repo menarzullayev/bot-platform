@@ -30,7 +30,13 @@ export async function buildToTmp(): Promise<Built> {
   const dir = mkdtempSync(join(tmpdir(), "site-build-"));
   const result = await buildSite({ outDir: dir, base: BASE, writeReview: false });
   const read = (rel: string) => readFileSync(join(dir, rel), "utf8");
-  return { dir, result, read, html: (l, p) => read(pageFile(l, p)), cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+  return {
+    dir,
+    result,
+    read,
+    html: (l, p) => read(pageFile(l, p)),
+    cleanup: () => rmSync(dir, { recursive: true, force: true }),
+  };
 }
 
 export function allFiles(dir: string, base = ""): string[] {

@@ -28,7 +28,11 @@ export class FakeDb implements Db {
         if (sql.startsWith("SELECT pro_until, lang FROM users")) {
           return (self.proUsers.get(`${args[0]}:${args[1]}`) as T) ?? null;
         }
-        if (sql.startsWith("SELECT charge_id, bot_id, user_id, stars, kind, period_end, created_at, refunded FROM payments WHERE charge_id")) {
+        if (
+          sql.startsWith(
+            "SELECT charge_id, bot_id, user_id, stars, kind, period_end, created_at, refunded FROM payments WHERE charge_id",
+          )
+        ) {
           return (self.payments.get(String(args[0])) as T) ?? null;
         }
         throw new Error("FakeDb.first: qo'llab-quvvatlanmaydi: " + sql);
@@ -42,7 +46,11 @@ export class FakeDb implements Db {
           }
           return { results: [...counts].map(([bot_id, n]) => ({ bot_id, n })) as T[] };
         }
-        if (sql.startsWith("SELECT charge_id, bot_id, user_id, stars, kind, period_end, created_at, refunded FROM payments WHERE bot_id")) {
+        if (
+          sql.startsWith(
+            "SELECT charge_id, bot_id, user_id, stars, kind, period_end, created_at, refunded FROM payments WHERE bot_id",
+          )
+        ) {
           const [bot, user, limit] = args as [string, number, number];
           const rows = [...self.payments.values()]
             .filter((p) => p.bot_id === bot && p.user_id === user)
@@ -103,7 +111,16 @@ export class FakeDb implements Db {
           const [charge_id, bot_id, user_id, payload, stars, kind, period_end, created_at] = args;
           if (self.payments.has(String(charge_id))) return { meta: { changes: 0 } };
           self.payments.set(String(charge_id), {
-            charge_id, bot_id, user_id, payload, stars, kind, period_end, created_at, refunded: 0, seq: ++self.paySeq,
+            charge_id,
+            bot_id,
+            user_id,
+            payload,
+            stars,
+            kind,
+            period_end,
+            created_at,
+            refunded: 0,
+            seq: ++self.paySeq,
           });
           return { meta: { changes: 1 } };
         }
@@ -136,7 +153,14 @@ export function makeEnv(): Env {
 
 export async function seedBot(
   db: FakeDb,
-  opts: { id?: string; secret?: string; enabled?: number; channels?: string[]; template?: string; config?: unknown } = {},
+  opts: {
+    id?: string;
+    secret?: string;
+    enabled?: number;
+    channels?: string[];
+    template?: string;
+    config?: unknown;
+  } = {},
 ) {
   const id = opts.id ?? "b1";
   db.bots.set(id, {

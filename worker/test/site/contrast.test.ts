@@ -28,16 +28,23 @@ const ratio = (a: RGB, b: RGB): number => {
 };
 const hex = (c: string): RGB => parse(c).rgb;
 
-const CASES = (["tactile", "glass", "fintech", "techno"] as const).flatMap((s) => (["light", "dark"] as const).map((t) => [s, t] as const));
+const CASES = (["tactile", "glass", "fintech", "techno"] as const).flatMap((s) =>
+  (["light", "dark"] as const).map((t) => [s, t] as const),
+);
 
 describe.each(CASES)("%s / %s", (style, theme) => {
   const t = TOKENS[style][theme];
   const a = ACCENT[theme];
   // surfaces text can sit on: page bg, display, keys (gradient ends), glass keys over the mesh colours
   // glass keys use the translucent --glass colour instead of the key gradient
-  const surfaces: [string, RGB][] = [["bg", hex(t.bg)], ["surface", hex(t.surface)]];
+  const surfaces: [string, RGB][] = [
+    ["bg", hex(t.bg)],
+    ["surface", hex(t.surface)],
+  ];
   if (!t.glass) surfaces.push(["keyHi", hex(t.keyHi)], ["keyLo", hex(t.keyLo)]);
-  if (t.glass) for (const k of ["bg", "m1", "m2", "m3"]) surfaces.push([`glass over ${k}`, over(t.glass, hex(k === "bg" ? t.bg : (t as Record<string, string>)[k]))]);
+  if (t.glass)
+    for (const k of ["bg", "m1", "m2", "m3"])
+      surfaces.push([`glass over ${k}`, over(t.glass, hex(k === "bg" ? t.bg : (t as Record<string, string>)[k]))]);
   const soft = mix(hex(a.accent), hex(t.bg), SOFT[theme]);
 
   it("ink and ink-2 on every surface are >= 4.5:1", () => {

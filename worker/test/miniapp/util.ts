@@ -28,7 +28,12 @@ export function signInitData(token: string, fields: Record<string, string>): str
   return new URLSearchParams({ ...fields, hash }).toString();
 }
 
-export function initDataFor(token: string, user: UserFields = {}, authDate = NOW, extra: Record<string, string> = {}): string {
+export function initDataFor(
+  token: string,
+  user: UserFields = {},
+  authDate = NOW,
+  extra: Record<string, string> = {},
+): string {
   return signInitData(token, {
     auth_date: String(authDate),
     query_id: "AAHdF6IQAAAAAN0XohDhrOrc",
@@ -79,14 +84,19 @@ export class AppDb implements Db {
       async first<T>() {
         self.queries++;
         if (sql.startsWith("SELECT id, token_enc")) return (self.bots.get(String(a[0])) as T) ?? null;
-        if (sql.startsWith("SELECT lang, angle, digits, keep_history, pro_until, style, contrast, density, lite, fs FROM users")) {
+        if (
+          sql.startsWith(
+            "SELECT lang, angle, digits, keep_history, pro_until, style, contrast, density, lite, fs FROM users",
+          )
+        ) {
           return (self.users.get(`${a[0]}:${a[1]}`) as T) ?? null;
         }
         throw new Error("AppDb.first unsupported: " + sql);
       },
       async all<T>() {
         self.queries++;
-        if (sql.startsWith("SELECT base, quote, rate, updated_at, source FROM fx_rates")) return { results: self.fx as T[] };
+        if (sql.startsWith("SELECT base, quote, rate, updated_at, source FROM fx_rates"))
+          return { results: self.fx as T[] };
         if (sql.startsWith("SELECT id, expr, result, ts FROM history")) {
           const [bot, user, limit] = a as [string, number, number];
           const rows = self.history
@@ -115,7 +125,18 @@ export class AppDb implements Db {
             string | null,
           ];
           const prev = self.users.get(`${bot}:${user}`);
-          self.users.set(`${bot}:${user}`, { lang, angle, digits, keep_history: kh, pro_until: prev?.pro_until ?? 0, style, contrast, density, lite, fs });
+          self.users.set(`${bot}:${user}`, {
+            lang,
+            angle,
+            digits,
+            keep_history: kh,
+            pro_until: prev?.pro_until ?? 0,
+            style,
+            contrast,
+            density,
+            lite,
+            fs,
+          });
           return {};
         }
         if (sql.startsWith("INSERT INTO history")) {

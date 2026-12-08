@@ -23,7 +23,13 @@ export function nodeQ(x: Q): Node {
 
 export const ident = (name: string): Node => ({ type: "ident", name, ...Z });
 export const neg = (arg: Node): Node => ({ type: "unary", op: "-", arg, ...Z });
-export const bin = (op: "+" | "-" | "*" | "/" | "^", left: Node, right: Node): Node => ({ type: "binary", op, left, right, ...Z });
+export const bin = (op: "+" | "-" | "*" | "/" | "^", left: Node, right: Node): Node => ({
+  type: "binary",
+  op,
+  left,
+  right,
+  ...Z,
+});
 export const add = (a: Node, b: Node): Node => bin("+", a, b);
 export const sub = (a: Node, b: Node): Node => bin("-", a, b);
 export const mul = (a: Node, b: Node): Node => bin("*", a, b);

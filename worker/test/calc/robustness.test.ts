@@ -15,7 +15,41 @@ function rng(seed: number): () => number {
 }
 
 const ALPHABET = "0123456789 .,;:+-*/^!%()=_ \t\nabcdexpilnogsqrtfmdhywz×÷−√π ‏‮\u0000<>&\"'\\١😀ش";
-const WORDS = ["sin", "cos", "tan", "ln", "log", "sqrt", "fact", "pi", "e", "mod", "of", "ncr", "max", "x", "ans", "10", "2", "0.5", "1e3", "999", "9", "(", ")", "^", "!", "%", "+", "-", "*", "/", ",", "=", ";"];
+const WORDS = [
+  "sin",
+  "cos",
+  "tan",
+  "ln",
+  "log",
+  "sqrt",
+  "fact",
+  "pi",
+  "e",
+  "mod",
+  "of",
+  "ncr",
+  "max",
+  "x",
+  "ans",
+  "10",
+  "2",
+  "0.5",
+  "1e3",
+  "999",
+  "9",
+  "(",
+  ")",
+  "^",
+  "!",
+  "%",
+  "+",
+  "-",
+  "*",
+  "/",
+  ",",
+  "=",
+  ";",
+];
 
 describe("fuzz", () => {
   it("2000 random character strings never throw and each takes < 50 ms", () => {

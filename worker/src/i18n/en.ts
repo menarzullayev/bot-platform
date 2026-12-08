@@ -42,7 +42,8 @@ export const en: Messages = {
 
   err_syntax: "⚠️ Syntax error near position {pos}. Check the brackets and operators.",
   err_div0: "⚠️ Division by zero is not defined.",
-  err_domain: "⚠️ This value is outside the function's domain (for example, the square root of a negative number or ln of zero).",
+  err_domain:
+    "⚠️ This value is outside the function's domain (for example, the square root of a negative number or ln of zero).",
   err_overflow: "⚠️ The result is too large to display.",
   err_unknown: "⚠️ I don't know what “{name}” is. Check the spelling of the function, unit or currency.",
   err_too_long: "⚠️ The expression is too long. Please shorten it.",
@@ -65,7 +66,8 @@ export const en: Messages = {
     "✅ History synced across your devices\n" +
     "✅ Unlimited history\n" +
     "✅ Advanced units and currencies",
-  pro_price: "💳 Price: {stars} ⭐ Telegram Stars per 30 days. Billing is handled by Telegram and renews automatically.",
+  pro_price:
+    "💳 Price: {stars} ⭐ Telegram Stars per 30 days. Billing is handled by Telegram and renews automatically.",
   pro_active: "✅ Your Pro subscription is active until {date}.",
   pro_required: "🔒 This feature is part of TezCalc Pro. Open /pro to learn more.",
   pro_thanks: "🎉 Thank you! Pro is now active. Enjoy step-by-step solutions, graphs and unlimited history.",
@@ -148,7 +150,8 @@ export const en: Messages = {
   cmd_deleteme: "Delete my data",
 
   bot_name: "TezCalc: Calculator",
-  bot_short_description: "Fast calculator for math, percentages, units, currencies and loans. Works inline and in any chat.",
+  bot_short_description:
+    "Fast calculator for math, percentages, units, currencies and loans. Works inline and in any chat.",
   bot_description:
     "TezCalc is a fast calculator inside Telegram. Send an expression and get the answer instantly. " +
     "Percentages, unit and currency conversion, loan payments. Works in chat, inline (@tezcalc_bot) and in any group via guest mode. " +
@@ -161,18 +164,22 @@ export const en: Messages = {
     "/help · /privacy · /terms",
 
   // calc template (command handlers)
-  not_math_hint: "🤔 That doesn't look like a calculation. Send an expression like <code>12*(3+4)</code> or <code>100 km to mi</code>. See /help.",
+  not_math_hint:
+    "🤔 That doesn't look like a calculation. Send an expression like <code>12*(3+4)</code> or <code>100 km to mi</code>. See /help.",
   settings_history: "🕘 Save calculation history",
   btn_on: "On",
   btn_off: "Off",
   loan_schedule_title: "📅 First {n} months",
   loan_row_legend: "month. payment = principal + interest → balance",
-  vat_help: "<b>🧾 VAT calculator</b>\n<code>/vat 1000000</code> — adds 12% VAT to the amount.\n<code>/vat 1120000 remove</code> — extracts the VAT from an amount that includes it.\n<code>/vat 1000000 15</code> — another rate (in percent).",
+  vat_help:
+    "<b>🧾 VAT calculator</b>\n<code>/vat 1000000</code> — adds 12% VAT to the amount.\n<code>/vat 1120000 remove</code> — extracts the VAT from an amount that includes it.\n<code>/vat 1000000 15</code> — another rate (in percent).",
   vat_label_net: "Amount without VAT",
   vat_label_vat: "VAT",
   vat_label_gross: "Amount with VAT",
-  widget_unavailable: "⚠️ The widget can only be sent in a private chat with the bot, and it may be unavailable right now.",
-  symbolic_help: "<b>🧠 Step-by-step solutions (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — an equation or an expression.\n<code>/derive x^3*sin(x)</code> — a derivative.\n<code>/integrate x*e^x</code> — an indefinite integral.",
+  widget_unavailable:
+    "⚠️ The widget can only be sent in a private chat with the bot, and it may be unavailable right now.",
+  symbolic_help:
+    "<b>🧠 Step-by-step solutions (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — an equation or an expression.\n<code>/derive x^3*sin(x)</code> — a derivative.\n<code>/integrate x*e^x</code> — an indefinite integral.",
   err_parse: "⚠️ I couldn't read this expression. Check the brackets and operators.",
   err_unsupported: "⚠️ I can't solve this type of problem yet.",
   err_too_complex: "⚠️ This is too complex for a chat message. Open it in the Mini App.",

@@ -95,7 +95,14 @@ export const HISTORY_KEEP = PRO_LIMITS.proHistory;
 const PRUNE_EVERY = 25;
 let inserts = 0;
 
-export async function addHistory(db: Db, botId: string, userId: number, expr: string, result: string, ts: number): Promise<void> {
+export async function addHistory(
+  db: Db,
+  botId: string,
+  userId: number,
+  expr: string,
+  result: string,
+  ts: number,
+): Promise<void> {
   // DEC-013 level 2: history is not written to D1 any more (the calculation itself still works).
   if (peekDegradation(db, ts) >= 2) return;
   await db
@@ -132,7 +139,9 @@ export async function clearHistory(db: Db, botId: string, userId: number): Promi
 export async function deleteUserData(db: Db, botId: string, userId: number, now: number): Promise<void> {
   await clearHistory(db, botId, userId);
   await db
-    .prepare("UPDATE users SET lang = NULL, angle = 'deg', digits = 12, keep_history = 0, style = NULL, contrast = NULL, density = NULL, lite = NULL, fs = NULL, updated_at = ? WHERE bot_id = ? AND user_id = ?")
+    .prepare(
+      "UPDATE users SET lang = NULL, angle = 'deg', digits = 12, keep_history = 0, style = NULL, contrast = NULL, density = NULL, lite = NULL, fs = NULL, updated_at = ? WHERE bot_id = ? AND user_id = ?",
+    )
     .bind(now, botId, userId)
     .run();
   await db.prepare("DELETE FROM bot_users WHERE bot_id = ? AND user_id = ?").bind(botId, userId).run();

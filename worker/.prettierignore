@@ -1,0 +1,5 @@
+node_modules
+dist
+public
+.wrangler
+pnpm-lock.yaml

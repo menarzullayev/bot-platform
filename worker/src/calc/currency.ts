@@ -15,14 +15,26 @@ export interface FxRates {
 
 // [ISO code, aliases separated by "|"]. The lower-case ISO code is always an alias too.
 const CURRENCIES: [string, string][] = [
-  ["USD", "us$|$|dollar|dollars|dollor|dollari|dollarlar|aqsh dollari|usa dollar|dolar|dolares|доллар|долларов|доллара|доллары|долл|бакс|баксов|buck|bucks|baks|دولار"],
+  [
+    "USD",
+    "us$|$|dollar|dollars|dollor|dollari|dollarlar|aqsh dollari|usa dollar|dolar|dolares|доллар|долларов|доллара|доллары|долл|бакс|баксов|buck|bucks|baks|دولار",
+  ],
   ["EUR", "€|euro|euros|evro|evr|евро"],
-  ["UZS", "so'm|som|sum|soum|sumov|сум|сўм|сумов|сумы|uzbek som|uzbek sum|uzbekistan som|uzbekistani som|ozbek somi|uzbek somi|сум узбекский"],
-  ["RUB", "₽|ruble|rubles|rubl|rubli|rublo|rublos|rublesi|rubla|rossiya rubli|rus rubli|руб|рубль|рубля|рублей|рубл|р|روبل"],
+  [
+    "UZS",
+    "so'm|som|sum|soum|sumov|сум|сўм|сумов|сумы|uzbek som|uzbek sum|uzbekistan som|uzbekistani som|ozbek somi|uzbek somi|сум узбекский",
+  ],
+  [
+    "RUB",
+    "₽|ruble|rubles|rubl|rubli|rublo|rublos|rublesi|rubla|rossiya rubli|rus rubli|руб|рубль|рубля|рублей|рубл|р|روبل",
+  ],
   ["KZT", "₸|tenge|tenga|тенге|теңге|kazakh tenge"],
   ["TRY", "₺|lira|liras|lirasi|liralar|лира|лир|лиры|tl|turk lirasi|turkish lira"],
   ["CNY", "rmb|yuan|yuanlar|юань|юаней|юаня|юани|元|renminbi"],
-  ["GBP", "£|pound sterling|pounds sterling|sterling|funt sterling|ing funti|pound|pounds|фунт стерлингов|фунт стерлинга|фунт|фунты|фунтов|libra esterlina|sterlin|جنيه استرليني"],
+  [
+    "GBP",
+    "£|pound sterling|pounds sterling|sterling|funt sterling|ing funti|pound|pounds|фунт стерлингов|фунт стерлинга|фунт|фунты|фунтов|libra esterlina|sterlin|جنيه استرليني",
+  ],
   ["JPY", "¥|yen|yena|jena|иена|иен|иены|йена|йен|йены|円|yen japones"],
   ["AED", "dirham|dirhams|dirhem|dh|дирхам|дирхамов|дирхама|bae dirhami|uae dirham|درهم"],
   ["KRW", "₩|won|von|вон|korean won|koreya voni"],

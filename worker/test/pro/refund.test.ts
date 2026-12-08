@@ -26,7 +26,16 @@ function tg(result: { ok: boolean; description?: string } | Error = { ok: true }
 
 let db: FakeDb;
 const grant = (botId = "b1", userId = 5, chargeId = "ch1") =>
-  grantPeriod(db, { botId, userId, chargeId, stars: 150, periodEnd: NOW + PERIOD, payload: buildPayload(botId, userId), kind: "subscription_first", now: NOW });
+  grantPeriod(db, {
+    botId,
+    userId,
+    chargeId,
+    stars: 150,
+    periodEnd: NOW + PERIOD,
+    payload: buildPayload(botId, userId),
+    kind: "subscription_first",
+    now: NOW,
+  });
 const run = (body: unknown, t = tg(), botId = "b1") =>
   handleAdmin(req(`/admin/bots/${botId}/refund`, body), makeEnv(), { db, fetchFn: t.fetchFn, now: () => NOW + 10 });
 
@@ -40,7 +49,10 @@ afterEach(() => setLogSink(null));
 describe("POST /admin/bots/:id/refund", () => {
   it("requires the admin bearer token", async () => {
     const t = tg();
-    const res = await handleAdmin(req("/admin/bots/b1/refund", { user_id: 5, charge_id: "ch1" }, {}), makeEnv(), { db, fetchFn: t.fetchFn });
+    const res = await handleAdmin(req("/admin/bots/b1/refund", { user_id: 5, charge_id: "ch1" }, {}), makeEnv(), {
+      db,
+      fetchFn: t.fetchFn,
+    });
     expect(res.status).toBe(401);
     expect(t.calls).toHaveLength(0);
   });
@@ -62,7 +74,10 @@ describe("POST /admin/bots/:id/refund", () => {
 
   it("Telegram rejection leaves Pro untouched and does not leak the token", async () => {
     await grant();
-    const res = await run({ user_id: 5, charge_id: "ch1" }, tg({ ok: false, description: "Bad Request: CHARGE_ALREADY_REFUNDED" }));
+    const res = await run(
+      { user_id: 5, charge_id: "ch1" },
+      tg({ ok: false, description: "Bad Request: CHARGE_ALREADY_REFUNDED" }),
+    );
     expect(res.status).toBe(502);
     expect(await res.text()).not.toContain("TESTTOKEN");
     expect(db.payments.get("ch1")!.refunded).toBe(0);
@@ -100,7 +115,14 @@ describe("POST /admin/bots/:id/refund", () => {
 
   it("validates the body and the bot", async () => {
     const t = tg();
-    for (const bad of [{}, { user_id: "5", charge_id: "c" }, { user_id: -1, charge_id: "c" }, { user_id: 5, charge_id: "" }, { user_id: 5, charge_id: "a b" }, { user_id: 5 }]) {
+    for (const bad of [
+      {},
+      { user_id: "5", charge_id: "c" },
+      { user_id: -1, charge_id: "c" },
+      { user_id: 5, charge_id: "" },
+      { user_id: 5, charge_id: "a b" },
+      { user_id: 5 },
+    ]) {
       expect((await run(bad, t)).status).toBe(400);
     }
     expect((await run("not json", t)).status).toBe(400);

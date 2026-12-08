@@ -16,9 +16,12 @@ afterAll(() => b.cleanup());
 
 const ALL_PAGES = LANGS.flatMap((l) => PAGES.map((p) => [l, p] as const));
 const LEGAL_PAGES = LANGS.flatMap((l) => (["privacy", "terms", "support"] as const).map((p) => [l, p] as const));
-const attr = (tag: string, name: string): string | null => new RegExp(`\\s${name}\\s*=\\s*"([^"]*)"`, "i").exec(tag)?.[1] ?? null;
-const tags = (html: string, name: string): string[] => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "gi"))].map((m) => m[0]);
-const hreflang = (l: string): string => ({ "uz-latn": "uz-Latn", "uz-cyrl": "uz-Cyrl" } as Record<string, string>)[l] ?? l;
+const attr = (tag: string, name: string): string | null =>
+  new RegExp(`\\s${name}\\s*=\\s*"([^"]*)"`, "i").exec(tag)?.[1] ?? null;
+const tags = (html: string, name: string): string[] =>
+  [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "gi"))].map((m) => m[0]);
+const hreflang = (l: string): string =>
+  (({ "uz-latn": "uz-Latn", "uz-cyrl": "uz-Cyrl" }) as Record<string, string>)[l] ?? l;
 
 /** Telegram HTML message -> comparable plain text. Bullets and heading markup do not count. */
 const norm = (s: string): string =>
@@ -37,7 +40,8 @@ describe("pages exist for every language", () => {
     expect(existsSync(join(b.dir, pageFile(lang, page)))).toBe(true);
   });
   it("404, robots, sitemap, favicon and hashed assets are there", () => {
-    for (const f of ["404.html", "robots.txt", "sitemap.xml", "favicon.svg"]) expect(existsSync(join(b.dir, f)), f).toBe(true);
+    for (const f of ["404.html", "robots.txt", "sitemap.xml", "favicon.svg"])
+      expect(existsSync(join(b.dir, f)), f).toBe(true);
     for (const n of [b.result.cssName, b.result.bootName, b.result.appName]) {
       expect(n).toMatch(/^(site|boot|app)-[A-Z0-9]{8}\.(css|js)$/);
       expect(existsSync(join(b.dir, "site", n))).toBe(true);
@@ -87,7 +91,8 @@ describe("document basics", () => {
       for (const p of ["privacy", "terms", "support"]) expect(h, `${l} ${p}`).toContain(`href="${pagePath(l, p)}"`);
       expect(h, l).toContain("150");
       expect(h, l).toContain("@menarzullayev");
-      for (const s of ["tactile", "glass", "fintech", "techno"]) expect(h, `${l} ${s}`).toContain(`data-style-btn="${s}"`);
+      for (const s of ["tactile", "glass", "fintech", "techno"])
+        expect(h, `${l} ${s}`).toContain(`data-style-btn="${s}"`);
     }
   });
   it("brand names stay Latin in Uzbek Cyrillic and the rest is Cyrillic", () => {
@@ -104,10 +109,37 @@ describe("document basics", () => {
   });
   it("Uzbek Cyrillic landing has no stray Latin words (brand names, domains and calculator examples excepted)", () => {
     const html = b.html("uz-cyrl", "");
-    const body = /<body>([\s\S]*)<\/body>/.exec(html)![1].replace(/<details class="langs">[\s\S]*?<\/details>/, "").replace(/<svg[\s\S]*?<\/svg>/g, "");
+    const body = /<body>([\s\S]*)<\/body>/
+      .exec(html)![1]
+      .replace(/<details class="langs">[\s\S]*?<\/details>/, "")
+      .replace(/<svg[\s\S]*?<\/svg>/g, "");
     const labels = [...body.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).join(" ");
-    const text = body.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/g, " ") + " " + labels + " " + /<title>([^<]*)/.exec(html)![1];
-    const allowed = new Set(["Tez", "Calc", "TezCalc", "Telegram", "Pro", "Stars", "Mini", "App", "AC", "Tactile", "Fintech", "usd", "uzs", "to", "km", "mi", "cbu", "uz", "tezcalc_bot", "menarzullayev", "deleteme", "Starslarim"]);
+    const text =
+      body.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/g, " ") + " " + labels + " " + /<title>([^<]*)/.exec(html)![1];
+    const allowed = new Set([
+      "Tez",
+      "Calc",
+      "TezCalc",
+      "Telegram",
+      "Pro",
+      "Stars",
+      "Mini",
+      "App",
+      "AC",
+      "Tactile",
+      "Fintech",
+      "usd",
+      "uzs",
+      "to",
+      "km",
+      "mi",
+      "cbu",
+      "uz",
+      "tezcalc_bot",
+      "menarzullayev",
+      "deleteme",
+      "Starslarim",
+    ]);
     const stray = (text.match(/[A-Za-z_]{2,}/g) ?? []).filter((w) => !allowed.has(w));
     expect(stray).toEqual([]);
   });
@@ -134,11 +166,14 @@ describe("CSP compatibility (script-src 'self'; style-src 'self'; img-src 'self'
     for (const f of htmlPages()) {
       const html = readFileSync(join(b.dir, f), "utf8");
       for (const t of ["script", "img", "iframe", "source", "video", "audio", "embed", "object", "form", "input"]) {
-        for (const tag of tags(html, t)) for (const a of ["src", "action", "data", "srcset"]) expect(attr(tag, a) ?? "", `${f}: ${tag}`).not.toMatch(/^(https?:)?\/\//i);
+        for (const tag of tags(html, t))
+          for (const a of ["src", "action", "data", "srcset"])
+            expect(attr(tag, a) ?? "", `${f}: ${tag}`).not.toMatch(/^(https?:)?\/\//i);
       }
       for (const l of tags(html, "link")) {
         const rel = attr(l, "rel") ?? "";
-        if (/stylesheet|icon|preload|modulepreload|prefetch|manifest/.test(rel)) expect(attr(l, "href"), `${f}: ${l}`).toMatch(/^\/(site|favicon|brand)/);
+        if (/stylesheet|icon|preload|modulepreload|prefetch|manifest/.test(rel))
+          expect(attr(l, "href"), `${f}: ${l}`).toMatch(/^\/(site|favicon|brand)/);
       }
       expect(html, f).not.toMatch(/fonts\.(googleapis|gstatic)|cdn\.|unpkg|jsdelivr|cloudflare\.com/i);
     }
@@ -161,9 +196,14 @@ describe("hreflang, sitemap and robots", () => {
     const alts = tags(b.html(lang, page), "link").filter((t) => attr(t, "rel") === "alternate");
     expect(alts).toHaveLength(8);
     for (const l of LANGS) {
-      expect(alts.some((t) => attr(t, "hreflang") === hreflang(l) && attr(t, "href") === BASE + pagePath(l, page)), hreflang(l)).toBe(true);
+      expect(
+        alts.some((t) => attr(t, "hreflang") === hreflang(l) && attr(t, "href") === BASE + pagePath(l, page)),
+        hreflang(l),
+      ).toBe(true);
     }
-    expect(alts.some((t) => attr(t, "hreflang") === "x-default" && attr(t, "href") === BASE + pagePath("uz-latn", page))).toBe(true);
+    expect(
+      alts.some((t) => attr(t, "hreflang") === "x-default" && attr(t, "href") === BASE + pagePath("uz-latn", page)),
+    ).toBe(true);
   });
   it("sitemap lists all 28 pages with alternates; robots points at it", () => {
     const xml = b.read("sitemap.xml");

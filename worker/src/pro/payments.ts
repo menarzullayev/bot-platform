@@ -53,7 +53,11 @@ export async function processSuccessfulPayment(
   const cur = await getEntitlement(db, a.botId, a.fromId, a.now);
   const periodEnd = resolvePeriodEnd(a.sp.subscription_expiration_date, cur.proUntil, a.now);
   const renewal = a.sp.is_recurring === true && a.sp.is_first_recurring !== true;
-  const kind: PaymentKind = a.sp.is_first_recurring ? "subscription_first" : a.sp.is_recurring ? "subscription_renewal" : "subscription";
+  const kind: PaymentKind = a.sp.is_first_recurring
+    ? "subscription_first"
+    : a.sp.is_recurring
+      ? "subscription_renewal"
+      : "subscription";
   const g = await grantPeriod(db, {
     botId: a.botId,
     userId: a.fromId,

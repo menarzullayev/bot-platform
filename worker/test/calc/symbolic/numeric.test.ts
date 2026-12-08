@@ -1,7 +1,14 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { autoRange, compileFast, integrateNumeric, parseExpression, sampleFunction, toSegments } from "../../../src/calc";
+import {
+  autoRange,
+  compileFast,
+  integrateNumeric,
+  parseExpression,
+  sampleFunction,
+  toSegments,
+} from "../../../src/calc";
 
 const f = (s: string, v = "x") => compileFast(parseExpression(s), v);
 

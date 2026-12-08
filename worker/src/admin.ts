@@ -1,6 +1,15 @@
 import { globalFetch } from "./http";
 import { decryptToken, encryptToken, randomSecret, timingSafeEqual } from "./crypto";
-import { countUsersPerBot, getBot, insertBot, listBots, setBotEnabled, setBotTemplate, type BotRow, type Db } from "./db";
+import {
+  countUsersPerBot,
+  getBot,
+  insertBot,
+  listBots,
+  setBotEnabled,
+  setBotTemplate,
+  type BotRow,
+  type Db,
+} from "./db";
 import { getDegradation } from "./degrade";
 import type { Env } from "./env";
 import { errInfo, log } from "./log";
@@ -102,11 +111,16 @@ export async function handleAdmin(req: Request, env: Env, deps: PlatformDeps = {
     // Today's anonymous counters (DEC-015). A metrics failure must not break the stats call: `today` is then omitted.
     let today: Record<string, unknown> | undefined;
     try {
-      const nowMs = (deps.now ? deps.now() * 1000 : Date.now());
+      const nowMs = deps.now ? deps.now() * 1000 : Date.now();
       await flushMetrics(db, nowMs);
       const day = dayOf(nowMs);
       const { totals, bots: perBot } = foldRows(await readRange(db, day, day));
-      today = { day, degraded: await getDegradation(db, Math.floor(nowMs / 1000), deps.appConfig), counters: totals, bots: perBot };
+      today = {
+        day,
+        degraded: await getDegradation(db, Math.floor(nowMs / 1000), deps.appConfig),
+        counters: totals,
+        bots: perBot,
+      };
     } catch (e) {
       log("warn", "admin: today's counters unavailable", { error: errInfo(e) });
     }
@@ -326,15 +340,16 @@ export async function handleAdmin(req: Request, env: Env, deps: PlatformDeps = {
         const base = deps.appConfig?.publicBaseUrl ?? url.origin;
         let good = false;
         try {
-          good = (
-            await tgCall(fetchFn, token, "setChatMenuButton", {
-              menu_button: {
-                type: "web_app",
-                text: mb.text.slice(0, 64),
-                web_app: { url: `${base}${mb.path}?b=${encodeURIComponent(botId)}` },
-              },
-            })
-          ).ok === true;
+          good =
+            (
+              await tgCall(fetchFn, token, "setChatMenuButton", {
+                menu_button: {
+                  type: "web_app",
+                  text: mb.text.slice(0, 64),
+                  web_app: { url: `${base}${mb.path}?b=${encodeURIComponent(botId)}` },
+                },
+              })
+            ).ok === true;
         } catch (e) {
           log("warn", "admin: setup call failed", { botId, method: "setChatMenuButton", error: errInfo(e, token) });
         }

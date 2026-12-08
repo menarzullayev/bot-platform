@@ -128,7 +128,16 @@ export class CalcFakeDb extends FakeDb {
           const key = `${bot}:${user}`;
           let r = self.userRows.get(key);
           if (!r) {
-            r = { bot_id: bot, user_id: user, lang: null, pro_until: 0, angle: "deg", digits: 12, keep_history: 0, created_at: created };
+            r = {
+              bot_id: bot,
+              user_id: user,
+              lang: null,
+              pro_until: 0,
+              angle: "deg",
+              digits: 12,
+              keep_history: 0,
+              created_at: created,
+            };
             self.userRows.set(key, r);
           }
           (r as unknown as Record<string, unknown>)[m[1]] = value;
@@ -154,7 +163,19 @@ export class CalcFakeDb extends FakeDb {
         if (sql.startsWith("UPDATE users SET lang = NULL, angle = 'deg'")) {
           const [now, bot, user] = args as [number, string, number];
           const r = self.userRows.get(`${bot}:${user}`);
-          if (r) Object.assign(r, { lang: null, angle: "deg", digits: 12, keep_history: 0, style: null, contrast: null, density: null, lite: null, fs: null, updated_at: now });
+          if (r)
+            Object.assign(r, {
+              lang: null,
+              angle: "deg",
+              digits: 12,
+              keep_history: 0,
+              style: null,
+              contrast: null,
+              density: null,
+              lite: null,
+              fs: null,
+              updated_at: now,
+            });
           return {};
         }
         if (sql.startsWith("DELETE FROM bot_users WHERE bot_id = ? AND user_id = ?")) {
@@ -236,7 +257,15 @@ export function harness(o: HarnessOpts = {}): Harness {
     if (o.results && method in o.results) return { ok: true, result: o.results[method] } as never;
     if (method === "createInvoiceLink") return { ok: true, result: "https://t.me/$testslug" } as never;
     if (method === "sendMessage")
-      return { ok: true, result: { message_id: 1, date: NOW, chat: { id: (payload as { chat_id: number }).chat_id, type: "private" }, text: "x" } } as never;
+      return {
+        ok: true,
+        result: {
+          message_id: 1,
+          date: NOW,
+          chat: { id: (payload as { chat_id: number }).chat_id, type: "private" },
+          text: "x",
+        },
+      } as never;
     if (method === "answerGuestQuery") return { ok: true, result: { inline_message_id: "im1" } } as never;
     return { ok: true, result: true } as never;
   });
@@ -275,7 +304,9 @@ export const chat = (id = 5, type: "private" | "group" | "supergroup" = "private
 
 export function text(t: string, o: { from?: number; lang?: string; type?: "private" | "group" | "supergroup" } = {}) {
   const from = o.from ?? 5;
-  const entities = t.startsWith("/") ? [{ type: "bot_command", offset: 0, length: t.split(/\s/)[0].length }] : undefined;
+  const entities = t.startsWith("/")
+    ? [{ type: "bot_command", offset: 0, length: t.split(/\s/)[0].length }]
+    : undefined;
   return {
     message: {
       message_id: 10,
@@ -346,7 +377,15 @@ export function makePro(db: CalcFakeDb, userId = 5, botId = "b1", until = NOW + 
 
 export function setUser(db: CalcFakeDb, userId: number, patch: Partial<UserRowX>, botId = "b1"): void {
   const key = `${botId}:${userId}`;
-  const cur = db.userRows.get(key) ?? { bot_id: botId, user_id: userId, lang: null, pro_until: 0, angle: "deg", digits: 12, keep_history: 0 };
+  const cur = db.userRows.get(key) ?? {
+    bot_id: botId,
+    user_id: userId,
+    lang: null,
+    pro_until: 0,
+    angle: "deg",
+    digits: 12,
+    keep_history: 0,
+  };
   db.userRows.set(key, { ...cur, ...patch });
 }
 
@@ -375,13 +414,21 @@ export const CBU_BODY = [
 
 /** Stores a UZS-based table so `100 USD to UZS` = 1 200 000. */
 export function seedRates(db: CalcFakeDb, updatedAt = NOW - 3600): void {
-  const rates: Record<string, string> = { UZS: "1", USD: String(1 / 12000), EUR: String(1 / 13200), RUB: String(1 / 150) };
+  const rates: Record<string, string> = {
+    UZS: "1",
+    USD: String(1 / 12000),
+    EUR: String(1 / 13200),
+    RUB: String(1 / 150),
+  };
   for (const [quote, rate] of Object.entries(rates)) {
     db.fx.set(`UZS/${quote}`, { base: "UZS", quote, rate, updated_at: updatedAt, source: "cbu" });
   }
 }
 
-export function fakeFetch(handler: (url: string) => unknown | Response | Promise<unknown | Response>): { fn: typeof fetch; urls: string[] } {
+export function fakeFetch(handler: (url: string) => unknown | Response | Promise<unknown | Response>): {
+  fn: typeof fetch;
+  urls: string[];
+} {
   const urls: string[] = [];
   const fn = (async (input: RequestInfo | URL) => {
     const url = String(input);

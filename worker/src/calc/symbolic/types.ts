@@ -73,14 +73,7 @@ export interface Step {
 }
 
 export type SymErrorCode =
-  | "parse"
-  | "unsupported"
-  | "too_complex"
-  | "unknown_function"
-  | "div_zero"
-  | "domain"
-  | "divergent"
-  | "invalid";
+  "parse" | "unsupported" | "too_complex" | "unknown_function" | "div_zero" | "domain" | "divergent" | "invalid";
 
 export interface Failure {
   ok: false;

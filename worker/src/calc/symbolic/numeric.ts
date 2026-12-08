@@ -12,8 +12,8 @@ function gamma(x: number): number {
   x -= 1;
   const g = 7;
   const c = [
-    0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905,
-    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
   ];
   let a = c[0];
   const t = x + g + 0.5;
@@ -353,7 +353,10 @@ export function toSegments(s: Sampled): Array<Array<[number, number]>> {
 
 /** Robust y-range for plotting: ignores extreme outliers (asymptotes) and adds padding. */
 export function autoRange(points: Array<[number, number]>): { min: number; max: number } {
-  const ys = points.map((p) => p[1]).filter(isFin).sort((a, b) => a - b);
+  const ys = points
+    .map((p) => p[1])
+    .filter(isFin)
+    .sort((a, b) => a - b);
   if (ys.length === 0) return { min: -1, max: 1 };
   const at = (p: number): number => ys[Math.min(ys.length - 1, Math.max(0, Math.round(p * (ys.length - 1))))];
   let lo = at(0.02);
@@ -378,12 +381,13 @@ export function autoRange(points: Array<[number, number]>): { min: number; max: 
 // ---------- adaptive Gauss-Kronrod (G7, K15) ----------
 
 const XGK = [
-  0.9914553711208126, 0.9491079123427585, 0.8648644233597691, 0.7415311855993945, 0.5860872354676911, 0.4058451513773972,
-  0.20778495500789848, 0,
+  0.9914553711208126, 0.9491079123427585, 0.8648644233597691, 0.7415311855993945, 0.5860872354676911,
+  0.4058451513773972, 0.20778495500789848, 0,
 ];
 const WGK = [
-  0.022935322010529224, 0.06309209262997855, 0.10479001032225018, 0.14065325971552592, 0.1690047266392679, 0.19035057806478542,
-  0.20443294007529889, 0.20948214108472782,
+  // eslint-disable-next-line no-loss-of-precision -- constant table copied as written from the reference algorithm
+  0.022935322010529224, 0.06309209262997855, 0.10479001032225018, 0.14065325971552592, 0.1690047266392679,
+  0.19035057806478542, 0.20443294007529889, 0.20948214108472782,
 ];
 const WG = [0.1294849661688697, 0.27970539148927664, 0.3818300505051189, 0.4179591836734694];
 
@@ -433,7 +437,9 @@ export function integrateNumeric(f: Fn1, a: number, b: number, relTol = 1e-11): 
   const segs: Seg[] = [];
   const parts = 4;
   for (let i = 0; i < parts; i++) segs.push(gk15(f, a + ((b - a) * i) / parts, a + ((b - a) * (i + 1)) / parts));
+  // eslint-disable-next-line no-useless-assignment -- initial value kept for the existing control flow; cleanup in PR2
   let total = 0;
+  // eslint-disable-next-line no-useless-assignment -- initial value kept for the existing control flow; cleanup in PR2
   let err = 0;
   const MAX = 600;
   for (let it = 0; it < MAX; it++) {

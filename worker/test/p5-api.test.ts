@@ -31,7 +31,16 @@ describe("GET /me: degraded field", () => {
     const c = await apiCtx();
     const j = (await (await c.call("me")).json()) as Record<string, unknown>;
     expect(Object.keys(j).sort()).toEqual(["degraded", "lang", "limits", "pro", "pro_stars", "settings", "user"]);
-    expect(Object.keys(j.settings as object).sort()).toEqual(["angle", "contrast", "density", "digits", "fs", "keep_history", "lite", "style"]);
+    expect(Object.keys(j.settings as object).sort()).toEqual([
+      "angle",
+      "contrast",
+      "density",
+      "digits",
+      "fs",
+      "keep_history",
+      "lite",
+      "style",
+    ]);
     expect(Object.keys(j.pro as object).sort()).toEqual(["is_pro", "pro_until"]);
     expect(Object.keys(j.limits as object)).toEqual(["history"]);
   });
@@ -194,7 +203,10 @@ describe("level 2: settings and history writes are off", () => {
 
   it("fx (conversion rates) is never degraded", async () => {
     const c = await apiCtx();
-    c.db.exec("INSERT INTO fx_rates (base, quote, rate, updated_at, source) VALUES ('UZS','USD','0.00008', ?, 'cbu')", NOW);
+    c.db.exec(
+      "INSERT INTO fx_rates (base, quote, rate, updated_at, source) VALUES ('UZS','USD','0.00008', ?, 'cbu')",
+      NOW,
+    );
     await atLevel(c, 99_000);
     expect((await c.call("fx")).status).toBe(200);
   });

@@ -57,7 +57,11 @@ const FILES: Record<string, Asset> = {
   "/site/index.html": { type: "text/html; charset=utf-8", body: "<h1>site dir</h1>" },
   "/site/app.css": { type: "text/css", body: "body{}" },
   "/site/app.js": { type: "text/javascript", body: "1" },
-  "/site/cached.css": { type: "text/css", body: "a{}", headers: { "cache-control": "public, max-age=31536000, immutable" } },
+  "/site/cached.css": {
+    type: "text/css",
+    body: "a{}",
+    headers: { "cache-control": "public, max-age=31536000, immutable" },
+  },
   "/brand/logo.svg": { type: "image/svg+xml", body: "<svg/>" },
   "/robots.txt": { type: "text/plain", body: "User-agent: *" },
   "/etag.png": { type: "image/png", body: "", status: 304 },
@@ -79,7 +83,8 @@ async function boot(files: Record<string, Asset> | null = FILES, extra: Partial<
     ...extra,
   } as Env;
   const ctx = new FakeCtx();
-  const get = (path: string, init?: RequestInit) => worker.fetch(new Request("https://example.test" + path, init), env, ctx as unknown as ExecutionContext);
+  const get = (path: string, init?: RequestInit) =>
+    worker.fetch(new Request("https://example.test" + path, init), env, ctx as unknown as ExecutionContext);
   return { db, env, ctx, get, assets };
 }
 
@@ -181,17 +186,23 @@ describe("static site fallback", () => {
     expect(assets!.requested).toEqual(["/support", "/support.html", "/support/index.html"]);
   });
 
-  it.each(["/a%2fb", "/a%2Fb", "/a%5cb", "/a%00b"])("encoded separator / NUL in %s never reaches the assets", async (p) => {
-    const { get, assets } = await boot();
-    expect((await get(p)).status).toBe(404);
-    expect(assets!.requested).toHaveLength(0);
-  });
+  it.each(["/a%2fb", "/a%2Fb", "/a%5cb", "/a%00b"])(
+    "encoded separator / NUL in %s never reaches the assets",
+    async (p) => {
+      const { get, assets } = await boot();
+      expect((await get(p)).status).toBe(404);
+      expect(assets!.requested).toHaveLength(0);
+    },
+  );
 
-  it.each(["/%2e%2e/secret", "/a/../../b", "/a\\b"])("%s is normalised by the URL parser, so no dot segment or backslash is ever forwarded", async (p) => {
-    const { get, assets } = await boot();
-    expect((await get(p)).status).toBe(404);
-    for (const r of assets!.requested) expect(r).not.toMatch(/\.\.|\\|%/);
-  });
+  it.each(["/%2e%2e/secret", "/a/../../b", "/a\\b"])(
+    "%s is normalised by the URL parser, so no dot segment or backslash is ever forwarded",
+    async (p) => {
+      const { get, assets } = await boot();
+      expect((await get(p)).status).toBe(404);
+      for (const r of assets!.requested) expect(r).not.toMatch(/\.\.|\\|%/);
+    },
+  );
 
   it("siteCandidates", () => {
     expect(siteCandidates("/")).toEqual(["/index.html"]);
@@ -204,14 +215,21 @@ describe("static site fallback", () => {
 });
 
 describe("routes the Worker owns never fall through to the assets", () => {
-  it.each(["/wh/tezcalc", "/wh", "/admin/bots", "/admin", "/api/app/x/me", "/api/other", "/card/zzz", "/card", "/health"])(
-    "GET %s",
-    async (p) => {
-      const { get, assets } = await boot();
-      await get(p);
-      expect(assets!.requested).toEqual([]);
-    },
-  );
+  it.each([
+    "/wh/tezcalc",
+    "/wh",
+    "/admin/bots",
+    "/admin",
+    "/api/app/x/me",
+    "/api/other",
+    "/card/zzz",
+    "/card",
+    "/health",
+  ])("GET %s", async (p) => {
+    const { get, assets } = await boot();
+    await get(p);
+    expect(assets!.requested).toEqual([]);
+  });
 
   it("/health is ok and /admin without a token is 401", async () => {
     const { get } = await boot();
@@ -224,9 +242,7 @@ describe("routes the Worker owns never fall through to the assets", () => {
     await get("/application");
     await get("/admin-panel");
     await get("/cardigan.png");
-    expect(assets!.requested).toEqual(
-      expect.arrayContaining(["/application", "/admin-panel", "/cardigan.png"]),
-    );
+    expect(assets!.requested).toEqual(expect.arrayContaining(["/application", "/admin-panel", "/cardigan.png"]));
   });
 });
 
@@ -361,7 +377,10 @@ describe("req counting: memory only on the hot path", () => {
   it("POST /admin/run-scheduled flushes too", async () => {
     const { get, db } = await boot();
     await get("/health");
-    const r = await get("/admin/run-scheduled", { method: "POST", headers: { authorization: `Bearer ${ADMIN_TOKEN}` } });
+    const r = await get("/admin/run-scheduled", {
+      method: "POST",
+      headers: { authorization: `Bearer ${ADMIN_TOKEN}` },
+    });
     expect(r.status).toBe(200);
     expect(db.metric(DAY, "-", "req")).toBeGreaterThanOrEqual(1);
   });
@@ -406,7 +425,9 @@ describe("req counting: bot attribution cannot be forged", () => {
     const initData = initDataFor(BOT_TOKEN, { id: 4242 }, NOW_S);
     const call = (auth?: string) =>
       worker.fetch(
-        new Request(`https://example.test/api/app/${BOT_ID}/me`, { headers: auth ? { authorization: `tma ${auth}` } : {} }),
+        new Request(`https://example.test/api/app/${BOT_ID}/me`, {
+          headers: auth ? { authorization: `tma ${auth}` } : {},
+        }),
         env,
         ctx as unknown as ExecutionContext,
       );
@@ -421,14 +442,23 @@ describe("req counting: bot attribution cannot be forged", () => {
   it("api responses 404/405/429 never prove a bot", async () => {
     const { db, env, ctx } = await boot();
     await worker.fetch(new Request("https://example.test/api/app/ghost/nope"), env, ctx as unknown as ExecutionContext); // 404
-    await worker.fetch(new Request("https://example.test/api/app/ghost/me", { method: "DELETE" }), env, ctx as unknown as ExecutionContext); // 405
+    await worker.fetch(
+      new Request("https://example.test/api/app/ghost/me", { method: "DELETE" }),
+      env,
+      ctx as unknown as ExecutionContext,
+    ); // 405
     await settle(ctx, db);
     expect(db.rows("SELECT bot_id FROM metrics_daily WHERE key = 'req'")).toEqual([{ bot_id: "-" }]);
   });
 });
 
 describe("the degradation level end to end through worker.fetch", () => {
-  async function prime(db: SqliteDb, ctx: FakeCtx, get: (p: string, i?: RequestInit) => Promise<Response>, total: number) {
+  async function prime(
+    db: SqliteDb,
+    ctx: FakeCtx,
+    get: (p: string, i?: RequestInit) => Promise<Response>,
+    total: number,
+  ) {
     db.setReq(DAY, total);
     await get("/health"); // schedules the off-path refresh
     await ctx.settle();
@@ -460,9 +490,23 @@ describe("the degradation level end to end through worker.fetch", () => {
     const me = await get(`/api/app/${BOT_ID}/me`, { headers: h });
     expect(((await me.json()) as { degraded: number }).degraded).toBe(2);
     expect(
-      (await get(`/api/app/${BOT_ID}/settings`, { method: "POST", headers: { ...h, "content-type": "application/json" }, body: '{"digits":8}' })).status,
+      (
+        await get(`/api/app/${BOT_ID}/settings`, {
+          method: "POST",
+          headers: { ...h, "content-type": "application/json" },
+          body: '{"digits":8}',
+        })
+      ).status,
     ).toBe(503);
-    expect((await get(`/api/app/${BOT_ID}/card`, { method: "POST", headers: { ...h, "content-type": "image/png" }, body: makePng() })).status).toBe(503);
+    expect(
+      (
+        await get(`/api/app/${BOT_ID}/card`, {
+          method: "POST",
+          headers: { ...h, "content-type": "image/png" },
+          body: makePng(),
+        })
+      ).status,
+    ).toBe(503);
   });
 
   it("a disabled-bot webhook (plain bot traffic) is untouched by degradation", async () => {
@@ -478,7 +522,12 @@ describe("the degradation level end to end through worker.fetch", () => {
     expect((await get("/")).status).toBe(200);
     expect((await get("/health")).status).toBe(200);
     const id = "b".repeat(22);
-    db.exec("INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, 'tezcalc', 1, ?, ?)", id, makePng(), Math.floor(Date.now() / 1000));
+    db.exec(
+      "INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, 'tezcalc', 1, ?, ?)",
+      id,
+      makePng(),
+      Math.floor(Date.now() / 1000),
+    );
     expect((await get(`/card/${id}.png`)).status).toBe(200);
   });
 
@@ -487,7 +536,8 @@ describe("the degradation level end to end through worker.fetch", () => {
     await db.addBot();
     await prime(db, ctx, get, 69_990);
     const h = { authorization: `tma ${initDataFor(BOT_TOKEN, { id: 4242 }, Math.floor(Date.now() / 1000))}` };
-    const level = async () => ((await (await get(`/api/app/${BOT_ID}/me`, { headers: h })).json()) as { degraded: number }).degraded;
+    const level = async () =>
+      ((await (await get(`/api/app/${BOT_ID}/me`, { headers: h })).json()) as { degraded: number }).degraded;
     expect(await level()).toBe(0);
     for (let i = 0; i < 12; i++) await get("/health");
     expect(await level()).toBe(1);
@@ -496,7 +546,12 @@ describe("the degradation level end to end through worker.fetch", () => {
   it("GET /card/:id.png through the Worker is counted as req and card:view", async () => {
     const { get, db } = await boot();
     const id = "c".repeat(22);
-    db.exec("INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, 'tezcalc', 1, ?, ?)", id, makePng(), Math.floor(Date.now() / 1000));
+    db.exec(
+      "INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, 'tezcalc', 1, ?, ?)",
+      id,
+      makePng(),
+      Math.floor(Date.now() / 1000),
+    );
     const r = await get(`/card/${id}.png`);
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe("public, max-age=86400, immutable");

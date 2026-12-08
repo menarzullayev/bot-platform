@@ -156,6 +156,7 @@ export function flushMetrics(db: Db, nowMs = Date.now()): Promise<number> {
   s.events = 0;
   s.oldestMs = null;
   const run = (async (): Promise<number> => {
+    // eslint-disable-next-line @typescript-eslint/await-thenable -- deliberate yield to the microtask queue; the next statement depends on it
     await null; // always yield once, so `s.flushing = run` below is set before the finally block can clear it
     try {
       const stmts: Stmt[] = [];

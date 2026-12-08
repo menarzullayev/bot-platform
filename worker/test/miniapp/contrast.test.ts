@@ -49,8 +49,12 @@ describe("contrast gate (WCAG): StyleTokens of every pack", () => {
       });
 
       it("high contrast is at least as strong as normal for the secondary text", () => {
-        expect(ratio(tokens.contrastHigh.light.ink2, tokens.contrastHigh.light.bg)).toBeGreaterThanOrEqual(ratio(tokens.light.ink2, tokens.light.bg));
-        expect(ratio(tokens.contrastHigh.dark.ink2, tokens.contrastHigh.dark.bg)).toBeGreaterThanOrEqual(ratio(tokens.dark.ink2, tokens.dark.bg));
+        expect(ratio(tokens.contrastHigh.light.ink2, tokens.contrastHigh.light.bg)).toBeGreaterThanOrEqual(
+          ratio(tokens.light.ink2, tokens.light.bg),
+        );
+        expect(ratio(tokens.contrastHigh.dark.ink2, tokens.contrastHigh.dark.bg)).toBeGreaterThanOrEqual(
+          ratio(tokens.dark.ink2, tokens.dark.bg),
+        );
       });
     });
   }
@@ -60,7 +64,10 @@ describe("contrast gate (WCAG): StyleTokens of every pack", () => {
     const bad: StyleTokens = {
       light: weak,
       dark: { ...fintechTokens.dark, accent: "#2a3a4a" },
-      contrastHigh: { light: { ...fintechTokens.contrastHigh.light, ink2: "#555555" }, dark: { ...fintechTokens.contrastHigh.dark, danger: "#442222" } },
+      contrastHigh: {
+        light: { ...fintechTokens.contrastHigh.light, ink2: "#555555" },
+        dark: { ...fintechTokens.contrastHigh.dark, danger: "#442222" },
+      },
     };
     const v = checkTokens(bad);
     expect(v.some((x) => x.startsWith("light:") && x.includes("ink2"))).toBe(true);
@@ -75,14 +82,23 @@ describe("contrast gate (WCAG): StyleTokens of every pack", () => {
 
   it("the fintech swatch equals its tokens", () => {
     const s = STYLE_META.fintech.swatch;
-    expect(s.light).toEqual({ bg: fintechTokens.light.bg, accent: fintechTokens.light.accent, key: fintechTokens.light.surface });
-    expect(s.dark).toEqual({ bg: fintechTokens.dark.bg, accent: fintechTokens.dark.accent, key: fintechTokens.dark.surface });
+    expect(s.light).toEqual({
+      bg: fintechTokens.light.bg,
+      accent: fintechTokens.light.accent,
+      key: fintechTokens.light.surface,
+    });
+    expect(s.dark).toEqual({
+      bg: fintechTokens.dark.bg,
+      accent: fintechTokens.dark.accent,
+      key: fintechTokens.dark.surface,
+    });
   });
 
   it("every style has a complete swatch (#rrggbb, light and dark)", () => {
     for (const meta of Object.values(STYLE_META)) {
       expect(meta.nameKey).toBe(`style_${meta.id}`);
-      for (const scheme of [meta.swatch.light, meta.swatch.dark]) for (const c of [scheme.bg, scheme.accent, scheme.key]) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+      for (const scheme of [meta.swatch.light, meta.swatch.dark])
+        for (const c of [scheme.bg, scheme.accent, scheme.key]) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
 });

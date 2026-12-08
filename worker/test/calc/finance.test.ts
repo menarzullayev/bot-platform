@@ -221,7 +221,26 @@ describe("parseLoanArgs", () => {
 
 describe("finance: fuzz", () => {
   it("parseLoanArgs never throws", () => {
-    const parts = ["100", "-5", "0", "12%", "24m", "2y", "diff", "annuity", "x", "1e999", "99999999999999999999999", ",", "\u0000", "5.5.5", "%", ".", "Infinity", "NaN"];
+    const parts = [
+      "100",
+      "-5",
+      "0",
+      "12%",
+      "24m",
+      "2y",
+      "diff",
+      "annuity",
+      "x",
+      "1e999",
+      "99999999999999999999999",
+      ",",
+      "\u0000",
+      "5.5.5",
+      "%",
+      ".",
+      "Infinity",
+      "NaN",
+    ];
     let seed = 99;
     const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     for (let i = 0; i < 3000; i++) {

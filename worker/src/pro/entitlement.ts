@@ -111,7 +111,10 @@ export async function revokeByCharge(
 ): Promise<{ found: boolean; userId?: number; proUntil?: number }> {
   const p = await getPayment(db, a.chargeId);
   if (!p || p.bot_id !== a.botId) return { found: false };
-  await db.prepare("UPDATE payments SET refunded = 1 WHERE charge_id = ? AND bot_id = ?").bind(a.chargeId, a.botId).run();
+  await db
+    .prepare("UPDATE payments SET refunded = 1 WHERE charge_id = ? AND bot_id = ?")
+    .bind(a.chargeId, a.botId)
+    .run();
   await ensureUser(db, a.botId, p.user_id, a.now);
   await recompute(db, a.botId, p.user_id, a.now);
   const e = await getEntitlement(db, a.botId, p.user_id, a.now);

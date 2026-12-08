@@ -37,8 +37,12 @@ describe("no network or out-of-profile features", () => {
       expect(html).not.toMatch(/navigator\.clipboard|window\.open|\blocation\b/);
     });
     it(`${lang}: nothing outside widget profile 1 (forms, vh, focus, keyboard, fonts, overflow scroll)`, () => {
-      expect(html).not.toMatch(/<(input|select|textarea|form|label|progress|meter|iframe|img|video|audio|link|meta)\b/i);
-      expect(html).not.toMatch(/\d\s*(vh|dvh|svh)\b|:focus|text-shadow|@font-face|overflow\s*:\s*(auto|scroll)|position\s*:\s*sticky/);
+      expect(html).not.toMatch(
+        /<(input|select|textarea|form|label|progress|meter|iframe|img|video|audio|link|meta)\b/i,
+      );
+      expect(html).not.toMatch(
+        /\d\s*(vh|dvh|svh)\b|:focus|text-shadow|@font-face|overflow\s*:\s*(auto|scroll)|position\s*:\s*sticky/,
+      );
       expect(html).not.toMatch(/keydown|keyup|keypress|touchstart|tabindex|contenteditable|draggable|autofocus/);
       expect(html).not.toMatch(/font-family/);
     });
@@ -134,7 +138,8 @@ describe("labels per language", () => {
     expect(html).toMatch(/<div lang=ar dir=rtl>/);
     for (const id of ["h0", "h1", "e", "r", "a", "b"]) expect(html).toMatch(new RegExp(`id=${id} dir=ltr`));
     expect(html).not.toMatch(/[٠-٩۰-۹]/);
-    for (const lang of LANGS.filter((l) => l !== "ar")) expect(buildCalculatorWidget(lang)).toMatch(/<div lang=[\w-]+ dir=ltr>/);
+    for (const lang of LANGS.filter((l) => l !== "ar"))
+      expect(buildCalculatorWidget(lang)).toMatch(/<div lang=[\w-]+ dir=ltr>/);
   });
 });
 
@@ -204,7 +209,12 @@ function boot(lang: Lang, store: Record<string, string> = {}, tw: "ok" | "none" 
     getItem: (k: string) => (k in store ? store[k] : null),
     setItem: (k: string, v: string) => void (store[k] = v),
   };
-  new Function("window", "document", "localStorage", "setTimeout", script)(win, doc, ls, (f: () => void) => void timers.push(f));
+  new Function("window", "document", "localStorage", "setTimeout", script)(
+    win,
+    doc,
+    ls,
+    (f: () => void) => void timers.push(f),
+  );
   const get = (id: string) => doc.getElementById(id);
   const press = (...keys: string[]) => {
     for (const k of keys) {

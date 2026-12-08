@@ -157,7 +157,12 @@ class Deriv {
         if (!dependsOn(n.right, v)) {
           return this.rule(n, "const_mult", `1/(${toText(n.right)})`, () => div(this.d(n.left, "inner"), n.right));
         }
-        const powerLike = n.right.type === "ident" || (n.right.type === "binary" && n.right.op === "^" && n.right.left.type === "ident" && !dependsOn(n.right.right, v));
+        const powerLike =
+          n.right.type === "ident" ||
+          (n.right.type === "binary" &&
+            n.right.op === "^" &&
+            n.right.left.type === "ident" &&
+            !dependsOn(n.right.right, v));
         const kind: StepRule = !dependsOn(n.left, v) && powerLike ? "power" : "quotient";
         return this.rule(n, kind, undefined, () => {
           const du = this.d(n.left, "inner");
@@ -197,13 +202,16 @@ class Deriv {
   }
 
   private call(n: Extract<Node, { type: "call" }>): Node {
-    if (n.args.length !== 1) throw new SymbolicError("unsupported", `cannot differentiate ${n.name} with ${n.args.length} arguments`);
+    if (n.args.length !== 1)
+      throw new SymbolicError("unsupported", `cannot differentiate ${n.name} with ${n.args.length} arguments`);
     const u = n.args[0];
     const outer = outerDerivative(n.name, u);
     if (outer === undefined) throw new SymbolicError("unsupported", `no derivative rule for ${n.name}`);
     const isVar = u.type === "ident" && u.name === this.v;
     const rule: StepRule = isVar ? ruleOf(n.name) : "chain";
-    return this.rule(n, rule, isVar ? undefined : `u = ${toText(u)}`, () => (isVar ? outer : mul(outer, this.d(u, "inner"))));
+    return this.rule(n, rule, isVar ? undefined : `u = ${toText(u)}`, () =>
+      isVar ? outer : mul(outer, this.d(u, "inner")),
+    );
   }
 }
 
@@ -230,4 +238,3 @@ export function derivativeNode(input: Node, variable: string): Node {
   const expression = simplifyStrict(normalizeNode(input), { check: false });
   return new Deriv(variable).d(expression, "inner");
 }
-

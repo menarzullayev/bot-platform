@@ -2,7 +2,27 @@
 // Works on the canonical Sum form; every result is verified numerically against the integrand before it is returned.
 
 import type { Node } from "../parser";
-import { add, assertSize, call, dependsOn, div, ident, key, mul, neg, nodeQ, normalizeNode, numN, pow, replaceKey, size, sub, substitute, ONE, ZERO } from "./ast";
+import {
+  add,
+  assertSize,
+  call,
+  dependsOn,
+  div,
+  ident,
+  key,
+  mul,
+  neg,
+  nodeQ,
+  normalizeNode,
+  numN,
+  pow,
+  replaceKey,
+  size,
+  sub,
+  substitute,
+  ONE,
+  ZERO,
+} from "./ast";
 import { derivativeNode } from "./deriv";
 import { compileFast } from "./numeric";
 import { Q0, Q1, QM1, q, qabs, qadd, qdiv, qeq, qisInt, qmul, qneg, qpow, qsub, type Q } from "./rational";
@@ -44,7 +64,14 @@ function polyQ(s: Sum, v: string): Q[] | null {
   const out: Q[] = [];
   for (const t of s) {
     let deg = 0;
-    if (t.fs.length === 1 && t.fs[0].b.type === "ident" && t.fs[0].b.name === v && qisInt(t.fs[0].e) && t.fs[0].e.n > 0n && t.fs[0].e.n < 50n) {
+    if (
+      t.fs.length === 1 &&
+      t.fs[0].b.type === "ident" &&
+      t.fs[0].b.name === v &&
+      qisInt(t.fs[0].e) &&
+      t.fs[0].e.n > 0n &&
+      t.fs[0].e.n < 50n
+    ) {
       deg = Number(t.fs[0].e.n);
     } else if (t.fs.length !== 0) return null;
     while (out.length <= deg) out.push(Q0);
@@ -464,7 +491,11 @@ class Integ {
           const n1 = qadd(p.e, Q1);
           let F: Node;
           if (n1.n === 0n) F = div(pow(call("ln", this.X), TWO), TWO);
-          else F = sub(mul(div(pow(this.X, nodeQ(n1)), nodeQ(n1)), call("ln", this.X)), div(pow(this.X, nodeQ(n1)), nodeQ(qmul(n1, n1))));
+          else
+            F = sub(
+              mul(div(pow(this.X, nodeQ(n1)), nodeQ(n1)), call("ln", this.X)),
+              div(pow(this.X, nodeQ(n1)), nodeQ(qmul(n1, n1))),
+            );
           this.push("by_parts", integrand, F, `u = ln ${v}`);
           return F;
         }
@@ -475,7 +506,14 @@ class Integ {
         [f2, f1],
       ]) {
         const ex = this.expo(p);
-        if (ex !== null && r.b.type === "call" && (r.b.name === "sin" || r.b.name === "cos") && qeq(r.e, Q1) && ex.base.type === "ident" && ex.base.name === "e") {
+        if (
+          ex !== null &&
+          r.b.type === "call" &&
+          (r.b.name === "sin" || r.b.name === "cos") &&
+          qeq(r.e, Q1) &&
+          ex.base.type === "ident" &&
+          ex.base.name === "e"
+        ) {
           const L2 = r.b.args[0];
           const l2 = linParts(toSum(L2, false, false), v);
           if (l2 !== null) {
@@ -508,7 +546,12 @@ class Integ {
       Gi = div(pow(ex.base, ex.expo), nodeQ(ex.a));
       next = mkFac(pow(ex.base, ex.expo), Q1);
       coef = qdiv(Q1, ex.a);
-    } else if (g.b.type === "call" && g.b.args.length === 1 && qeq(g.e, Q1) && (g.b.name === "sin" || g.b.name === "cos")) {
+    } else if (
+      g.b.type === "call" &&
+      g.b.args.length === 1 &&
+      qeq(g.e, Q1) &&
+      (g.b.name === "sin" || g.b.name === "cos")
+    ) {
       const L = g.b.args[0];
       const lin = linParts(toSum(L, false, false), v);
       if (lin === null) return null;
@@ -616,6 +659,7 @@ function verify(f: Node, F: Node, v: string): boolean {
     if (!Number.isFinite(fx) || !Number.isFinite(d)) continue;
     // skip points next to a discontinuity of F (values at both sides differ wildly)
     if (Math.abs(Fc(x + h) - Fc(x)) > 1e3 * (Math.abs(fx) + 1) * h) continue;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- counter kept for parity with the reference; removed in PR2
     valid++;
     if (Math.abs(fx - d) > 1e-5 * (1 + Math.abs(fx))) return false;
   }
@@ -661,4 +705,3 @@ export function integrateExpr(input: Node, variable: string): IntegralOutcome {
   }
   throw new SymbolicError("unsupported", "no integration rule applies");
 }
-

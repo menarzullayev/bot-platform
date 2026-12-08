@@ -14,7 +14,20 @@ describe("units: table", () => {
   });
   it("covers all required categories", () => {
     const cats = new Set(listUnits().map((u) => u.category));
-    for (const c of ["length", "mass", "volume", "area", "temperature", "speed", "time", "data", "pressure", "energy", "angle", "power"]) {
+    for (const c of [
+      "length",
+      "mass",
+      "volume",
+      "area",
+      "temperature",
+      "speed",
+      "time",
+      "data",
+      "pressure",
+      "energy",
+      "angle",
+      "power",
+    ]) {
       expect(cats.has(c as never)).toBe(true);
     }
   });

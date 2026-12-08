@@ -246,8 +246,27 @@ export type LoanArgs =
   | { ok: true; principal: Decimal; annualRatePct: Decimal; months: number; type: LoanType }
   | { ok: false; error: "syntax" | "bad_principal" | "bad_rate" | "bad_term" };
 
-const DIFF_WORDS = new Set(["diff", "differentiated", "differensial", "differensiallangan", "дифф", "дифференцированный", "дифференцированная", "diferenciado", "diferansiyel"]);
-const ANNUITY_WORDS = new Set(["annuity", "annuitet", "anuitet", "annuite", "аннуитет", "аннуитетный", "anualidad", "anuite"]);
+const DIFF_WORDS = new Set([
+  "diff",
+  "differentiated",
+  "differensial",
+  "differensiallangan",
+  "дифф",
+  "дифференцированный",
+  "дифференцированная",
+  "diferenciado",
+  "diferansiyel",
+]);
+const ANNUITY_WORDS = new Set([
+  "annuity",
+  "annuitet",
+  "anuitet",
+  "annuite",
+  "аннуитет",
+  "аннуитетный",
+  "anualidad",
+  "anuite",
+]);
 const YEAR_RE = /^(\d+(?:\.\d+)?)(y|yr|yrs|year|years|yil|yillik|г|год|года|лет|л|ano|anos|año|años|yıl|yil)$/i;
 const MONTH_RE = /^(\d+(?:\.\d+)?)(m|mo|mos|month|months|oy|ay|мес|месяц|месяцев|месяца|мес\.|mes|meses)$/i;
 const NUM_RE = /^\d+(?:\.\d+)?$/;
@@ -257,6 +276,7 @@ export function parseLoanArgs(text: string): LoanArgs {
   try {
     if (typeof text !== "string" || text.length > 200) return { ok: false, error: "syntax" };
     const toks = text
+      // eslint-disable-next-line no-irregular-whitespace -- literal Unicode space or format characters are the regex's matched set
       .replace(/[   ]/g, " ")
       .replace(/%/g, " ")
       .trim()
@@ -288,7 +308,8 @@ export function parseLoanArgs(text: string): LoanArgs {
     else if (mm) months = Number(mm[1]);
     else if (NUM_RE.test(term)) months = Number(term);
     else return { ok: false, error: "syntax" };
-    if (!Number.isFinite(months) || Math.abs(months - Math.round(months)) > 1e-9) return { ok: false, error: "bad_term" };
+    if (!Number.isFinite(months) || Math.abs(months - Math.round(months)) > 1e-9)
+      return { ok: false, error: "bad_term" };
     months = Math.round(months);
     if (months < 1 || months > MAX_MONTHS) return { ok: false, error: "bad_term" };
     const principal = Decimal.parse(p);

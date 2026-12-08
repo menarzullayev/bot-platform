@@ -4,7 +4,7 @@ import { en } from "../../../src/i18n/en";
 import { setLogSink } from "../../../src/log";
 import { PRO_LIMITS } from "../../../src/pro";
 import { parseVatArgs, pickVariable } from "../../../src/templates/calc/commands";
-import { CalcFakeDb, NOW, callback, command, harness, makePro, seedRates, setUser, text } from "./util";
+import { CalcFakeDb, NOW, callback, harness, makePro, seedRates, setUser, text } from "./util";
 
 afterEach(() => setLogSink(null));
 
@@ -275,14 +275,17 @@ describe("/style", () => {
     expect(h.sent("answerCallbackQuery")).toHaveLength(1);
   });
 
-  it.each(["st:s:neon", "st:s:GLASS", "st:s:", "st:s:glass2", "st:s:__proto__"])("invalid value %s is ignored", async (data) => {
-    const h = harness();
-    h.db.resetCounters();
-    await h.send(callback(data));
-    expect(h.db.userRows.size).toBe(0);
-    expect(h.db.writes).toBe(0);
-    expect(h.sent("editMessageText")).toHaveLength(0);
-  });
+  it.each(["st:s:neon", "st:s:GLASS", "st:s:", "st:s:glass2", "st:s:__proto__"])(
+    "invalid value %s is ignored",
+    async (data) => {
+      const h = harness();
+      h.db.resetCounters();
+      await h.send(callback(data));
+      expect(h.db.userRows.size).toBe(0);
+      expect(h.db.writes).toBe(0);
+      expect(h.sent("editMessageText")).toHaveLength(0);
+    },
+  );
 
   it("does not disturb the other settings callbacks and keeps pro_until", async () => {
     const h = harness();
@@ -335,13 +338,20 @@ describe("/style", () => {
     const h = harness();
     setUser(h.db, 5, { style: "glass", contrast: "high", density: "compact", lite: "on", fs: "xl" });
     await h.send(callback("dm:y"));
-    expect(h.db.userRows.get("b1:5")).toMatchObject({ style: null, contrast: null, density: null, lite: null, fs: null });
+    expect(h.db.userRows.get("b1:5")).toMatchObject({
+      style: null,
+      contrast: null,
+      density: null,
+      lite: null,
+      fs: null,
+    });
   });
 });
 
 describe("/history", () => {
   const fill = (h: ReturnType<typeof harness>, n: number, uid = 5) => {
-    for (let i = 1; i <= n; i++) h.db.history.push({ id: i, bot_id: "b1", user_id: uid, expr: `${i}+1`, result: String(i + 1), ts: NOW });
+    for (let i = 1; i <= n; i++)
+      h.db.history.push({ id: i, bot_id: "b1", user_id: uid, expr: `${i}+1`, result: String(i + 1), ts: NOW });
   };
 
   it("empty history", async () => {
@@ -496,11 +506,14 @@ describe("/loan", () => {
     expect(h.texts()[0]).toContain("First 6 months");
   });
 
-  it.each(["", "abc", "1000", "-5 10 10", "1000 5000 12", "1000 10 0"])("invalid arguments %j show the help", async (args) => {
-    const h = harness();
-    await h.send(text(`/loan ${args}`.trim()));
-    expect(h.texts()).toEqual([en.loan_help]);
-  });
+  it.each(["", "abc", "1000", "-5 10 10", "1000 5000 12", "1000 10 0"])(
+    "invalid arguments %j show the help",
+    async (args) => {
+      const h = harness();
+      await h.send(text(`/loan ${args}`.trim()));
+      expect(h.texts()).toEqual([en.loan_help]);
+    },
+  );
 
   it("zero rate loans are fine", async () => {
     const h = harness();
@@ -760,7 +773,15 @@ describe("/deleteme", () => {
     h.db.history.push({ id: 1, bot_id: "b1", user_id: 5, expr: "1+1", result: "2", ts: NOW });
     h.db.history.push({ id: 2, bot_id: "b1", user_id: 6, expr: "9+9", result: "18", ts: NOW });
     h.db.users.add("b1:5");
-    h.db.payments.set("c1", { charge_id: "c1", bot_id: "b1", user_id: 5, stars: 150, period_end: NOW + 1000, refunded: 0, seq: 1 } as never);
+    h.db.payments.set("c1", {
+      charge_id: "c1",
+      bot_id: "b1",
+      user_id: 5,
+      stars: 150,
+      period_end: NOW + 1000,
+      refunded: 0,
+      seq: 1,
+    } as never);
     await h.send(callback("dm:y"));
     const row = h.db.userRows.get("b1:5")!;
     expect(row).toMatchObject({ lang: null, angle: "deg", digits: 12, keep_history: 0, pro_until: NOW + 1000 });
@@ -827,7 +848,13 @@ describe("Pro integration (installPro is wired)", () => {
   it("pre_checkout_query is answered even when the user is rate limited", async () => {
     const h = harness({ rateLimited: () => true });
     await h.send({
-      pre_checkout_query: { id: "pq", from: { id: 5, is_bot: false, first_name: "A", language_code: "en" }, currency: "XTR", total_amount: 150, invoice_payload: "pro:b1:5:v1" },
+      pre_checkout_query: {
+        id: "pq",
+        from: { id: 5, is_bot: false, first_name: "A", language_code: "en" },
+        currency: "XTR",
+        total_amount: 150,
+        invoice_payload: "pro:b1:5:v1",
+      },
     });
     expect(h.sent("answerPreCheckoutQuery")).toHaveLength(1);
     expect(h.sent("answerPreCheckoutQuery")[0].payload.ok).toBe(true);
@@ -873,7 +900,13 @@ describe("Pro integration (installPro is wired)", () => {
         date: NOW,
         chat: { id: 5, type: "private", first_name: "A" },
         from: { id: 5, is_bot: false, first_name: "A" },
-        successful_payment: { currency: "XTR", total_amount: 150, invoice_payload: "bad", telegram_payment_charge_id: "c9", provider_payment_charge_id: "" },
+        successful_payment: {
+          currency: "XTR",
+          total_amount: 150,
+          invoice_payload: "bad",
+          telegram_payment_charge_id: "c9",
+          provider_payment_charge_id: "",
+        },
       },
     });
     expect(h.texts().every((t) => !t.includes(en.rate_limited))).toBe(true);

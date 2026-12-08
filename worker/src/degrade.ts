@@ -42,7 +42,11 @@ const cache = new WeakMap<object, Cached>();
  * Synchronous and free: it never reads D1, so hot paths (webhook, /me, /settings) keep their D1 budget.
  * Before the first refresh of an isolate only the local part is known (fail open: level 0 is the safe side).
  */
-export function peekDegradation(db: Db, nowSec: number, cfg?: Pick<AppConfig, "degradeL1" | "degradeL2">): DegradeLevel {
+export function peekDegradation(
+  db: Db,
+  nowSec: number,
+  cfg?: Pick<AppConfig, "degradeL1" | "degradeL2">,
+): DegradeLevel {
   const day = dayOf(nowSec * 1000);
   const c = cache.get(db);
   const known = c && c.day === day ? c.total : 0;
@@ -63,6 +67,7 @@ export function refreshIfStale(db: Db, nowSec: number): Promise<void> | null {
   const prev = c && c.day === day ? c.total : 0;
   const entry: Cached = { day, at: nowMs, total: prev, loading: null };
   entry.loading = (async () => {
+    // eslint-disable-next-line @typescript-eslint/await-thenable -- deliberate yield to the microtask queue; the next statement depends on it
     await null;
     try {
       const r = await db
@@ -81,7 +86,11 @@ export function refreshIfStale(db: Db, nowSec: number): Promise<void> | null {
 }
 
 /** Awaited variant: refreshes when stale, then answers. Never throws. `nowSec` is Unix seconds. */
-export async function getDegradation(db: Db, nowSec: number, cfg?: Pick<AppConfig, "degradeL1" | "degradeL2">): Promise<DegradeLevel> {
+export async function getDegradation(
+  db: Db,
+  nowSec: number,
+  cfg?: Pick<AppConfig, "degradeL1" | "degradeL2">,
+): Promise<DegradeLevel> {
   const r = refreshIfStale(db, nowSec);
   if (r) await r;
   return peekDegradation(db, nowSec, cfg);

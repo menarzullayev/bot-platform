@@ -41,7 +41,8 @@ export const tr: Messages = {
 
   err_syntax: "⚠️ {pos}. konumun yakınında sözdizimi hatası var. Parantezleri ve işleçleri kontrol edin.",
   err_div0: "⚠️ Sıfıra bölme tanımsızdır.",
-  err_domain: "⚠️ Bu değer fonksiyonun tanım kümesinin dışında (örneğin negatif sayının karekökü veya sıfırın logaritması).",
+  err_domain:
+    "⚠️ Bu değer fonksiyonun tanım kümesinin dışında (örneğin negatif sayının karekökü veya sıfırın logaritması).",
   err_overflow: "⚠️ Sonuç görüntülenemeyecek kadar büyük.",
   err_unknown: "⚠️ “{name}” ifadesini tanımıyorum. Fonksiyon, birim veya para biriminin yazımını kontrol edin.",
   err_too_long: "⚠️ İfade çok uzun. Lütfen kısaltın.",
@@ -64,10 +65,12 @@ export const tr: Messages = {
     "✅ Cihazlar arasında geçmiş senkronizasyonu\n" +
     "✅ Sınırsız geçmiş\n" +
     "✅ Gelişmiş birimler ve para birimleri",
-  pro_price: "💳 Fiyat: 30 gün için {stars} ⭐ Telegram Yıldızı. Ödemeyi Telegram alır, abonelik otomatik olarak yenilenir.",
+  pro_price:
+    "💳 Fiyat: 30 gün için {stars} ⭐ Telegram Yıldızı. Ödemeyi Telegram alır, abonelik otomatik olarak yenilenir.",
   pro_active: "✅ Pro aboneliğiniz {date} tarihine kadar aktif.",
   pro_required: "🔒 Bu özellik TezCalc Pro'ya dahildir. Ayrıntılar için /pro.",
-  pro_thanks: "🎉 Teşekkürler! Pro etkinleştirildi. Adım adım çözümlerin, grafiklerin ve sınırsız geçmişin keyfini çıkarın.",
+  pro_thanks:
+    "🎉 Teşekkürler! Pro etkinleştirildi. Adım adım çözümlerin, grafiklerin ve sınırsız geçmişin keyfini çıkarın.",
   pro_already: "Zaten aktif bir Pro aboneliğiniz var.",
   pro_cancel_info:
     "İptal etmek için Telegram → Ayarlar → Yıldızlarım → Abonelikler bölümünden TezCalc Pro'yu iptal edin. " +
@@ -147,7 +150,8 @@ export const tr: Messages = {
   cmd_deleteme: "Verilerimi sil",
 
   bot_name: "TezCalc: Hesap Makinesi",
-  bot_short_description: "Matematik, yüzde, birim, döviz ve kredi için hızlı hesap makinesi. Satır içi modda ve her sohbette çalışır.",
+  bot_short_description:
+    "Matematik, yüzde, birim, döviz ve kredi için hızlı hesap makinesi. Satır içi modda ve her sohbette çalışır.",
   bot_description:
     "TezCalc, Telegram'ın içinde çalışan hızlı bir hesap makinesidir. Bir ifade gönderin, cevabı anında alın. " +
     "Yüzdeler, birim ve döviz dönüşümü, kredi taksitleri. Sohbette, satır içi modda (@tezcalc_bot) ve misafir modu sayesinde her grupta çalışır. " +
@@ -160,18 +164,21 @@ export const tr: Messages = {
     "/help · /privacy · /terms",
 
   // calc template (command handlers)
-  not_math_hint: "🤔 Bu bir hesaplamaya benzemiyor. <code>12*(3+4)</code> veya <code>100 km to mi</code> gibi bir ifade gönderin. Ayrıntılar: /help.",
+  not_math_hint:
+    "🤔 Bu bir hesaplamaya benzemiyor. <code>12*(3+4)</code> veya <code>100 km to mi</code> gibi bir ifade gönderin. Ayrıntılar: /help.",
   settings_history: "🕘 Hesaplama geçmişini kaydet",
   btn_on: "Açık",
   btn_off: "Kapalı",
   loan_schedule_title: "📅 İlk {n} ay",
   loan_row_legend: "ay. taksit = anapara + faiz → kalan",
-  vat_help: "<b>🧾 KDV hesaplayıcı</b>\n<code>/vat 1000000</code> — tutara %12 KDV ekler.\n<code>/vat 1120000 remove</code> — KDV dahil tutardan KDV'yi ayırır.\n<code>/vat 1000000 15</code> — başka oran (yüzde).",
+  vat_help:
+    "<b>🧾 KDV hesaplayıcı</b>\n<code>/vat 1000000</code> — tutara %12 KDV ekler.\n<code>/vat 1120000 remove</code> — KDV dahil tutardan KDV'yi ayırır.\n<code>/vat 1000000 15</code> — başka oran (yüzde).",
   vat_label_net: "KDV hariç tutar",
   vat_label_vat: "KDV",
   vat_label_gross: "KDV dahil tutar",
   widget_unavailable: "⚠️ Widget yalnızca botla özel sohbette gönderilebilir ve şu anda kullanılamıyor olabilir.",
-  symbolic_help: "<b>🧠 Adım adım çözümler (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — denklem veya ifade.\n<code>/derive x^3*sin(x)</code> — türev.\n<code>/integrate x*e^x</code> — belirsiz integral.",
+  symbolic_help:
+    "<b>🧠 Adım adım çözümler (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — denklem veya ifade.\n<code>/derive x^3*sin(x)</code> — türev.\n<code>/integrate x*e^x</code> — belirsiz integral.",
   err_parse: "⚠️ İfadeyi okuyamadım. Parantezleri ve işleçleri kontrol edin.",
   err_unsupported: "⚠️ Bu tür bir problemi henüz çözemiyorum.",
   err_too_complex: "⚠️ Bu, sohbet için fazla karmaşık. Mini Uygulamada açın.",

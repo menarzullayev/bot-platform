@@ -88,7 +88,16 @@ export function assertPng(b: Uint8Array): void {
   if (b.length < 8 + 25 + IEND.length) return bad("too short");
   for (let i = 0; i < PNG_MAGIC.length; i++) if (b[i] !== PNG_MAGIC[i]) return bad("bad signature");
   // first chunk: length(4)=13, type "IHDR", width(4), height(4)
-  if (!(b[8] === 0 && b[9] === 0 && b[10] === 0 && b[11] === 13 && b[12] === 0x49 && b[13] === 0x48 && b[14] === 0x44 && b[15] === 0x52)) {
+  if (!(
+    b[8] === 0 &&
+    b[9] === 0 &&
+    b[10] === 0 &&
+    b[11] === 13 &&
+    b[12] === 0x49 &&
+    b[13] === 0x48 &&
+    b[14] === 0x44 &&
+    b[15] === 0x52
+  )) {
     return bad("IHDR missing");
   }
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -107,7 +116,8 @@ export async function readBytes(req: Request, max: number): Promise<Uint8Array> 
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- workers-types types the request body reader as any; bytes are checked by the size limit below
+    const { done, value }: ReadableStreamReadResult<Uint8Array> = await reader.read();
     if (done) break;
     total += value.byteLength;
     if (total > max) {
@@ -125,7 +135,11 @@ export async function readBytes(req: Request, max: number): Promise<Uint8Array> 
   return out;
 }
 
-const B64URL = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const B64URL = (b: Uint8Array): string =>
+  btoa(String.fromCharCode(...b))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 
 /** 16 random bytes, base64url: 22 characters. */
 export function newCardId(): string {
@@ -144,6 +158,7 @@ export function readCaption(req: Request): string | undefined {
   }
   // eslint-disable-next-line no-control-regex
   s = s.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+  // eslint-disable-next-line @typescript-eslint/no-misused-spread -- code-point split is intended (not UTF-16 units)
   return s ? [...s].slice(0, CAPTION_MAX).join("") : undefined;
 }
 
@@ -228,7 +243,11 @@ export async function createCard(a: CardPostArgs): Promise<Response> {
     });
   }
   const ct = a.req.headers.get("content-type") ?? "";
-  const declared = /^image\/png\s*(?:;|$)/i.test(ct) ? "image/png" : /^image\/jpeg\s*(?:;|$)/i.test(ct) ? "image/jpeg" : null;
+  const declared = /^image\/png\s*(?:;|$)/i.test(ct)
+    ? "image/png"
+    : /^image\/jpeg\s*(?:;|$)/i.test(ct)
+      ? "image/jpeg"
+      : null;
   if (!declared) throw new HttpError(415, "unsupported_media_type", "content-type must be image/jpeg or image/png");
   const bytes = await readBytes(a.req, CARD_MAX_BYTES);
   const ext = assertImage(bytes, declared);
@@ -273,7 +292,10 @@ function edgeCache(): CacheLike | undefined {
 }
 
 const notFound = (): Response =>
-  new Response("not found", { status: 404, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+  new Response("not found", {
+    status: 404,
+    headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
 
 function toBytes(v: unknown): Uint8Array | null {
   if (v instanceof Uint8Array) return v;
@@ -323,7 +345,10 @@ export async function serveCard(a: CardGetArgs): Promise<Response> {
     }
   }
 
-  const row = await a.db.prepare("SELECT png, created_at, mime FROM cards WHERE id = ?").bind(m[1]).first<{ png: unknown; created_at: number; mime: string | null }>();
+  const row = await a.db
+    .prepare("SELECT png, created_at, mime FROM cards WHERE id = ?")
+    .bind(m[1])
+    .first<{ png: unknown; created_at: number; mime: string | null }>();
   const bytes = row ? toBytes(row.png) : null;
   const remaining = row ? Number(row.created_at) + CARD_TTL_S - a.now : 0;
   // NULL mime = PNG (rows from before migration 0005); the extension must match the stored format.
@@ -334,7 +359,12 @@ export async function serveCard(a: CardGetArgs): Promise<Response> {
   if (cache) {
     // The edge copy must not outlive the 72 h window: its TTL is the time left, not the 24 h the client may cache.
     const put = cache
-      .put(key, new Response(bytes, { headers: { "content-type": MIME_OF[ext], "cache-control": `public, max-age=${Math.min(remaining, 86400)}` } }))
+      .put(
+        key,
+        new Response(bytes, {
+          headers: { "content-type": MIME_OF[ext], "cache-control": `public, max-age=${Math.min(remaining, 86400)}` },
+        }),
+      )
       .catch((e: unknown) => log("warn", "cards: cache write failed", { error: errInfo(e) }));
     if (a.ctx) a.ctx.waitUntil(put);
     else await put;
@@ -344,5 +374,8 @@ export async function serveCard(a: CardGetArgs): Promise<Response> {
 
 /** Cron: removes cards older than the TTL. */
 export async function purgeExpiredCards(db: Db, now: number): Promise<void> {
-  await db.prepare("DELETE FROM cards WHERE created_at < ?").bind(now - CARD_TTL_S).run();
+  await db
+    .prepare("DELETE FROM cards WHERE created_at < ?")
+    .bind(now - CARD_TTL_S)
+    .run();
 }

@@ -121,7 +121,36 @@ describe("runConvert errors", () => {
 
 describe("parseConvertQuery: fuzz", () => {
   it("never throws on garbage", () => {
-    const parts = ["100", "usd", "to", "km", "mi", "->", "→", "$", "€", "(", ")", "*", "1 000", "in", "a", "ga", "в", "/convert", "c", "f", "°", "x", "9^999", "..", ",", "\u0000", "💥", "="];
+    const parts = [
+      "100",
+      "usd",
+      "to",
+      "km",
+      "mi",
+      "->",
+      "→",
+      "$",
+      "€",
+      "(",
+      ")",
+      "*",
+      "1 000",
+      "in",
+      "a",
+      "ga",
+      "в",
+      "/convert",
+      "c",
+      "f",
+      "°",
+      "x",
+      "9^999",
+      "..",
+      ",",
+      "\u0000",
+      "💥",
+      "=",
+    ];
     let seed = 777;
     const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     for (let i = 0; i < 4000; i++) {

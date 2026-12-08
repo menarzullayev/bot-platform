@@ -10,7 +10,8 @@ export const FS_VALUES = ["m", "l", "xl"] as const;
 
 export const DEFAULT_STYLE: StyleId = "tactile";
 
-export const isStyleId = (v: unknown): v is StyleId => typeof v === "string" && (STYLE_IDS as readonly string[]).includes(v);
+export const isStyleId = (v: unknown): v is StyleId =>
+  typeof v === "string" && (STYLE_IDS as readonly string[]).includes(v);
 
 /** Stored value or null; anything unknown (e.g. a hand-edited row) reads as "not chosen". */
 export function pickEnum<T extends string>(values: readonly T[], v: unknown): T | null {

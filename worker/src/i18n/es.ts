@@ -41,7 +41,8 @@ export const es: Messages = {
 
   err_syntax: "⚠️ Error de sintaxis cerca de la posición {pos}. Revisa los paréntesis y los operadores.",
   err_div0: "⚠️ La división entre cero no está definida.",
-  err_domain: "⚠️ Este valor está fuera del dominio de la función (por ejemplo, la raíz cuadrada de un número negativo o el logaritmo de cero).",
+  err_domain:
+    "⚠️ Este valor está fuera del dominio de la función (por ejemplo, la raíz cuadrada de un número negativo o el logaritmo de cero).",
   err_overflow: "⚠️ El resultado es demasiado grande para mostrarlo.",
   err_unknown: "⚠️ No sé qué es «{name}». Revisa cómo está escrita la función, la unidad o la divisa.",
   err_too_long: "⚠️ La expresión es demasiado larga. Acórtala, por favor.",
@@ -55,7 +56,8 @@ export const es: Messages = {
   history_cleared: "🗑 Historial borrado.",
 
   fx_updated: "💱 Tipos de cambio actualizados: {date}",
-  fx_stale: "⚠️ Los tipos de cambio están desactualizados (última actualización: {date}). El resultado puede ser inexacto.",
+  fx_stale:
+    "⚠️ Los tipos de cambio están desactualizados (última actualización: {date}). El resultado puede ser inexacto.",
 
   pro_title: "⭐ <b>TezCalc Pro</b>",
   pro_features:
@@ -64,10 +66,12 @@ export const es: Messages = {
     "✅ Historial sincronizado entre tus dispositivos\n" +
     "✅ Historial ilimitado\n" +
     "✅ Unidades y divisas avanzadas",
-  pro_price: "💳 Precio: {stars} ⭐ Estrellas de Telegram cada 30 días. El pago lo gestiona Telegram y la suscripción se renueva automáticamente.",
+  pro_price:
+    "💳 Precio: {stars} ⭐ Estrellas de Telegram cada 30 días. El pago lo gestiona Telegram y la suscripción se renueva automáticamente.",
   pro_active: "✅ Tu suscripción Pro está activa hasta el {date}.",
   pro_required: "🔒 Esta función forma parte de TezCalc Pro. Más información en /pro.",
-  pro_thanks: "🎉 ¡Gracias! Pro ya está activo. Disfruta de las soluciones paso a paso, las gráficas y el historial ilimitado.",
+  pro_thanks:
+    "🎉 ¡Gracias! Pro ya está activo. Disfruta de las soluciones paso a paso, las gráficas y el historial ilimitado.",
   pro_already: "Ya tienes una suscripción Pro activa.",
   pro_cancel_info:
     "Para cancelar, abre Telegram → Ajustes → Mis estrellas → Suscripciones y cancela TezCalc Pro. " +
@@ -147,7 +151,8 @@ export const es: Messages = {
   cmd_deleteme: "Borrar mis datos",
 
   bot_name: "TezCalc: Calculadora",
-  bot_short_description: "Calculadora rápida: matemáticas, porcentajes, unidades, divisas y préstamos. Funciona inline y en cualquier chat.",
+  bot_short_description:
+    "Calculadora rápida: matemáticas, porcentajes, unidades, divisas y préstamos. Funciona inline y en cualquier chat.",
   bot_description:
     "TezCalc es una calculadora rápida dentro de Telegram. Envía una expresión y obtén la respuesta al instante. " +
     "Porcentajes, conversión de unidades y divisas, cuotas de préstamos. Funciona en el chat, en modo inline (@tezcalc_bot) y en cualquier grupo con el modo invitado. " +
@@ -160,22 +165,27 @@ export const es: Messages = {
     "/help · /privacy · /terms",
 
   // calc template (command handlers)
-  not_math_hint: "🤔 Eso no parece un cálculo. Envía una expresión como <code>12*(3+4)</code> o <code>100 km to mi</code>. Más información: /help.",
+  not_math_hint:
+    "🤔 Eso no parece un cálculo. Envía una expresión como <code>12*(3+4)</code> o <code>100 km to mi</code>. Más información: /help.",
   settings_history: "🕘 Guardar el historial de cálculos",
   btn_on: "Activado",
   btn_off: "Desactivado",
   loan_schedule_title: "📅 Primeros {n} meses",
   loan_row_legend: "mes. cuota = capital + intereses → saldo",
-  vat_help: "<b>🧾 Calculadora de IVA</b>\n<code>/vat 1000000</code> — añade el 12% de IVA al importe.\n<code>/vat 1120000 remove</code> — extrae el IVA de un importe que ya lo incluye.\n<code>/vat 1000000 15</code> — otro tipo (en porcentaje).",
+  vat_help:
+    "<b>🧾 Calculadora de IVA</b>\n<code>/vat 1000000</code> — añade el 12% de IVA al importe.\n<code>/vat 1120000 remove</code> — extrae el IVA de un importe que ya lo incluye.\n<code>/vat 1000000 15</code> — otro tipo (en porcentaje).",
   vat_label_net: "Importe sin IVA",
   vat_label_vat: "IVA",
   vat_label_gross: "Importe con IVA",
-  widget_unavailable: "⚠️ El widget solo se puede enviar en un chat privado con el bot y puede no estar disponible ahora.",
-  symbolic_help: "<b>🧠 Soluciones paso a paso (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — una ecuación o una expresión.\n<code>/derive x^3*sin(x)</code> — una derivada.\n<code>/integrate x*e^x</code> — una integral indefinida.",
+  widget_unavailable:
+    "⚠️ El widget solo se puede enviar en un chat privado con el bot y puede no estar disponible ahora.",
+  symbolic_help:
+    "<b>🧠 Soluciones paso a paso (Pro)</b>\n<code>/solve x^2-5x+6=0</code> — una ecuación o una expresión.\n<code>/derive x^3*sin(x)</code> — una derivada.\n<code>/integrate x*e^x</code> — una integral indefinida.",
   err_parse: "⚠️ No pude leer la expresión. Revisa los paréntesis y los operadores.",
   err_unsupported: "⚠️ Todavía no sé resolver este tipo de problema.",
   err_too_complex: "⚠️ Es demasiado complejo para un chat. Ábrelo en la Mini App.",
-  deleteme_payments_note: "Los registros de pagos y tu periodo Pro se conservan: son necesarios para reembolsos y contabilidad.",
+  deleteme_payments_note:
+    "Los registros de pagos y tu periodo Pro se conservan: son necesarios para reembolsos y contabilidad.",
   cmd_vat: "Calculadora de IVA",
   cmd_solve: "Resolver paso a paso (Pro)",
   cmd_derive: "Derivada paso a paso (Pro)",

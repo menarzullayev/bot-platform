@@ -55,7 +55,9 @@ describe.each(LANGS)("dictionary %s", (lang) => {
 
   it("declares exactly the documented placeholders", () => {
     for (const k of MESSAGE_KEYS) {
-      expect(placeholdersOf(DICTIONARIES[lang][k]), `${lang}.${k}`).toEqual((PLACEHOLDERS[k] ?? []).map((p) => `{${p}}`).sort());
+      expect(placeholdersOf(DICTIONARIES[lang][k]), `${lang}.${k}`).toEqual(
+        (PLACEHOLDERS[k] ?? []).map((p) => `{${p}}`).sort(),
+      );
     }
   });
 

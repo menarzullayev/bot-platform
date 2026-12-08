@@ -53,7 +53,10 @@ describe("explainArithmetic", () => {
       const ev = evaluate(e);
       expect(ev.ok, e).toBe(true);
       if (!ev.ok) continue;
-      expect(Math.abs(Number(r.value) - Number(ev.value.toString())) / (1 + Math.abs(Number(ev.value.toString()))), e).toBeLessThan(1e-12);
+      expect(
+        Math.abs(Number(r.value) - Number(ev.value.toString())) / (1 + Math.abs(Number(ev.value.toString()))),
+        e,
+      ).toBeLessThan(1e-12);
     }
   });
   it("each step is one operation group and the text strictly shrinks or stays", () => {

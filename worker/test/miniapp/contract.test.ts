@@ -67,7 +67,10 @@ describe("pack list (derived from miniapp/src/styles/*)", () => {
   it("every pack folder has its pack.css?url vi.mock line in this file (npm run new-style adds it)", () => {
     const self = readFileSync(import.meta.filename, "utf8");
     for (const d of packDirs()) {
-      expect(self, `add: vi.mock("../../../miniapp/src/styles/${d}/pack.css?url", () => ({ default: "/app/pack-${d}.css" }));`).toContain(`vi.mock("../../../miniapp/src/styles/${d}/pack.css?url"`);
+      expect(
+        self,
+        `add: vi.mock("../../../miniapp/src/styles/${d}/pack.css?url", () => ({ default: "/app/pack-${d}.css" }));`,
+      ).toContain(`vi.mock("../../../miniapp/src/styles/${d}/pack.css?url"`);
     }
   });
 
@@ -105,7 +108,11 @@ for (const [packName, entry] of PACKS) {
       expect(typeof pack.cssHref).toBe("string");
       expect(pack.cssHref).toMatch(/\.css$/);
       // drawShareCard is the one optional member (DEC-011); a pack that has it must give a function
-      expect(Object.keys(pack).filter((k) => k !== "drawShareCard").sort()).toEqual(["cssHref", "kit", "meta", "tokens"]);
+      expect(
+        Object.keys(pack)
+          .filter((k) => k !== "drawShareCard")
+          .sort(),
+      ).toEqual(["cssHref", "kit", "meta", "tokens"]);
       if ("drawShareCard" in pack) expect(typeof pack.drawShareCard).toBe("function");
       expect(packCss().length).toBeGreaterThan(500);
     });
@@ -121,13 +128,25 @@ for (const [packName, entry] of PACKS) {
         IconButton: kit.IconButton({ icon: "close", label: "x", onClick: () => undefined }),
         Key: kit.Key({ id: "7", kind: "digit", label: "7", onPress: () => undefined }),
         Chip: kit.Chip({ label: "x", onClick: () => undefined }),
-        Display: kit.Display({ placeholder: "p", inputLabel: "i", onInput: () => undefined, onEnter: () => undefined, onResultClick: () => undefined }),
+        Display: kit.Display({
+          placeholder: "p",
+          inputLabel: "i",
+          onInput: () => undefined,
+          onEnter: () => undefined,
+          onResultClick: () => undefined,
+        }),
         Card: kit.Card({}),
         ResultCard: kit.ResultCard({}),
         Notice: kit.Notice({ kind: "info", text: "x" }),
         Toast: kit.Toast(),
         ProBadge: kit.ProBadge({ label: "Pro", tone: "pro" }),
-        LockedOverlay: kit.LockedOverlay({ preview: document.createElement("div"), title: "t", text: "x", actionLabel: "a", onAction: () => undefined }),
+        LockedOverlay: kit.LockedOverlay({
+          preview: document.createElement("div"),
+          title: "t",
+          text: "x",
+          actionLabel: "a",
+          onAction: () => undefined,
+        }),
         Spinner: kit.Spinner({ label: "wait" }),
         Text: kit.Text({ kind: "hint", text: "x" }),
         Field: kit.Field({ ariaLabel: "f" }),
@@ -143,7 +162,13 @@ for (const [packName, entry] of PACKS) {
         ListItem: kit.ListItem({ primary: "p", layout: "split", onClick: () => undefined }),
         StepList: kit.StepList([]),
         PlotFrame: kit.PlotFrame({ ariaLabel: "g" }),
-        StylePicker: kit.StylePicker({ options: [], value: "fintech", label: "s", soonLabel: "soon", onPick: () => undefined }),
+        StylePicker: kit.StylePicker({
+          options: [],
+          value: "fintech",
+          label: "s",
+          soonLabel: "soon",
+          onPick: () => undefined,
+        }),
       };
       expect(Object.keys(made).sort()).toEqual([...KIT_COMPONENTS].sort());
       for (const [name, h] of Object.entries(made)) {
@@ -264,9 +289,20 @@ for (const [packName, entry] of PACKS) {
     it("ResultCard: shows title, main, stats, hint and note; empty update clears; live and click work", () => {
       const onMainClick = vi.fn();
       const r = kit.ResultCard({ variant: "value", live: true, onMainClick });
-      r.update({ title: "Result", mainLabel: "Payment", main: ["1 234"], stats: [{ label: "Total", value: "9 999" }, { label: "Rate", value: "12%" }], hint: "1 m = 3.28 ft", note: { text: "Rates stale", warn: true } });
+      r.update({
+        title: "Result",
+        mainLabel: "Payment",
+        main: ["1 234"],
+        stats: [
+          { label: "Total", value: "9 999" },
+          { label: "Rate", value: "12%" },
+        ],
+        hint: "1 m = 3.28 ft",
+        note: { text: "Rates stale", warn: true },
+      });
       const text = r.el.textContent ?? "";
-      for (const s of ["Result", "Payment", "1 234", "Total", "9 999", "Rate", "12%", "1 m = 3.28 ft", "Rates stale"]) expect(text, s).toContain(s);
+      for (const s of ["Result", "Payment", "1 234", "Total", "9 999", "Rate", "12%", "1 m = 3.28 ft", "Rates stale"])
+        expect(text, s).toContain(s);
       const main = r.el.querySelector('[data-part="main"]') as HTMLElement;
       expect(main.getAttribute("role")).toBe("status");
       expect(main.getAttribute("aria-live")).toBe("polite");
@@ -325,7 +361,13 @@ for (const [packName, entry] of PACKS) {
       const onAction = vi.fn();
       const preview = document.createElement("p");
       preview.textContent = "secret preview";
-      const l = kit.LockedOverlay({ preview, title: "Pro only", text: "Upgrade to see steps", actionLabel: "Upgrade", onAction });
+      const l = kit.LockedOverlay({
+        preview,
+        title: "Pro only",
+        text: "Upgrade to see steps",
+        actionLabel: "Upgrade",
+        onAction,
+      });
       expect(l.el.contains(preview)).toBe(true);
       const part = l.el.querySelector('[data-part="preview"]') as HTMLElement;
       expect(part.getAttribute("aria-hidden")).toBe("true");
@@ -340,7 +382,13 @@ for (const [packName, entry] of PACKS) {
 
     it("Text: kinds render text; setText updates", () => {
       for (const kind of ["hint", "label", "empty"]) {
-        const t = kit.Text({ kind, text: "abc", tone: kind === "hint" ? "warn" : undefined, align: "center", ltr: true });
+        const t = kit.Text({
+          kind,
+          text: "abc",
+          tone: kind === "hint" ? "warn" : undefined,
+          align: "center",
+          ltr: true,
+        });
         expect(t.el.textContent).toBe("abc");
         t.setText("xyz");
         expect(t.el.textContent).toBe("xyz");
@@ -350,7 +398,16 @@ for (const [packName, entry] of PACKS) {
     it("Field: named input, label, value, events, invalid state", () => {
       const onInput = vi.fn();
       const onEnter = vi.fn();
-      const f = kit.Field({ label: "Value", ariaLabel: "Amount", value: "5", inputMode: "decimal", size: "big", maxLength: 12, onInput, onEnter });
+      const f = kit.Field({
+        label: "Value",
+        ariaLabel: "Amount",
+        value: "5",
+        inputMode: "decimal",
+        size: "big",
+        maxLength: 12,
+        onInput,
+        onEnter,
+      });
       document.body.append(f.el);
       expect(f.el.tagName).toBe("LABEL");
       expect(f.input).toBeInstanceOf(HTMLInputElement);
@@ -397,7 +454,14 @@ for (const [packName, entry] of PACKS) {
 
     it("Chooser: also a native <select> in [data-part=select]; its change picks the option; langs are set", () => {
       const onPick = vi.fn();
-      const c = kit.Chooser({ options: opts, value: "a", label: "Group", langs: ["uz-Latn", "ru", "ar"], roomy: true, onPick });
+      const c = kit.Chooser({
+        options: opts,
+        value: "a",
+        label: "Group",
+        langs: ["uz-Latn", "ru", "ar"],
+        roomy: true,
+        onPick,
+      });
       document.body.append(c.el);
       expect(c.el.dataset.roomy).toBeDefined();
       expect(c.el.querySelector('[data-part="grid"]')?.getAttribute("role")).toBe("radiogroup");
@@ -516,7 +580,13 @@ for (const [packName, entry] of PACKS) {
     });
 
     it("Table: headers, rows with data-l labels, left-to-right, setRows replaces", () => {
-      const t = kit.Table({ columns: ["Month", "Payment"], rows: [["1", "100"], ["2", "90"]] });
+      const t = kit.Table({
+        columns: ["Month", "Payment"],
+        rows: [
+          ["1", "100"],
+          ["2", "90"],
+        ],
+      });
       const table = t.el.querySelector("table") as HTMLTableElement;
       expect(table.getAttribute("dir")).toBe("ltr");
       expect([...table.querySelectorAll("th")].map((c) => c.textContent)).toEqual(["Month", "Payment"]);
@@ -531,7 +601,14 @@ for (const [packName, entry] of PACKS) {
 
     it("ListItem: split and stacked order, option semantics, click", () => {
       const onClick = vi.fn();
-      const split = kit.ListItem({ primary: "USD", secondary: "US Dollar", layout: "split", role: "option", selected: true, onClick });
+      const split = kit.ListItem({
+        primary: "USD",
+        secondary: "US Dollar",
+        layout: "split",
+        role: "option",
+        selected: true,
+        onClick,
+      });
       expect(split.el.tagName).toBe("BUTTON");
       expect(split.el.getAttribute("role")).toBe("option");
       expect(split.el.getAttribute("aria-selected")).toBe("true");
@@ -540,7 +617,13 @@ for (const [packName, entry] of PACKS) {
       expect(onClick).toHaveBeenCalledTimes(1);
       const unselected = kit.ListItem({ primary: "EUR", layout: "split", role: "option", onClick });
       expect(unselected.el.getAttribute("aria-selected")).toBe("false");
-      const stacked = kit.ListItem({ primary: "= 4", secondary: "2+2", layout: "stacked", ariaLabel: "2+2 = 4", onClick });
+      const stacked = kit.ListItem({
+        primary: "= 4",
+        secondary: "2+2",
+        layout: "stacked",
+        ariaLabel: "2+2 = 4",
+        onClick,
+      });
       expect(stacked.el.textContent).toBe("2+2= 4");
       expect(stacked.el.getAttribute("aria-label")).toBe("2+2 = 4");
       expect(stacked.el.hasAttribute("role")).toBe(false);
@@ -549,7 +632,10 @@ for (const [packName, entry] of PACKS) {
     it("StepList: ordered list, one item per step, with the body nodes", () => {
       const code = document.createElement("code");
       code.textContent = "x^2";
-      const l = kit.StepList([{ name: "Power rule", body: ["d/dx ", code] }, { name: "Done", body: [] }]);
+      const l = kit.StepList([
+        { name: "Power rule", body: ["d/dx ", code] },
+        { name: "Done", body: [] },
+      ]);
       expect(l.el.tagName).toBe("OL");
       expect(l.el.querySelectorAll("li").length).toBe(2);
       expect(l.el.textContent).toContain("Power rule");
@@ -566,7 +652,10 @@ for (const [packName, entry] of PACKS) {
 
     it("StylePicker: radiogroup of style cards; unavailable styles are disabled with a badge", () => {
       const onPick = vi.fn();
-      const sw = { light: { bg: "#ffffff", accent: "#ab3409", key: "#f2f2f2" }, dark: { bg: "#000000", accent: "#ff9254", key: "#202020" } };
+      const sw = {
+        light: { bg: "#ffffff", accent: "#ab3409", key: "#f2f2f2" },
+        dark: { bg: "#000000", accent: "#ff9254", key: "#202020" },
+      };
       const options = [
         { id: "tactile", name: "Tactile", swatch: sw, available: false },
         { id: "glass", name: "Glass", swatch: sw, available: false },
@@ -608,8 +697,10 @@ for (const [packName, entry] of PACKS) {
     it("the pack stylesheet honours the axes: font scale, effects, control height, gaps, high contrast", () => {
       const css = packCss().replace(/\/\*[\s\S]*?\*\//g, ""); // comments may mention the variables
       // every font size is scaled by the font-size axis
-      for (const m of css.matchAll(/(?:^|[;{\s])font-size:\s*([^;}]+)/g)) expect(m[1], `font-size: ${m[1]}`).toContain("var(--fs)");
-      for (const m of css.matchAll(/(?:^|[;{\s])font:\s*([^;}]+)/g)) expect(m[1], `font: ${m[1]}`).toContain("var(--fs)");
+      for (const m of css.matchAll(/(?:^|[;{\s])font-size:\s*([^;}]+)/g))
+        expect(m[1], `font-size: ${m[1]}`).toContain("var(--fs)");
+      for (const m of css.matchAll(/(?:^|[;{\s])font:\s*([^;}]+)/g))
+        expect(m[1], `font: ${m[1]}`).toContain("var(--fs)");
       expect(css).toContain("var(--fx)");
       expect(css).toContain("var(--ctl)");
       expect(css).toContain("var(--gap)");
@@ -635,10 +726,20 @@ for (const [packName, entry] of PACKS) {
       const before = b.el.outerHTML;
       applyAxes({ contrast: "high", density: "compact", lite: "on", fs: "xl" });
       const root = document.documentElement;
-      expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual(["high", "compact", "on", "xl"]);
+      expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual([
+        "high",
+        "compact",
+        "on",
+        "xl",
+      ]);
       expect(b.el.outerHTML).toBe(before);
       applyAxes({ contrast: "normal", density: "comfortable", lite: "auto", fs: "m" });
-      expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual(["normal", "comfortable", "auto", "m"]);
+      expect([root.dataset.contrast, root.dataset.density, root.dataset.lite, root.dataset.fs]).toEqual([
+        "normal",
+        "comfortable",
+        "auto",
+        "m",
+      ]);
     });
 
     it("activation does not leak: a destroyed sheet and removed nodes keep no listeners that fire callbacks", async () => {
@@ -687,7 +788,6 @@ describe("the contract tests catch broken kits (negative)", () => {
     expect(() => radioContract(noKeys)).toThrow();
     expect(() => radioContract((o) => good(o))).not.toThrow();
   });
-
 });
 
 describe("adaptation axes (core)", () => {
@@ -696,7 +796,12 @@ describe("adaptation axes (core)", () => {
     expect(parseAxes(null)).toEqual(DEFAULT_AXES);
     expect(parseAxes(undefined)).toEqual(DEFAULT_AXES);
     expect(parseAxes({ contrast: "ultra", density: 3, lite: "maybe", fs: "xxl" })).toEqual(DEFAULT_AXES);
-    expect(parseAxes({ contrast: "high", density: "compact", lite: "off", fs: "l" })).toEqual({ contrast: "high", density: "compact", lite: "off", fs: "l" });
+    expect(parseAxes({ contrast: "high", density: "compact", lite: "off", fs: "l" })).toEqual({
+      contrast: "high",
+      density: "compact",
+      lite: "off",
+      fs: "l",
+    });
     expect(parseAxes({ contrast: "high", fs: "bad" })).toEqual({ ...DEFAULT_AXES, contrast: "high" });
   });
 

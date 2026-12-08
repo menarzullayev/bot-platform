@@ -101,8 +101,10 @@ class Evaluator {
       // x(3+4) with a variable x means implicit multiplication.
       const v = this.vars.get(name);
       if (v !== undefined && node.args.length === 1) return this.fit(v.mul(this.eval(node.args[0])));
-      if (v === undefined && !isConstant(name)) throw new CalcError("unknown_ident", `unknown function ${name}`, { ident: name, fn: name });
-      if (isConstant(name) && node.args.length === 1) return this.fit(getConstant(name, this.P).mul(this.eval(node.args[0])));
+      if (v === undefined && !isConstant(name))
+        throw new CalcError("unknown_ident", `unknown function ${name}`, { ident: name, fn: name });
+      if (isConstant(name) && node.args.length === 1)
+        return this.fit(getConstant(name, this.P).mul(this.eval(node.args[0])));
       throw new CalcError("arg_count", `${name} is not a function`, { fn: name, ident: name });
     }
     const args = node.args.map((a) => this.eval(a));
@@ -159,7 +161,7 @@ export function evaluate(input: string, opts: EvalOptions = {}): EvalResult {
     for (const stmt of program.body) value = ev.eval(stmt);
     vars.set("ans", value);
     vars.set("_", value);
-    const out: Record<string, Decimal> = Object.create(null);
+    const out: Record<string, Decimal> = Object.create(null) as Record<string, Decimal>;
     for (const [k, v] of vars) out[k] = v;
     return { ok: true, value, ast: program.body[program.body.length - 1], program, vars: out };
   } catch (e) {

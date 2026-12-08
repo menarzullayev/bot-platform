@@ -48,7 +48,10 @@ const qa = (root: ParentNode, sel: string): HTMLElement[] => [...root.querySelec
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const press = (page: HTMLElement, id: string): void => q(page, `[data-key="${id}"]:not(.sci-extra)`).click();
 
-for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template", "styles/_template/index.ts"]] as const) {
+for (const [name, entry] of [
+  ["fintech", "styles/fintech/index.ts"],
+  ["template", "styles/_template/index.ts"],
+] as const) {
   describe(`pages through the ${name} kit`, () => {
     let env: Env;
     beforeEach(async () => {
@@ -88,13 +91,17 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
       expect(env.state.angle).toBe("rad");
       expect(chip.textContent).toBe("RAD");
       // the keyboard toggle is a pressed toggle
-      const kbd = qa(page.el, '[data-ui="icon-button"]').find((b) => b.getAttribute("aria-pressed") !== null) as HTMLElement;
+      const kbd = qa(page.el, '[data-ui="icon-button"]').find(
+        (b) => b.getAttribute("aria-pressed") !== null,
+      ) as HTMLElement;
       expect(kbd.getAttribute("aria-pressed")).toBe("false");
       kbd.click();
       expect(kbd.getAttribute("aria-pressed")).toBe("true");
       expect(input.inputMode).toBe("text");
       // history opens in a sheet and lists the evaluated expressions
-      const hist = qa(page.el, '[data-ui="icon-button"]').find((b) => b.getAttribute("aria-label")?.length && b.getAttribute("aria-pressed") === null) as HTMLElement;
+      const hist = qa(page.el, '[data-ui="icon-button"]').find(
+        (b) => b.getAttribute("aria-label")?.length && b.getAttribute("aria-pressed") === null,
+      ) as HTMLElement;
       hist.click();
       await flush();
       const sheet = q(document, '[data-ui="sheet"]');
@@ -183,7 +190,7 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
     });
 
     const openAppearance = async (page: HTMLElement): Promise<HTMLElement> => {
-      q(page, ".set-row.appearance [data-ui=\"button\"]").click();
+      q(page, '.set-row.appearance [data-ui="button"]').click();
       await flush();
       return q(document, '[data-ui="sheet"]');
     };
@@ -199,7 +206,7 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
       expect(qa(page.el, '[data-ui="slider"]').length).toBe(1);
       expect(qa(page.el, '[data-ui="toggle"]').length).toBe(1);
       expect(q(page.el, ".set-pair").children.length).toBe(2);
-      expect(q(page.el, ".set-row.appearance [data-ui=\"button\"]")).toBeTruthy();
+      expect(q(page.el, '.set-row.appearance [data-ui="button"]')).toBeTruthy();
       expect(qa(document, '[data-ui="sheet"]').length).toBe(0);
     });
 
@@ -208,7 +215,9 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
       document.body.append(page.el);
       const sheet = await openAppearance(page.el);
       expect(sheet).toBeTruthy();
-      expect(qa(sheet, "[role=dialog]")[0]?.getAttribute("aria-label") ?? sheet.getAttribute("aria-label")).toBeTruthy();
+      expect(
+        qa(sheet, "[role=dialog]")[0]?.getAttribute("aria-label") ?? sheet.getAttribute("aria-label"),
+      ).toBeTruthy();
       expect(qa(sheet, '[data-ui="style-picker"]').length).toBe(1);
       expect(qa(sheet, '[data-ui="segmented"]').length).toBe(4); // contrast, density, lite, font size
       expect(sheet.dataset.open).toBe("1");
@@ -253,9 +262,20 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
       lite[1].click();
       fs[2].click();
       await flush();
-      expect([env.state.contrast, env.state.density, env.state.lite, env.state.fs]).toEqual(["high", "compact", "on", "xl"]);
+      expect([env.state.contrast, env.state.density, env.state.lite, env.state.fs]).toEqual([
+        "high",
+        "compact",
+        "on",
+        "xl",
+      ]);
       const stored = JSON.parse(localStorage.getItem("tc:prefs") as string);
-      expect([stored.contrast, stored.density, stored.lite, stored.fs, stored.style]).toEqual(["high", "compact", "on", "xl", "fintech"]);
+      expect([stored.contrast, stored.density, stored.lite, stored.fs, stored.style]).toEqual([
+        "high",
+        "compact",
+        "on",
+        "xl",
+        "fintech",
+      ]);
       // the angle segmented on the main screen still saves
       qa(qa(page.el, '[data-ui="segmented"]')[0], '[role="radio"]')[1].click();
       await flush();
@@ -264,7 +284,8 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
       expect(qa(page.el, '[data-ui="pro-badge"]').length).toBe(1);
       // every interactive element (page and sheet) has a name
       for (const el of [...qa(page.el, "button, input, select"), ...qa(sheet, "button, input, select")]) {
-        const named = el.getAttribute("aria-label") || el.textContent?.trim() || el.closest("label")?.textContent?.trim();
+        const named =
+          el.getAttribute("aria-label") || el.textContent?.trim() || el.closest("label")?.textContent?.trim();
         expect(named, el.outerHTML.slice(0, 80)).toBeTruthy();
       }
     });
@@ -273,7 +294,9 @@ for (const [name, entry] of [["fintech", "styles/fintech/index.ts"], ["template"
       const page = env.mods.settings.createSettingsPage(env.ctx, () => undefined);
       document.body.append(page.el);
       const sheet = await openAppearance(page.el);
-      qa(sheet, "[data-style-id]").find((c) => c.dataset.styleId === "fintech")?.click();
+      qa(sheet, "[data-style-id]")
+        .find((c) => c.dataset.styleId === "fintech")
+        ?.click();
       await flush();
       expect(qa(document, '[data-ui="sheet"]').length).toBe(1);
       sheet.remove(); // what main.ts's style change does to the old sheet

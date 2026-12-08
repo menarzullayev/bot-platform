@@ -10,10 +10,14 @@ permissions:
 
 jobs:
   ci:
-    uses: menarzullayev/.github/.github/workflows/ci-node.yml@main
+    uses: menarzullayev/.github/.github/workflows/ci-node.yml@v1
     with:
-      node-version: "22"
+      # Node comes from worker/.nvmrc (26). diff-cover-min 0 and the two off-switches are PR1 choices
+      # (0008.16 and the template lessons): PR3 restores 80, PR4 adds the docs that required-files checks.
       working-directory: worker
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
 
   # Screenshot regression (DEC-017): 4 styles x 2 themes x 3 viewports x 6 pages + layout checks. Separate job (no `needs`),
   # so it runs in parallel with the main CI and never delays it. Baselines are per platform: miniapp/shots/baseline/linux/.
@@ -26,14 +30,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: worker/package-lock.json
+          node-version-file: worker/.nvmrc
+          cache: pnpm
+          cache-dependency-path: worker/pnpm-lock.yaml
 
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Chromium version for the cache key
         id: pw
@@ -48,14 +54,14 @@ jobs:
 
       - name: Install chromium
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright-core install --with-deps chromium
+        run: pnpm exec playwright-core install --with-deps chromium
 
       - name: Install chromium system libraries (cache hit)
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright-core install-deps chromium
+        run: pnpm exec playwright-core install-deps chromium
 
       - name: Screenshot regression
-        run: npm run shots
+        run: pnpm run shots
 
       - name: Upload screenshots
         if: always()

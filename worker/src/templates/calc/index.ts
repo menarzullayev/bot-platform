@@ -42,7 +42,13 @@ export function buildProfile(config: CalcConfig): CalcProfile {
     shortDescriptions[code] = p.shortDescription;
     descriptions[code] = p.description;
   }
-  return { commands, names, shortDescriptions, descriptions, menuButton: { text: t("en", "mini_open"), path: config.miniAppPath } };
+  return {
+    commands,
+    names,
+    shortDescriptions,
+    descriptions,
+    menuButton: { text: t("en", "mini_open"), path: config.miniAppPath },
+  };
 }
 
 export function installCalc(bot: Bot, ctx: TemplateCtx<CalcConfig>): void {

@@ -8,7 +8,11 @@ const BASE = "https://calc.test";
 
 describe("brand URL helpers", () => {
   it("builds the documented Bot API parameter names", () => {
-    expect(invoicePhoto(BASE)).toEqual({ photo_url: `${BASE}/brand/stars-pro.jpg`, photo_width: 640, photo_height: 360 });
+    expect(invoicePhoto(BASE)).toEqual({
+      photo_url: `${BASE}/brand/stars-pro.jpg`,
+      photo_width: 640,
+      photo_height: 360,
+    });
     expect(inlineThumb(BASE, "loan")).toEqual({
       thumbnail_url: `${BASE}/brand/thumb-loan.jpg`,
       thumbnail_width: 128,

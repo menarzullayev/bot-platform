@@ -9,7 +9,10 @@ export interface FetchResponseLike {
   headers?: { get(name: string): string | null };
   text(): Promise<string>;
 }
-export type FetchFn = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<FetchResponseLike>;
+export type FetchFn = (
+  url: string,
+  init?: { signal?: AbortSignal; headers?: Record<string, string> },
+) => Promise<FetchResponseLike>;
 
 export const CBU_URL = "https://cbu.uz/oz/arkhiv-kursov-valyut/json/";
 export const ER_API_URL = "https://open.er-api.com/v6/latest/USD";
@@ -61,7 +64,8 @@ export function parseCbu(data: unknown, now: number): FxRates | null {
     const ccy = o.Ccy;
     const rate = typeof o.Rate === "number" ? String(o.Rate) : o.Rate;
     const nominal = typeof o.Nominal === "number" ? String(o.Nominal) : o.Nominal;
-    if (typeof ccy !== "string" || !CODE_RE.test(ccy) || typeof rate !== "string" || typeof nominal !== "string") continue;
+    if (typeof ccy !== "string" || !CODE_RE.test(ccy) || typeof rate !== "string" || typeof nominal !== "string")
+      continue;
     if (!POS_NUM_RE.test(rate) || !POS_NUM_RE.test(nominal)) continue;
     try {
       const r = Decimal.parse(rate);

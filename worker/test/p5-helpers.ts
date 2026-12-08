@@ -25,7 +25,10 @@ export class SqliteDb implements Db {
   constructor(opts: { withBatch?: boolean } = {}) {
     this.withBatch = opts.withBatch ?? false;
     const dir = join(process.cwd(), "migrations");
-    for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) this.raw.exec(readFileSync(join(dir, f), "utf8"));
+    for (const f of readdirSync(dir)
+      .filter((x) => x.endsWith(".sql"))
+      .sort())
+      this.raw.exec(readFileSync(join(dir, f), "utf8"));
     if (this.withBatch) {
       (this as unknown as { batch: (s: Stmt[]) => Promise<unknown[]> }).batch = async (stmts: Stmt[]) => {
         this.batches++;
@@ -79,13 +82,21 @@ export class SqliteDb implements Db {
 
   /** Plain SQL helpers for assertions (not counted). */
   rows<T = Record<string, unknown>>(sql: string, ...a: unknown[]): T[] {
-    return this.raw.prepare(sql).all(...(a as never[])).map((r) => ({ ...(r as object) })) as T[];
+    return this.raw
+      .prepare(sql)
+      .all(...(a as never[]))
+      .map((r) => ({ ...(r as object) })) as T[];
   }
   exec(sql: string, ...a: unknown[]): void {
     this.raw.prepare(sql).run(...(a as never[]));
   }
   metric(day: string, bot: string, key: string): number | null {
-    const r = this.rows<{ n: number }>("SELECT n FROM metrics_daily WHERE day = ? AND bot_id = ? AND key = ?", day, bot, key)[0];
+    const r = this.rows<{ n: number }>(
+      "SELECT n FROM metrics_daily WHERE day = ? AND bot_id = ? AND key = ?",
+      day,
+      bot,
+      key,
+    )[0];
     return r ? r.n : null;
   }
   setReq(day: string, n: number, bot = "tezcalc"): void {
@@ -139,7 +150,10 @@ export function makePng(w = 8, h = 8, size = 200): Uint8Array {
 
 /** A minimal structurally valid JPEG (SOI, APP0, SOF0 with the given size, SOS, filler, EOI) of about `size` bytes. */
 export function makeJpeg(w = 720, h = 405, size = 400): Uint8Array {
-  const head = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00];
+  const head = [
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
+    0x00,
+  ];
   const sof = [0xff, 0xc0, 0x00, 0x0b, 0x08, h >> 8, h & 255, w >> 8, w & 255, 0x01, 0x01, 0x11, 0x00];
   const sos = [0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00];
   const fixed = head.length + sof.length + sos.length + 2;
@@ -204,7 +218,10 @@ export interface ApiCtx {
   deps: PlatformDeps;
   clock: { ms: number };
   fetches: { url: string; body: unknown }[];
-  call(action: string, o?: { method?: string; body?: unknown; user?: number; noAuth?: boolean; botId?: string }): Promise<Response>;
+  call(
+    action: string,
+    o?: { method?: string; body?: unknown; user?: number; noAuth?: boolean; botId?: string },
+  ): Promise<Response>;
 }
 
 export async function apiCtx(envExtra: Partial<Env> = {}): Promise<ApiCtx> {
@@ -236,7 +253,11 @@ export async function apiCtx(envExtra: Partial<Env> = {}): Promise<ApiCtx> {
       handleAppApi(
         apiRequest(
           action,
-          { method: o.method, body: o.body, initData: o.noAuth ? null : initDataFor(BOT_TOKEN, { id: o.user ?? 4242 }, NOW) },
+          {
+            method: o.method,
+            body: o.body,
+            initData: o.noAuth ? null : initDataFor(BOT_TOKEN, { id: o.user ?? 4242 }, NOW),
+          },
           o.botId ?? BOT_ID,
         ),
         env,

@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { convertCurrency, Decimal } from "../../src/calc";
-import { CBU_URL, ER_API_URL, fetchRates, MAX_BODY_BYTES, parseCbu, parseErApi, type FetchFn, type FetchResponseLike } from "../../src/fx/fetch";
+import {
+  CBU_URL,
+  ER_API_URL,
+  fetchRates,
+  MAX_BODY_BYTES,
+  parseCbu,
+  parseErApi,
+  type FetchFn,
+  type FetchResponseLike,
+} from "../../src/fx/fetch";
 
 const NOW = 1_800_000_000;
 const now = () => NOW;
@@ -19,7 +28,13 @@ const cbuRow = (ccy: string, rate: string, nominal = "1") => ({
   Diff: "-8.72",
   Date: "20.11.2026",
 });
-const CBU = [cbuRow("USD", "11971.64"), cbuRow("EUR", "13160.42"), cbuRow("RUB", "150.10"), cbuRow("JPY", "78.2", "10"), cbuRow("KZT", "23.5")];
+const CBU = [
+  cbuRow("USD", "11971.64"),
+  cbuRow("EUR", "13160.42"),
+  cbuRow("RUB", "150.10"),
+  cbuRow("JPY", "78.2", "10"),
+  cbuRow("KZT", "23.5"),
+];
 
 // Shape taken from a real https://open.er-api.com/v6/latest/USD response.
 const ER = {
@@ -40,7 +55,10 @@ function resp(body: unknown, init: { ok?: boolean; status?: number; len?: string
   };
 }
 
-function router(map: Record<string, () => FetchResponseLike | Promise<FetchResponseLike>>): { fn: FetchFn; calls: string[] } {
+function router(map: Record<string, () => FetchResponseLike | Promise<FetchResponseLike>>): {
+  fn: FetchFn;
+  calls: string[];
+} {
   const calls: string[] = [];
   return {
     calls,
@@ -71,14 +89,25 @@ describe("parseCbu", () => {
     expect(convertCurrency(Decimal.from(1), "EUR", "USD", t)?.toFixed(4)).toBe("1.0993");
   });
   it("skips invalid rows but needs USD and enough rows", () => {
-    const rows = [...CBU, cbuRow("BA1", "1"), cbuRow("ZZZ", "-5"), cbuRow("YYY", "abc"), cbuRow("XXX", "0"), cbuRow("WWW", "1", "0"), null, 5, { Ccy: 1 }];
+    const rows = [
+      ...CBU,
+      cbuRow("BA1", "1"),
+      cbuRow("ZZZ", "-5"),
+      cbuRow("YYY", "abc"),
+      cbuRow("XXX", "0"),
+      cbuRow("WWW", "1", "0"),
+      null,
+      5,
+      { Ccy: 1 },
+    ];
     const t = parseCbu(rows, NOW)!;
     expect(Object.keys(t.rates).sort()).toEqual(["EUR", "JPY", "KZT", "RUB", "USD", "UZS"]);
     expect(parseCbu(CBU.filter((r) => r.Ccy !== "USD").concat(cbuRow("GBP", "1"), cbuRow("CHF", "1")), NOW)).toBeNull();
     expect(parseCbu(CBU.slice(0, 3), NOW)).toBeNull();
   });
   it("rejects wrong shapes", () => {
-    for (const bad of [null, undefined, 5, "x", {}, [], { a: 1 }, [1, 2, 3, 4, 5, 6]]) expect(parseCbu(bad, NOW), String(bad)).toBeNull();
+    for (const bad of [null, undefined, 5, "x", {}, [], { a: 1 }, [1, 2, 3, 4, 5, 6]])
+      expect(parseCbu(bad, NOW), String(bad)).toBeNull();
   });
 });
 
@@ -121,8 +150,13 @@ describe("fetchRates", () => {
     expect(r.calls).toEqual([CBU_URL, ER_API_URL]);
   });
   it("falls back on invalid JSON and on wrong shape", async () => {
-    expect((await fetchRates(router({ [CBU_URL]: () => resp("<html>"), [ER_API_URL]: () => resp(ER) }).fn, { now }))?.base).toBe("USD");
-    expect((await fetchRates(router({ [CBU_URL]: () => resp({ nope: 1 }), [ER_API_URL]: () => resp(ER) }).fn, { now }))?.base).toBe("USD");
+    expect(
+      (await fetchRates(router({ [CBU_URL]: () => resp("<html>"), [ER_API_URL]: () => resp(ER) }).fn, { now }))?.base,
+    ).toBe("USD");
+    expect(
+      (await fetchRates(router({ [CBU_URL]: () => resp({ nope: 1 }), [ER_API_URL]: () => resp(ER) }).fn, { now }))
+        ?.base,
+    ).toBe("USD");
   });
   it("falls back when the fetch itself throws", async () => {
     const r = router({ [ER_API_URL]: () => resp(ER) }); // CBU route missing -> throws
@@ -130,7 +164,10 @@ describe("fetchRates", () => {
   });
   it("returns null when both sources fail", async () => {
     expect(await fetchRates(router({}).fn, { now })).toBeNull();
-    const bad = router({ [CBU_URL]: () => resp("x", { ok: false, status: 500 }), [ER_API_URL]: () => resp({ result: "error" }) });
+    const bad = router({
+      [CBU_URL]: () => resp("x", { ok: false, status: 500 }),
+      [ER_API_URL]: () => resp({ result: "error" }),
+    });
     expect(await fetchRates(bad.fn, { now })).toBeNull();
   });
   it("rejects oversized bodies (content-length and actual text)", async () => {

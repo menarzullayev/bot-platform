@@ -3,15 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "build": "npm run typecheck:app && npm run build:app && npm run build:site",
+    "deploy": "pnpm run build && wrangler deploy",
+    "build": "pnpm run typecheck:app && pnpm run build:app && pnpm run build:site",
     "build:site": "node ../site/build.mjs",
     "build:app": "node ../miniapp/build.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "typecheck:app": "tsc --noEmit -p ../miniapp/tsconfig.json",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "db:migrate:local": "wrangler d1 migrations apply bots-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply bots-db --remote",
     "brand": "node ../brand/build.mjs",
@@ -21,19 +29,27 @@
     "shots:update": "node ../scripts/shots/run.mjs --update"
   },
   "dependencies": {
-    "grammy": "^1.48.0"
+    "grammy": "1.48.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",
+    "@eslint/js": "10.0.1",
     "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "^0.28.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.15.0",
     "happy-dom": "^21.0.4",
     "jpeg-js": "^0.4.4",
     "pixelmatch": "^8.0.0",
     "playwright-core": "^1.65.1",
     "pngjs": "^7.0.0",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
     "wrangler": "^4.169.1"
   }
 }

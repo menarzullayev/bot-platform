@@ -1,6 +1,7 @@
 export interface Stmt {
   bind(...values: unknown[]): Stmt;
   first<T = unknown>(): Promise<T | null>;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- generic kept for the caller's type inference
   all<T = unknown>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 }
@@ -36,9 +37,9 @@ export async function insertBot(db: Db, row: BotRow): Promise<void> {
 }
 
 export async function listBots(db: Db): Promise<Pick<BotRow, "id" | "template" | "enabled" | "created_at">[]> {
-  const r = await db.prepare("SELECT id, template, enabled, created_at FROM bots ORDER BY created_at").all<
-    Pick<BotRow, "id" | "template" | "enabled" | "created_at">
-  >();
+  const r = await db
+    .prepare("SELECT id, template, enabled, created_at FROM bots ORDER BY created_at")
+    .all<Pick<BotRow, "id" | "template" | "enabled" | "created_at">>();
   return r.results;
 }
 
@@ -50,7 +51,10 @@ export async function touchUser(db: Db, botId: string, userId: number, now: numb
 }
 
 export async function setBotEnabled(db: Db, id: string, enabled: boolean): Promise<void> {
-  await db.prepare("UPDATE bots SET enabled = ? WHERE id = ?").bind(enabled ? 1 : 0, id).run();
+  await db
+    .prepare("UPDATE bots SET enabled = ? WHERE id = ?")
+    .bind(enabled ? 1 : 0, id)
+    .run();
 }
 
 export async function setBotTemplate(db: Db, id: string, template: string, config: string): Promise<void> {
@@ -67,9 +71,7 @@ export async function countUsersPerBot(db: Db): Promise<Record<string, number>> 
   return out;
 }
 
-export async function listEnabledBotConfigs(
-  db: Db,
-): Promise<Pick<BotRow, "id" | "template" | "config">[]> {
+export async function listEnabledBotConfigs(db: Db): Promise<Pick<BotRow, "id" | "template" | "config">[]> {
   const r = await db
     .prepare("SELECT id, template, config FROM bots WHERE enabled = 1 ORDER BY created_at")
     .all<Pick<BotRow, "id" | "template" | "config">>();

@@ -96,10 +96,16 @@ async function ctx(
     calls,
     post: (body, o = {}) => {
       const headers: Record<string, string> = { "cf-connecting-ip": "203.0.113.9", ...(o.headers ?? {}) };
-      const initData = o.initData === undefined ? initDataFor(BOT_TOKEN, { id: o.user ?? USER }, o.authDate ?? NOW) : o.initData;
+      const initData =
+        o.initData === undefined ? initDataFor(BOT_TOKEN, { id: o.user ?? USER }, o.authDate ?? NOW) : o.initData;
       if (initData) headers.authorization = `tma ${initData}`;
       if (o.contentType !== null) headers["content-type"] = o.contentType ?? "image/png";
-      const init = { method: o.method ?? "POST", headers, body, ...(body instanceof ReadableStream ? { duplex: "half" } : {}) } as RequestInit;
+      const init = {
+        method: o.method ?? "POST",
+        headers,
+        body,
+        ...(body instanceof ReadableStream ? { duplex: "half" } : {}),
+      } as RequestInit;
       const req = new Request(`https://example.test/api/app/${o.bot ?? BOT_ID}/card`, init);
       return handleAppApi(req, env, deps);
     },
@@ -127,7 +133,9 @@ describe("POST /api/app/:botId/card: success", () => {
     const c = await ctx();
     const bytes = png(1234);
     const j = (await (await c.post(bytes)).json()) as { id: string };
-    const row = c.db.rows<{ id: string; bot_id: string; user_id: number; png: Uint8Array; created_at: number }>("SELECT * FROM cards")[0];
+    const row = c.db.rows<{ id: string; bot_id: string; user_id: number; png: Uint8Array; created_at: number }>(
+      "SELECT * FROM cards",
+    )[0];
     expect(row).toMatchObject({ id: j.id, bot_id: BOT_ID, user_id: USER, created_at: NOW + 10 });
     expect(eqBytes(row.png, bytes)).toBe(true);
   });
@@ -195,7 +203,7 @@ describe("savePreparedInlineMessage call", () => {
   it("result.id is within the 1-64 byte limit", async () => {
     const c = await ctx();
     await c.post(png());
-    expect(((c.calls[0].body.result as { id: string }).id).length).toBeLessThanOrEqual(64);
+    expect((c.calls[0].body.result as { id: string }).id.length).toBeLessThanOrEqual(64);
   });
 
   it("adds the caption from x-card-caption (percent-encoded UTF-8)", async () => {
@@ -222,20 +230,42 @@ describe("savePreparedInlineMessage call", () => {
 
   it("returns the expiry when Telegram gives one and null otherwise", async () => {
     const f = (async () => new Response(JSON.stringify({ ok: true, result: { id: "p" } }))) as unknown as typeof fetch;
-    const r = await savePrepared({ fetchFn: f, token: BOT_TOKEN, botId: "b", userId: 1, cardId: "c", url: "https://x/c.png" });
+    const r = await savePrepared({
+      fetchFn: f,
+      token: BOT_TOKEN,
+      botId: "b",
+      userId: 1,
+      cardId: "c",
+      url: "https://x/c.png",
+    });
     expect(r).toEqual({ id: "p", expiresAt: null });
   });
 });
 
 describe("savePreparedInlineMessage failures never lose the card", () => {
   const failures: [string, (u: string, b: Record<string, unknown>) => Response | Promise<Response>][] = [
-    ["ok:false", () => new Response(JSON.stringify({ ok: false, error_code: 400, description: "Bad Request: wrong file identifier/HTTP URL specified" }), { status: 400 })],
+    [
+      "ok:false",
+      () =>
+        new Response(
+          JSON.stringify({
+            ok: false,
+            error_code: 400,
+            description: "Bad Request: wrong file identifier/HTTP URL specified",
+          }),
+          { status: 400 },
+        ),
+    ],
     ["HTTP 500 with a non-JSON body", () => new Response("<html>oops</html>", { status: 500 })],
     ["200 with ok:true but no result", () => new Response(JSON.stringify({ ok: true }), { status: 200 })],
     ["result.id missing", () => new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 })],
     ["result.id not a string", () => new Response(JSON.stringify({ ok: true, result: { id: 5 } }), { status: 200 })],
     ["empty result.id", () => new Response(JSON.stringify({ ok: true, result: { id: "" } }), { status: 200 })],
-    ["429 flood", () => new Response(JSON.stringify({ ok: false, error_code: 429, parameters: { retry_after: 3 } }), { status: 429 })],
+    [
+      "429 flood",
+      () =>
+        new Response(JSON.stringify({ ok: false, error_code: 429, parameters: { retry_after: 3 } }), { status: 429 }),
+    ],
     [
       "network error",
       () => {
@@ -256,7 +286,9 @@ describe("savePreparedInlineMessage failures never lose the card", () => {
     expect(j.prepared_expires_at).toBeNull();
     expect(j.url).toBe(`https://example.test/card/${j.id}.png`);
     expect(c.db.rows("SELECT id FROM cards")).toHaveLength(1);
-    expect(lines.some((l) => l.includes('"level":"warn"') && l.includes("cards: savePreparedInlineMessage"))).toBe(true);
+    expect(lines.some((l) => l.includes('"level":"warn"') && l.includes("cards: savePreparedInlineMessage"))).toBe(
+      true,
+    );
   });
 
   it("the bot token never reaches the logs, not even from a network error that quotes the URL", async () => {
@@ -275,7 +307,9 @@ describe("savePreparedInlineMessage failures never lose the card", () => {
   it("the Telegram description is logged truncated", async () => {
     const lines: string[] = [];
     setLogSink((_l, line) => lines.push(line));
-    const c = await ctx({ tg: () => new Response(JSON.stringify({ ok: false, description: "d".repeat(5000) }), { status: 400 }) });
+    const c = await ctx({
+      tg: () => new Response(JSON.stringify({ ok: false, description: "d".repeat(5000) }), { status: 400 }),
+    });
     await c.post(png());
     const warn = lines.find((l) => l.includes("rejected"))!;
     expect(warn.length).toBeLessThan(1000);
@@ -565,7 +599,14 @@ describe("POST card: degradation (DEC-013)", () => {
 describe("GET /card/<id>.png", () => {
   async function stored(c: Ctx, age = 0, bytes = png(500)): Promise<string> {
     const id = newCardId();
-    c.db.exec("INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, ?, ?, ?, ?)", id, BOT_ID, USER, bytes, NOW - age);
+    c.db.exec(
+      "INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, ?, ?, ?, ?)",
+      id,
+      BOT_ID,
+      USER,
+      bytes,
+      NOW - age,
+    );
     return id;
   }
   const get = (c: Ctx, id: string, o: { cache?: MapCache; method?: string; path?: string } = {}) =>
@@ -686,7 +727,11 @@ describe("GET /card/<id>.png", () => {
     await get(c, young, { cache });
     await get(c, old, { cache });
     await get(c, almost, { cache });
-    expect(cache.puts.map((p) => p.cacheControl)).toEqual(["public, max-age=86400", "public, max-age=3600", "public, max-age=5"]);
+    expect(cache.puts.map((p) => p.cacheControl)).toEqual([
+      "public, max-age=86400",
+      "public, max-age=3600",
+      "public, max-age=5",
+    ]);
   });
 
   it("the cache key is the canonical URL: a query string does not create a second copy", async () => {
@@ -748,15 +793,27 @@ describe("GET /card/<id>.png", () => {
       const fake = {
         prepare: () => ({ bind: () => ({ first: async () => ({ png, created_at: NOW }) }) }),
       } as never;
-      const r = await serveCard({ req: new Request(`https://example.test/card/${newCardId()}.png`), db: fake, now: NOW, nowMs: NOW * 1000 });
+      const r = await serveCard({
+        req: new Request(`https://example.test/card/${newCardId()}.png`),
+        db: fake,
+        now: NOW,
+        nowMs: NOW * 1000,
+      });
       expect(r.status).toBe(200);
       expect(eqBytes(new Uint8Array(await r.arrayBuffer()), bytes)).toBe(true);
     }
   });
 
   it("a row whose png is garbage (null) is a 404, not a crash", async () => {
-    const fake = { prepare: () => ({ bind: () => ({ first: async () => ({ png: null, created_at: NOW }) }) }) } as never;
-    const r = await serveCard({ req: new Request(`https://example.test/card/${newCardId()}.png`), db: fake, now: NOW, nowMs: NOW * 1000 });
+    const fake = {
+      prepare: () => ({ bind: () => ({ first: async () => ({ png: null, created_at: NOW }) }) }),
+    } as never;
+    const r = await serveCard({
+      req: new Request(`https://example.test/card/${newCardId()}.png`),
+      db: fake,
+      now: NOW,
+      nowMs: NOW * 1000,
+    });
     expect(r.status).toBe(404);
   });
 
@@ -804,7 +861,12 @@ describe("cron purge", () => {
     const db = new SqliteDb();
     add(db, "a".repeat(22), NOW - CARD_TTL_S - 5);
     await purgeExpiredCards(db, NOW);
-    const r = await serveCard({ req: new Request(`https://example.test/card/${"a".repeat(22)}.png`), db, now: NOW, nowMs: NOW * 1000 });
+    const r = await serveCard({
+      req: new Request(`https://example.test/card/${"a".repeat(22)}.png`),
+      db,
+      now: NOW,
+      nowMs: NOW * 1000,
+    });
     expect(r.status).toBe(404);
   });
 });
@@ -868,7 +930,10 @@ describe("POST card: JPEG", () => {
     ["width above 4096", makeJpeg(4097, 8)],
     ["height above 4096", makeJpeg(8, 5000)],
     ["zero width", makeJpeg(0, 8)],
-    ["no frame header (SOS first)", Uint8Array.from([0xff, 0xd8, 0xff, 0xda, 0x00, 0x08, 1, 1, 0, 0, 0x3f, 0, 9, 9, 0xff, 0xd9])],
+    [
+      "no frame header (SOS first)",
+      Uint8Array.from([0xff, 0xd8, 0xff, 0xda, 0x00, 0x08, 1, 1, 0, 0, 0x3f, 0, 9, 9, 0xff, 0xd9]),
+    ],
     ["too short", Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])],
   ])("400 invalid_jpeg for %s", async (_n, body) => {
     const c = await ctx();
@@ -895,7 +960,10 @@ describe("POST card: JPEG", () => {
 
   it("an invalid JPEG does not consume the hourly quota", async () => {
     const c = await ctx();
-    for (let i = 0; i < 12; i++) await c.post(Uint8Array.from([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]), { contentType: "image/jpeg" });
+    for (let i = 0; i < 12; i++)
+      await c.post(Uint8Array.from([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]), {
+        contentType: "image/jpeg",
+      });
     expect((await c.post(jpeg(), { contentType: "image/jpeg" })).status).toBe(201);
   });
 });
@@ -907,7 +975,13 @@ describe("GET /card/<id>.jpg", () => {
     return { id: ((await r.json()) as { id: string }).id, bytes };
   }
   const get = (c: Ctx, path: string, cache?: MapCache, method = "GET") =>
-    serveCard({ req: new Request(`https://example.test${path}`, { method }), db: c.db, now: NOW + 10, nowMs: (NOW + 10) * 1000, cache });
+    serveCard({
+      req: new Request(`https://example.test${path}`, { method }),
+      db: c.db,
+      now: NOW + 10,
+      nowMs: (NOW + 10) * 1000,
+      cache,
+    });
 
   it("serves a JPEG with image/jpeg and the exact bytes", async () => {
     const c = await ctx();
@@ -939,7 +1013,14 @@ describe("GET /card/<id>.jpg", () => {
   it("a legacy row (mime NULL) is a PNG", async () => {
     const c = await ctx();
     const id = newCardId();
-    c.db.exec("INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, ?, ?, ?, ?)", id, BOT_ID, USER, png(), NOW);
+    c.db.exec(
+      "INSERT INTO cards (id, bot_id, user_id, png, created_at) VALUES (?, ?, ?, ?, ?)",
+      id,
+      BOT_ID,
+      USER,
+      png(),
+      NOW,
+    );
     expect((await get(c, `/card/${id}.png`)).headers.get("content-type")).toBe("image/png");
   });
 

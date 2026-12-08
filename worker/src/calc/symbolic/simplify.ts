@@ -252,7 +252,8 @@ function mulSums(a: Sum, b: Sum, ctx: Ctx): Sum {
     return [mulTerm(s, atomTerm(m))];
   }
   const limit = ctx.expand ? CAP : 16;
-  if (a.length * b.length <= limit && (ctx.expand || (!a.some(sticky) && !b.some(sticky)))) return distribute(a, b, ctx);
+  if (a.length * b.length <= limit && (ctx.expand || (!a.some(sticky) && !b.some(sticky))))
+    return distribute(a, b, ctx);
   return [mulTerm(atomTerm(a), atomTerm(b))];
 }
 
@@ -358,7 +359,14 @@ function powSums(a: Sum, ex: Sum, ctx: Ctx): Sum {
   if (eq !== null) return powConst(a, eq, ctx);
   const ac = constOf(a);
   if (ac !== null && qeq(ac, Q1)) return one();
-  if (isConstE(a) && ex.length === 1 && ex[0].fs.length === 1 && ex[0].fs[0].b.type === "call" && ex[0].fs[0].b.name === "ln" && qeq(ex[0].fs[0].e, Q1)) {
+  if (
+    isConstE(a) &&
+    ex.length === 1 &&
+    ex[0].fs.length === 1 &&
+    ex[0].fs[0].b.type === "call" &&
+    ex[0].fs[0].b.name === "ln" &&
+    qeq(ex[0].fs[0].e, Q1)
+  ) {
     // e^(c ln u) = u^c
     const u = ex[0].fs[0].b.args[0];
     return powConst(fromNode(u, ctx), ex[0].c, ctx);
@@ -466,8 +474,30 @@ function trigSpecial(name: string, a: Sum, ctx: Ctx): Sum | null {
 const ODD = new Set(["sin", "tan", "cot", "csc", "asin", "atan", "sinh", "tanh"]);
 const EVEN = new Set(["cos", "sec", "cosh"]);
 const ARITY1 = new Set([
-  "sin", "cos", "tan", "cot", "sec", "csc", "asin", "acos", "atan", "sinh", "cosh", "tanh", "ln", "log10", "log2", "sqrt", "cbrt",
-  "exp", "abs", "floor", "ceil", "trunc", "sign", "fact",
+  "sin",
+  "cos",
+  "tan",
+  "cot",
+  "sec",
+  "csc",
+  "asin",
+  "acos",
+  "atan",
+  "sinh",
+  "cosh",
+  "tanh",
+  "ln",
+  "log10",
+  "log2",
+  "sqrt",
+  "cbrt",
+  "exp",
+  "abs",
+  "floor",
+  "ceil",
+  "trunc",
+  "sign",
+  "fact",
 ]);
 
 function atomCall(name: string, args: Sum[]): Sum {
@@ -490,7 +520,8 @@ function fnSum(name: string, as: Sum[], ctx: Ctx): Sum {
       return powSums(as[0], as[1], ctx);
     case "log":
       if (as.length === 1) return fnSum("log10", as, ctx);
-      if (as.length === 2) return mulSums(fnSum("ln", [as[0]], ctx), powConst(fnSum("ln", [as[1]], ctx), QM1, ctx), ctx);
+      if (as.length === 2)
+        return mulSums(fnSum("ln", [as[0]], ctx), powConst(fnSum("ln", [as[1]], ctx), QM1, ctx), ctx);
       throw new SymbolicError("invalid", "log expects 1 or 2 arguments");
     case "ln": {
       const c = constOf(a);
@@ -512,7 +543,14 @@ function fnSum(name: string, as: Sum[], ctx: Ctx): Sum {
       if (c !== null) return constSum(qabs(c));
       if (a.length === 1) {
         if (a[0].c.n < 0n) return fnSum("abs", [negSum(a)], ctx);
-        if (qeq(a[0].c, Q1) && a[0].fs.length === 1 && a[0].fs[0].b.type === "call" && a[0].fs[0].b.name === "abs" && qeq(a[0].fs[0].e, Q1)) return a;
+        if (
+          qeq(a[0].c, Q1) &&
+          a[0].fs.length === 1 &&
+          a[0].fs[0].b.type === "call" &&
+          a[0].fs[0].b.name === "abs" &&
+          qeq(a[0].fs[0].e, Q1)
+        )
+          return a;
       }
       return atomCall("abs", [a]);
     }
@@ -598,8 +636,14 @@ export function fromNode(n: Node, ctx: Ctx): Sum {
           const r = fromNode(n.right, ctx);
           const lc = constOf(l);
           const rc = constOf(r);
-          if (lc !== null && rc !== null && qisInt(lc) && qisInt(rc) && lc.n >= 0n && rc.n > 0n) return constSum(q(lc.n % rc.n));
-          return [{ c: Q1, fs: [mkFac({ type: "binary", op: "mod", left: buildSum(l), right: buildSum(r), pos: 0, end: 0 }, Q1)] }];
+          if (lc !== null && rc !== null && qisInt(lc) && qisInt(rc) && lc.n >= 0n && rc.n > 0n)
+            return constSum(q(lc.n % rc.n));
+          return [
+            {
+              c: Q1,
+              fs: [mkFac({ type: "binary", op: "mod", left: buildSum(l), right: buildSum(r), pos: 0, end: 0 }, Q1)],
+            },
+          ];
         }
         default: {
           const fac: Array<[Node, 1 | -1]> = [];
@@ -704,4 +748,3 @@ export function sumToNode(s: Sum): Node {
 export function sameNode(a: Node, b: Node): boolean {
   return key(a) === key(b);
 }
-

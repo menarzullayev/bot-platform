@@ -45,7 +45,11 @@ export function installGuest(bot: Bot, svc: Svc): void {
         else {
           count(svc.db, svc.botId, "f:guest");
           const extra = c.variants.map((v) => `≈ ${code(lang, v)}`);
-          built = { text: [resultMessage(lang, c, c.result), ...extra].join("\n"), html: true, title: c.result.slice(0, 100) };
+          built = {
+            text: [resultMessage(lang, c, c.result), ...extra].join("\n"),
+            html: true,
+            title: c.result.slice(0, 100),
+          };
         }
       }
     } catch (e) {

@@ -70,7 +70,12 @@ const ROWS: Row[] = [
   ["volume", "ml", "0.001", "ml|milliliter|millilitre|millilitr|mililitro|mililitre|миллилитр|мл|مل"],
   ["volume", "cl", "0.01", "cl|centiliter|centilitre|santilitr|сантилитр|сл"],
   ["volume", "dl", "0.1", "dl|deciliter|decilitre|detsilitr|децилитр|дл"],
-  ["volume", "m3", "1000", "m3|m³|cubic meter|cubic metre|kub metr|kub m|kubometr|metro cubico|metreküp|metrekup|m kup|кубометр|куб м|м3|кубический метр"],
+  [
+    "volume",
+    "m3",
+    "1000",
+    "m3|m³|cubic meter|cubic metre|kub metr|kub m|kubometr|metro cubico|metreküp|metrekup|m kup|кубометр|куб м|м3|кубический метр",
+  ],
   ["volume", "cm3", "0.001", "cm3|cc|cubic centimeter|cubic centimetre|kub santimetr|см3|кубический сантиметр|куб см"],
   ["volume", "gal", "3.785411784", "gal|gallon|gallons|galon|galones|us gallon|галлон|галлонов|галлоны"],
   ["volume", "qt", "0.946352946", "qt|quart|quarts"],
@@ -80,8 +85,18 @@ const ROWS: Row[] = [
   ["volume", "tbsp", "0.01478676478125", "tbsp|tablespoon|osh qoshiq|столовая ложка|столовых ложек|cucharada"],
   ["volume", "tsp", "0.00492892159375", "tsp|teaspoon|choy qoshiq|чайная ложка|чайных ложек|cucharadita"],
   // ---- area (base: square metre) ----
-  ["area", "m2", "1", "m2|m²|sqm|sq m|square meter|square metre|kv m|kvm|kvadrat metr|квм|кв м|м2|квадратный метр|квадратных метров|metro cuadrado|metrekare|m kare"],
-  ["area", "km2", "1000000", "km2|sq km|sqkm|square kilometer|square kilometre|kv km|kvkm|kvadrat kilometr|км2|кв км|квкм|квадратный километр|kilometrekare|km kare"],
+  [
+    "area",
+    "m2",
+    "1",
+    "m2|m²|sqm|sq m|square meter|square metre|kv m|kvm|kvadrat metr|квм|кв м|м2|квадратный метр|квадратных метров|metro cuadrado|metrekare|m kare",
+  ],
+  [
+    "area",
+    "km2",
+    "1000000",
+    "km2|sq km|sqkm|square kilometer|square kilometre|kv km|kvkm|kvadrat kilometr|км2|кв км|квкм|квадратный километр|kilometrekare|km kare",
+  ],
   ["area", "cm2", "0.0001", "cm2|sq cm|square centimeter|kv sm|см2|кв см|квадратный сантиметр"],
   ["area", "mm2", "0.000001", "mm2|sq mm|square millimeter|мм2|кв мм"],
   ["area", "ha", "10000", "ha|hectare|hectares|gektar|hektar|hectarea|гектар|га|гектаров|هكتار"],
@@ -106,19 +121,34 @@ const ROWS: Row[] = [
   ],
   ["temperature", "k", "1", "k|°k|degk|kelvin|kelvins|келвин|кельвин|кельвина|кельвинов|كلفن"],
   // ---- speed (base: metre per second) ----
-  ["speed", "m/s", "1", "m/s|mps|m s|metr/sekund|metro por segundo|м/с|m/sn|mt/s|meters per second|metres per second|метров в секунду"],
+  [
+    "speed",
+    "m/s",
+    "1",
+    "m/s|mps|m s|metr/sekund|metro por segundo|м/с|m/sn|mt/s|meters per second|metres per second|метров в секунду",
+  ],
   [
     "speed",
     "kmh",
     "1000/3600",
     "kmh|km/h|kph|kmph|km/hr|km/soat|km/sa|km/saat|км/ч|кмч|km por hora|kilometers per hour|kilometres per hour|kilometr/soat|километров в час|километр в час|كم/س",
   ],
-  ["speed", "mph", "1609.344/3600", "mph|mi/h|mi/hr|miles per hour|mil/soat|миль в час|миль/ч|милях в час|millas por hora"],
+  [
+    "speed",
+    "mph",
+    "1609.344/3600",
+    "mph|mi/h|mi/hr|miles per hour|mil/soat|миль в час|миль/ч|милях в час|millas por hora",
+  ],
   ["speed", "kn", "1852/3600", "kn|kt|knot|knots|uzel|узел|узлов|узла|nudo|nudos"],
   ["speed", "ft/s", "0.3048", "ft/s|fts|feet per second|fut/s|фут/с"],
   // ---- time (base: second) ----
   ["time", "s", "1", "s|sec|secs|second|seconds|soniya|saniye|sn|segundo|segundos|секунда|секунд|секунды|сек|с|ثانية"],
-  ["time", "ms", "0.001", "ms|msec|millisecond|milliseconds|millisekund|milisaniye|milisegundo|миллисекунда|миллисекунд|мс"],
+  [
+    "time",
+    "ms",
+    "0.001",
+    "ms|msec|millisecond|milliseconds|millisekund|milisaniye|milisegundo|миллисекунда|миллисекунд|мс",
+  ],
   ["time", "us", "0.000001", "us|µs|μs|microsecond|microseconds|mikrosekund|mks|мкс"],
   ["time", "min", "60", "min|mins|minute|minutes|daqiqa|dakika|minuto|minutos|минута|минут|минуты|мин|dk|دقيقة"],
   ["time", "h", "3600", "h|hr|hrs|hour|hours|soat|saat|sa|hora|horas|час|часов|часа|ч|ساعة"],
@@ -157,9 +187,19 @@ const ROWS: Row[] = [
   ["energy", "j", "1", "j|joule|joules|joul|julio|julios|jul|джоуль|дж|جول"],
   ["energy", "kj", "1000", "kj|kilojoule|kilojoul|kilojulio|кдж|килоджоуль"],
   ["energy", "cal", "4.184", "cal|calorie|calories|kaloriya|kalori|caloria|calorias|калория|кал|калорий"],
-  ["energy", "kcal", "4184", "kcal|kilocalorie|kilocalories|kilokaloriya|kilokalori|kilocaloria|ккал|килокалория|килокалорий"],
+  [
+    "energy",
+    "kcal",
+    "4184",
+    "kcal|kilocalorie|kilocalories|kilokaloriya|kilokalori|kilocaloria|ккал|килокалория|килокалорий",
+  ],
   ["energy", "wh", "3600", "wh|watt hour|vatt soat|ватт час|вт ч|втч|watt saat"],
-  ["energy", "kwh", "3600000", "kwh|kilowatt hour|kilowatt hours|kilovatt soat|kvt soat|kvtch|kvts|киловатт час|квт ч|квтч|kilowatt saat|كيلوواط ساعة"],
+  [
+    "energy",
+    "kwh",
+    "3600000",
+    "kwh|kilowatt hour|kilowatt hours|kilovatt soat|kvt soat|kvtch|kvts|киловатт час|квт ч|квтч|kilowatt saat|كيلوواط ساعة",
+  ],
   ["energy", "ev", "0.0000000000000000001602176634", "ev|electronvolt|electron volt|электронвольт|эв"],
   ["energy", "btu", "1055.05585262", "btu"],
   // ---- angle (base: degree) ----
@@ -173,12 +213,31 @@ const ROWS: Row[] = [
   ["power", "w", "1", "w|watt|watts|vatt|vatio|vatios|ватт|вт|واط"],
   ["power", "kw", "1000", "kw|kilowatt|kilowatts|kilovatt|киловатт|квт|كيلوواط"],
   ["power", "mw", "1000000", "mw|megawatt|megawatts|megavatt|мегаватт|мвт"],
-  ["power", "hp", "745.69987158227022", "hp|horsepower|ot kuchi|beygir gucu|beygir|caballo|caballos|лошадиная сила|лошадиных сил|л с|лс"],
+  [
+    "power",
+    "hp",
+    "745.69987158227022",
+    "hp|horsepower|ot kuchi|beygir gucu|beygir|caballo|caballos|лошадиная сила|лошадиных сил|л с|лс",
+  ],
   ["power", "ps", "735.49875", "ps|metric horsepower|metric hp|cv|caballo de vapor|pferdestarke"],
 ];
 
 // Words that mean degrees of angle or of temperature. They resolve to the angle unit with a Celsius alternative.
-const DEGREE_WORDS = new Set(["deg", "degrees", "degree", "gradus", "daraja", "derece", "grado", "grados", "градус", "градуса", "градусов", "°", "درجة"]);
+const DEGREE_WORDS = new Set([
+  "deg",
+  "degrees",
+  "degree",
+  "gradus",
+  "daraja",
+  "derece",
+  "grado",
+  "grados",
+  "градус",
+  "градуса",
+  "градусов",
+  "°",
+  "درجة",
+]);
 
 /** Lower-case, strip accents, apostrophes, dots and hyphens; collapse whitespace. Shared with currency.ts. */
 export function normalizeToken(s: string): string {
@@ -227,8 +286,7 @@ function build(): void {
   for (const [category, code, factor, names] of ROWS) {
     const base: UnitRef = code === "c" ? celsius : Object.freeze({ code, category });
     info.set(code, { ref: base, factor });
-    const ambiguous: UnitRef =
-      code === "deg" ? Object.freeze({ code, category, alt: celsius }) : base;
+    const ambiguous: UnitRef = code === "deg" ? Object.freeze({ code, category, alt: celsius }) : base;
     for (const name of names.split("|")) {
       const key = normalizeToken(name);
       if (!key) continue;

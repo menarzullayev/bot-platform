@@ -77,7 +77,8 @@ export function validateEnv(env: Partial<Env>): { ok: true; config: AppConfig } 
   if (!(LANGS as readonly string[]).includes(defaultLang)) errors.push("DEFAULT_LANG: " + LANGS.join("|"));
 
   const maxAge = Number(env.INITDATA_MAX_AGE_S ?? "3600");
-  if (!Number.isInteger(maxAge) || maxAge < 60 || maxAge > 86400) errors.push("INITDATA_MAX_AGE_S: 60..86400 butun son");
+  if (!Number.isInteger(maxAge) || maxAge < 60 || maxAge > 86400)
+    errors.push("INITDATA_MAX_AGE_S: 60..86400 butun son");
 
   const parseLevel = (name: "DEGRADE_L1" | "DEGRADE_L2", dflt: number): number => {
     const raw = env[name];
@@ -98,7 +99,8 @@ export function validateEnv(env: Partial<Env>): { ok: true; config: AppConfig } 
     try {
       const u = new URL(env.PUBLIC_BASE_URL);
       const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
-      if (u.protocol !== "https:" && !(local && u.protocol === "http:")) errors.push("PUBLIC_BASE_URL: https bo'lishi kerak");
+      if (u.protocol !== "https:" && !(local && u.protocol === "http:"))
+        errors.push("PUBLIC_BASE_URL: https bo'lishi kerak");
       if (env.PUBLIC_BASE_URL.endsWith("/")) errors.push("PUBLIC_BASE_URL: oxirida / bo'lmasin");
       publicBaseUrl = env.PUBLIC_BASE_URL;
     } catch {

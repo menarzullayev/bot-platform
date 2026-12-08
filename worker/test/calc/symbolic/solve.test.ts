@@ -68,7 +68,9 @@ describe("solveEquation: roots substituted back", () => {
       if (texts) expect(r.roots.map((x) => x.text)).toEqual(texts);
       for (const root of r.roots) {
         const v = pEval(coeffs, [root.re, root.im]);
-        const scale = coeffs.reduce((s, c) => s + Math.abs(c), 0) * Math.max(1, Math.hypot(root.re, root.im)) ** (coeffs.length - 1);
+        const scale =
+          coeffs.reduce((s, c) => s + Math.abs(c), 0) *
+          Math.max(1, Math.hypot(root.re, root.im)) ** (coeffs.length - 1);
         expect(Math.hypot(v[0], v[1]) / scale, `${eq}: root ${root.text}`).toBeLessThan(1e-9);
       }
       // every root of the polynomial is found: count with multiplicity removed is <= degree, and >= 1

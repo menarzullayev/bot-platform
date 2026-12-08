@@ -23,7 +23,8 @@ export function installWidgetQuery(bot: Bot, svc: Svc): void {
     const wq = (ctx.update as unknown as { widget_query?: WidgetQueryUpdate }).widget_query;
     if (!wq) return next();
 
-    const queryId = typeof wq.id === "string" ? wq.id : typeof wq.widget_query_id === "string" ? wq.widget_query_id : null;
+    const queryId =
+      typeof wq.id === "string" ? wq.id : typeof wq.widget_query_id === "string" ? wq.widget_query_id : null;
     const raw = ctx.api.raw as unknown as Record<string, (payload: Record<string, unknown>) => Promise<unknown>>;
     if (!queryId) {
       log("warn", "calc: widget_query without id", { botId: svc.botId });
