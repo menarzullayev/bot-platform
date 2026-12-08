@@ -2,15 +2,26 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { LANGS, type Lang } from "../../src/env";
-import { buildCalculatorWidget } from "../../src/widget/calculator";
-import { INNER_KEYS, WIDGET_LABELS } from "../../src/widget/labels";
-import { WIDGET_SEND_PREFIX, parseWidgetSendData, widgetSendParams } from "../../src/widget/send";
+import { LANGS, type Lang } from "../../src/infrastructure/env";
+import { buildCalculatorWidget } from "../../src/modules/widget/domain/calculator";
+import { INNER_KEYS, WIDGET_LABELS } from "../../src/modules/widget/domain/labels";
+import {
+  WIDGET_SEND_PREFIX,
+  parseWidgetSendData,
+  widgetSendParams,
+} from "../../src/modules/widget/infrastructure/send";
 
 const HTML_MAX = 30000; // spec: <= 30000 (API limit 32768)
 const ZLIB_MAX = 3800; // spec: <= 3800 (API limit 4096, node zlib may differ by a few dozen bytes)
 
 const zlibSize = (s: string) => deflateSync(Buffer.from(s, "utf8"), { level: 9 }).length;
+
+/** Every .ts file below `dir`, recursively. */
+function tsFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? tsFiles(join(dir, e.name)) : e.name.endsWith(".ts") ? [join(dir, e.name)] : [],
+  );
+}
 
 describe("size limits, every language", () => {
   for (const lang of LANGS) {
@@ -55,9 +66,11 @@ describe("no network or out-of-profile features", () => {
   }
 
   it("production sources contain no eval / new Function", () => {
-    const dir = join(__dirname, "../../src/widget");
-    for (const f of readdirSync(dir)) {
-      const text = readFileSync(join(dir, f), "utf8");
+    // Scans every widget source under the L3 layout; an empty scan would pass vacuously, so it must find files.
+    const files = tsFiles(join(__dirname, "../../src/modules/widget"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
       expect(text, f).not.toMatch(/\beval\s*\(|new\s+Function/);
       expect(text, f).not.toMatch(/\bfetch\s*\(/);
     }

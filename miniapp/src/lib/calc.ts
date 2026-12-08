@@ -1,9 +1,9 @@
 // Calculator logic for the Mini App: evaluation with user prefs, error mapping, keypad editing. Pure, DOM-free.
-// Uses the same evaluator as the bot (worker/src/calc), so results are identical to the chat.
+// Uses the same evaluator as the bot (worker/src/modules/calc/domain), so results are identical to the chat.
 
-import { CalcError, type CalcErrorCode } from "../../../worker/src/calc/errors";
-import { Decimal } from "../../../worker/src/calc/decimal";
-import { evaluate } from "../../../worker/src/calc/evaluate";
+import { CalcError, type CalcErrorCode } from "../../../worker/src/modules/calc/domain/errors";
+import { Decimal } from "../../../worker/src/modules/calc/domain/decimal";
+import { evaluate } from "../../../worker/src/modules/calc/domain/evaluate";
 import { formatRaw, formatResult, type Prefs } from "./num";
 
 export type ErrKey = "err_syntax" | "err_div0" | "err_domain" | "err_overflow" | "err_unknown" | "err_too_long";

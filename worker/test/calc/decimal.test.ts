@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CalcError, Decimal } from "../../src/calc";
+import { CalcError, Decimal } from "../../src/modules/calc/domain";
 
 const D = (x: string | number | bigint) => Decimal.from(x);
 

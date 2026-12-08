@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CalcError, Decimal } from "../../../src/calc";
-import { DICTIONARIES, LANGS } from "../../../src/i18n";
-import { en } from "../../../src/i18n/en";
-import { parseCalcConfig } from "../../../src/templates/calc/config";
+import { CalcError, Decimal } from "../../../src/modules/calc/domain";
+import { DICTIONARIES, LANGS } from "../../../src/shared/i18n";
+import { en } from "../../../src/shared/i18n/en";
+import { parseCalcConfig } from "../../../src/modules/calc/application/config";
 import {
   computeConvertCommand,
   computeInput,
@@ -10,7 +10,7 @@ import {
   mapCalcError,
   renderings,
   type ComputeOptions,
-} from "../../../src/templates/calc/engine";
+} from "../../../src/modules/calc/application/engine";
 import {
   HINT_INTERVAL_S,
   Lru,
@@ -22,7 +22,7 @@ import {
   resetMemory,
   setAns,
   takeHint,
-} from "../../../src/templates/calc/memory";
+} from "../../../src/modules/calc/application/memory";
 import {
   code,
   dateOf,
@@ -34,7 +34,7 @@ import {
   renderError,
   resultMessage,
   shortExpr,
-} from "../../../src/templates/calc/render";
+} from "../../../src/modules/calc/application/render";
 import {
   HISTORY_KEEP,
   addHistory,
@@ -45,7 +45,7 @@ import {
   listHistory,
   resetInsertCounter,
   setUserField,
-} from "../../../src/templates/calc/store";
+} from "../../../src/modules/calc/application/store";
 import { CalcFakeDb, NOW, seedRates, setUser } from "./util";
 
 const baseOpts = (o: Partial<ComputeOptions> = {}): ComputeOptions => ({

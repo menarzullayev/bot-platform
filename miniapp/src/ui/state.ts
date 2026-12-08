@@ -1,6 +1,6 @@
 // Shared application state (a plain object plus change listeners) and the guarded localStorage cache.
 
-import type { FxRates } from "../../../worker/src/calc/currency";
+import type { FxRates } from "../../../worker/src/modules/calc/domain/currency";
 import type { Api } from "../lib/api";
 import { tr, type Lang, type MessageKey, type MsKey } from "../i18n";
 import type { Prefs } from "../lib/num";

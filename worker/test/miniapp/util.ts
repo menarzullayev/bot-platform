@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
-import type { Db, Stmt } from "../../src/db";
-import { encryptToken } from "../../src/crypto";
-import type { Env } from "../../src/env";
+import type { Db, Stmt } from "../../src/infrastructure/db";
+import { encryptToken } from "../../src/infrastructure/crypto";
+import type { Env } from "../../src/infrastructure/env";
 import { TEST_KEY } from "../helpers";
 
 export const BOT_ID = "tezcalc";

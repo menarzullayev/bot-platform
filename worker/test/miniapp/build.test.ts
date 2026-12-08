@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp, type BuildResult } from "../../../miniapp/build.mjs";
-import { en } from "../../src/i18n/en";
+import { en } from "../../src/shared/i18n/en";
 
 // Budget from the task: <= 250 KB gzip for the whole app.
 const MAX_GZIP = 250 * 1024;

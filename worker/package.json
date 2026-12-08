@@ -26,7 +26,8 @@
     "new-style": "node ../scripts/new-style.mjs",
     "atlas-import": "node ../scripts/atlas-import.mjs",
     "shots": "node ../scripts/shots/run.mjs",
-    "shots:update": "node ../scripts/shots/run.mjs --update"
+    "shots:update": "node ../scripts/shots/run.mjs --update",
+    "depcruise": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
     "grammy": "1.48.0"
@@ -37,6 +38,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.0",
     "esbuild": "^0.28.2",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",

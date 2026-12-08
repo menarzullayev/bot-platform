@@ -61,7 +61,7 @@ export default tseslint.config(
   { files: ["test/**/*.ts"], rules: TEST_DEBT_OFF },
   // Plain JS config and scripts sit outside the TypeScript project: no type-aware rules there.
   {
-    files: ["**/*.{js,mjs}"],
+    files: ["**/*.{js,mjs,cjs}"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },

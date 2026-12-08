@@ -1,6 +1,6 @@
 import { Bot } from "grammy";
 import type { BotFullInfo } from "grammy/types";
-import { installPro, type ProDeps } from "../../src/templates/calc/pro";
+import { installPro, type ProDeps } from "../../src/modules/calc/application/pro";
 import { FakeDb } from "../helpers";
 
 export const NOW = 1_700_000_000;

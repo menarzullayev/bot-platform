@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { handleAdmin } from "../src/admin";
-import { decryptToken } from "../src/crypto";
+import { handleAdmin } from "../src/presentation/http/admin";
+import { decryptToken } from "../src/infrastructure/crypto";
 import { ADMIN, FakeDb, TEST_KEY, makeEnv, post } from "./helpers";
 
 const TOKEN = "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345";

@@ -10,8 +10,8 @@ import {
   stepLabel,
   type Step,
   type StepRule,
-} from "../../../src/calc";
-import { LANGS } from "../../../src/i18n";
+} from "../../../src/modules/calc/domain";
+import { LANGS } from "../../../src/shared/i18n";
 
 const LRI = "⁦";
 const PDI = "⁩";

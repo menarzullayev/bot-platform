@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { handleWebhook } from "../../src/webhook";
-import { registerTemplate, unregisterTemplate, type Template } from "../../src/templates";
-import { createPlatformState } from "../../src/ratelimit";
-import { setLogSink } from "../../src/log";
+import { handleWebhook } from "../../src/presentation/http/webhook";
+import { registerTemplate, unregisterTemplate, type Template } from "../../src/modules/templates/application";
+import { createPlatformState } from "../../src/infrastructure/ratelimit";
+import { setLogSink } from "../../src/infrastructure/log";
 import { FakeDb, makeEnv, post, recorder, seedBot } from "../helpers";
 
 const H = { "x-telegram-bot-api-secret-token": "s3cret" };

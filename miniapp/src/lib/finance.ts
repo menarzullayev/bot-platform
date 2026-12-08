@@ -1,7 +1,7 @@
-// Finance tools of the Mini App: field definitions and computation on top of worker/src/calc/finance. Pure, DOM-free.
+// Finance tools of the Mini App: field definitions and computation on top of worker/src/modules/calc/domain/finance. Pure, DOM-free.
 
-import { Decimal } from "../../../worker/src/calc/decimal";
-import type { LocaleCode } from "../../../worker/src/calc/format";
+import { Decimal } from "../../../worker/src/modules/calc/domain/decimal";
+import type { LocaleCode } from "../../../worker/src/modules/calc/domain/format";
 import {
   DEFAULT_VAT_PCT,
   FinanceError,
@@ -12,7 +12,7 @@ import {
   percentChange,
   simpleInterest,
   vat,
-} from "../../../worker/src/calc/finance";
+} from "../../../worker/src/modules/calc/domain/finance";
 import { formatMoney, formatPercent, parseNumber } from "./num";
 
 export type ToolId = "loan" | "vat" | "discount" | "percent" | "compound" | "simple" | "markup";

@@ -2,7 +2,7 @@
 // The visual style is a lazily loaded pack (styles/registry.ts); this file only wires core behaviour to the active kit.
 
 import "./core.css";
-import { detectLang, isLang, isRtl } from "../../worker/src/i18n";
+import { detectLang, isLang, isRtl } from "../../worker/src/shared/i18n";
 import { applyAxes } from "./contract/axes";
 import { DEFAULT_STYLE, isStyleId, parseAxes } from "./contract/model";
 import type { TabsHandle } from "./contract/types";

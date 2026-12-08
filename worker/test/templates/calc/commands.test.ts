@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DICTIONARIES, LANGS, LANG_LABELS } from "../../../src/i18n";
-import { en } from "../../../src/i18n/en";
-import { setLogSink } from "../../../src/log";
-import { PRO_LIMITS } from "../../../src/pro";
-import { parseVatArgs, pickVariable } from "../../../src/templates/calc/commands";
+import { DICTIONARIES, LANGS, LANG_LABELS } from "../../../src/shared/i18n";
+import { en } from "../../../src/shared/i18n/en";
+import { setLogSink } from "../../../src/infrastructure/log";
+import { PRO_LIMITS } from "../../../src/modules/pro/application";
+import { parseVatArgs, pickVariable } from "../../../src/modules/calc/application/commands";
 import { CalcFakeDb, NOW, callback, harness, makePro, seedRates, setUser, text } from "./util";
 
 afterEach(() => setLogSink(null));

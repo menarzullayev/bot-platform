@@ -1,4 +1,4 @@
-import { compileFast, parseExpression, type Ast } from "../../../src/calc";
+import { compileFast, parseExpression, type Ast } from "../../../src/modules/calc/domain";
 
 /** Deterministic pseudo random numbers (mulberry32). */
 export function rng(seed: number): () => number {

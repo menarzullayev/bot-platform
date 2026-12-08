@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
-import worker, { runScheduled } from "../src/index";
-import { setLogSink } from "../src/log";
-import { CARD_TTL_S } from "../src/miniapp/cards";
-import { flushMetrics, isValidKey } from "../src/metrics";
-import { calcTemplate, housekeeping } from "../src/templates/calc";
-import { parseCalcConfig } from "../src/templates/calc/config";
-import type { AppConfig } from "../src/env";
+import worker, { runScheduled } from "../src/runtime";
+import { setLogSink } from "../src/infrastructure/log";
+import { CARD_TTL_S } from "../src/infrastructure/cards";
+import { flushMetrics, isValidKey } from "../src/infrastructure/metrics";
+import { calcTemplate, housekeeping } from "../src/modules/calc/application";
+import { parseCalcConfig } from "../src/modules/calc/application/config";
+import type { AppConfig } from "../src/infrastructure/env";
 import {
   ADMIN_TOKEN,
   BOT_ID,

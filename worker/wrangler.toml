@@ -1,5 +1,5 @@
 name = "bot-platform"
-main = "src/index.ts"
+main = "src/runtime/index.ts"
 compatibility_date = "2026-11-20"
 workers_dev = true
 

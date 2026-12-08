@@ -1,7 +1,7 @@
 // Number parsing/formatting shared by the calculator, converter and finance pages. Pure, DOM-free.
 
-import { Decimal } from "../../../worker/src/calc/decimal";
-import { LOCALE_SYMBOLS, formatDecimal, formatLocale, type LocaleCode } from "../../../worker/src/calc/format";
+import { Decimal } from "../../../worker/src/modules/calc/domain/decimal";
+import { LOCALE_SYMBOLS, formatDecimal, formatLocale, type LocaleCode } from "../../../worker/src/modules/calc/domain/format";
 
 export interface Prefs {
   lang: LocaleCode;

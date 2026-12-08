@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate } from "../../src/calc";
+import { evaluate } from "../../src/modules/calc/domain";
 
 // 30 typical calculator inputs. The threshold is 10 ms per expression (CI can be slow);
 // the measured averages are printed in the assertion message and in the test title output.

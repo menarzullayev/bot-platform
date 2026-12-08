@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RateLimiter, UpdateDedup } from "../../src/ratelimit";
+import { RateLimiter, UpdateDedup } from "../../src/infrastructure/ratelimit";
 
 describe("RateLimiter", () => {
   it("allows a burst up to capacity, then limits", () => {

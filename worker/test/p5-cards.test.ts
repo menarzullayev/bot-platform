@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { Env } from "../src/env";
-import { setLogLevel, setLogSink } from "../src/log";
-import { count, pendingSum } from "../src/metrics";
-import { getDegradation } from "../src/degrade";
-import { handleAppApi } from "../src/miniapp/api";
+import type { Env } from "../src/infrastructure/env";
+import { setLogLevel, setLogSink } from "../src/infrastructure/log";
+import { count, pendingSum } from "../src/infrastructure/metrics";
+import { getDegradation } from "../src/infrastructure/degrade";
+import { handleAppApi } from "../src/presentation/miniapp/api";
 import {
   CAPTION_MAX,
   CARD_MAX_BYTES,
@@ -15,8 +15,8 @@ import {
   readCaption,
   savePrepared,
   serveCard,
-} from "../src/miniapp/cards";
-import type { PlatformDeps } from "../src/templates";
+} from "../src/infrastructure/cards";
+import type { PlatformDeps } from "../src/modules/templates/application";
 import {
   ADMIN_TOKEN,
   BOT_ID,

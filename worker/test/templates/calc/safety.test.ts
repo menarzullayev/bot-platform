@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { setLogSink } from "../../../src/log";
+import { setLogSink } from "../../../src/infrastructure/log";
 import { CalcFakeDb, guest, harness, inline, makePro, seedRates, text } from "./util";
 
 afterEach(() => setLogSink(null));

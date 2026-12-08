@@ -8,7 +8,7 @@ import {
   parseExpression,
   sampleFunction,
   toSegments,
-} from "../../../src/calc";
+} from "../../../src/modules/calc/domain";
 
 const f = (s: string, v = "x") => compileFast(parseExpression(s), v);
 
@@ -51,7 +51,7 @@ describe("compileFast", () => {
     expect(() => compileFast(parseExpression("gcd(x,2)"))).toThrow();
   });
   it("is closure based: no eval / new Function and no DOM or Node APIs in the module", () => {
-    const dir = join(__dirname, "../../../src/calc/symbolic");
+    const dir = join(__dirname, "../../../src/modules/calc/domain/symbolic");
     for (const file of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
       const src = readFileSync(join(dir, file), "utf8");
       expect(src, file).not.toMatch(/\beval\s*\(/);

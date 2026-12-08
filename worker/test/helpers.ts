@@ -1,6 +1,6 @@
-import type { Db, Stmt } from "../src/db";
-import { encryptToken } from "../src/crypto";
-import type { Env } from "../src/env";
+import type { Db, Stmt } from "../src/infrastructure/db";
+import { encryptToken } from "../src/infrastructure/crypto";
+import type { Env } from "../src/infrastructure/env";
 
 export const TEST_KEY = Buffer.alloc(32, 7).toString("base64");
 export const ADMIN = "admin-secret-123";

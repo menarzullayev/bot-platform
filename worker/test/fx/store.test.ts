@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { convertCurrency, Decimal, type FxRates } from "../../src/calc";
-import { isStale, loadRates, saveRates } from "../../src/fx/store";
+import { convertCurrency, Decimal, type FxRates } from "../../src/modules/calc/domain";
+import { isStale, loadRates, saveRates } from "../../src/modules/fx/infrastructure/store";
 import { FxBatchDb, FxFakeDb } from "./fakedb";
 
 const NOW = 1_800_000_000;

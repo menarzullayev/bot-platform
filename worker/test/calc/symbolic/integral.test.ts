@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { definiteIntegral, derivative, integrate, parseExpression, simplify, toText } from "../../../src/calc";
+import {
+  definiteIntegral,
+  derivative,
+  integrate,
+  parseExpression,
+  simplify,
+  toText,
+} from "../../../src/modules/calc/domain";
 import { close, fn, numDiff, points } from "./util";
 
 // [integrand, lo, hi] - the antiderivative is differentiated and compared with the integrand at random points.

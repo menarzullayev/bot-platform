@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PRO_STARS } from "../../src/pro";
+import { DEFAULT_PRO_STARS } from "../../src/modules/pro/application";
 
 const OUT = join(__dirname, "..", "..", "..", "brand", "out");
 const SRC = join(__dirname, "..", "..", "..", "brand", "src");

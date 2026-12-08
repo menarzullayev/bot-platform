@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateEnv } from "../src/env";
+import { validateEnv } from "../src/infrastructure/env";
 import { ADMIN, TEST_KEY } from "./helpers";
 
 const DB = {} as D1Database;

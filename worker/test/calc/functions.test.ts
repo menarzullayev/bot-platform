@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, getConstant, callFunction, Decimal } from "../../src/calc";
+import { evaluate, getConstant, callFunction, Decimal } from "../../src/modules/calc/domain";
 import { err, sig, val } from "./util";
 
 const DEG = { angle: "deg" as const };

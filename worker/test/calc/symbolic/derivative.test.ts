@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { derivative, parseExpression, simplify, toText } from "../../../src/calc";
+import { derivative, parseExpression, simplify, toText } from "../../../src/modules/calc/domain";
 import { close, fn, numDiff, points } from "./util";
 
 // [expression, lo, hi] - the derivative is compared with a central difference at random points of (lo, hi).

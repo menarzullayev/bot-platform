@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { convertUnit, Decimal, findUnit, listUnits, unitAliasConflicts, UnitError } from "../../src/calc";
+import {
+  convertUnit,
+  Decimal,
+  findUnit,
+  listUnits,
+  unitAliasConflicts,
+  UnitError,
+} from "../../src/modules/calc/domain";
 
 const conv = (v: string, a: string, b: string): Decimal => {
   const f = findUnit(a);

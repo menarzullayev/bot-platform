@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVALUATOR_SRC } from "../../src/widget/evaluator";
+import { EVALUATOR_SRC } from "../../src/modules/widget/domain/evaluator";
 
 // `new Function` is allowed in TESTS only: it compiles the exact string that is embedded into the widget.
 const calc = new Function(EVALUATOR_SRC + "\nreturn calc;")() as (e: string, deg?: boolean, ans?: number) => number;

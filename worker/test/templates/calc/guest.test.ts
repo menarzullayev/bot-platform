@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DICTIONARIES } from "../../../src/i18n";
-import { en } from "../../../src/i18n/en";
-import { setLogSink } from "../../../src/log";
+import { DICTIONARIES } from "../../../src/shared/i18n";
+import { en } from "../../../src/shared/i18n/en";
+import { setLogSink } from "../../../src/infrastructure/log";
 import { guest, harness, seedRates, setUser, widgetQuery } from "./util";
 
 afterEach(() => setLogSink(null));

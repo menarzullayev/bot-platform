@@ -2,9 +2,9 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import worker from "../../src/index";
-import type { Env } from "../../src/env";
-import { SITE_CSP } from "../../src/site";
+import worker from "../../src/runtime";
+import type { Env } from "../../src/infrastructure/env";
+import { SITE_CSP } from "../../src/presentation/http/site";
 import { TEST_KEY } from "../helpers";
 import { ADMIN_TOKEN, FakeCtx, SqliteDb } from "../p5-helpers";
 import { BASE, buildToTmp, type Built } from "./helpers";

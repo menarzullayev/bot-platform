@@ -8,11 +8,11 @@ import {
   resetDegradation,
   secondsUntilReset,
   thresholdsOf,
-} from "../src/degrade";
-import { DEFAULT_DEGRADE_L1, DEFAULT_DEGRADE_L2, validateEnv, type Env } from "../src/env";
-import { setLogSink } from "../src/log";
-import { count } from "../src/metrics";
-import { addHistory } from "../src/templates/calc/store";
+} from "../src/infrastructure/degrade";
+import { DEFAULT_DEGRADE_L1, DEFAULT_DEGRADE_L2, validateEnv, type Env } from "../src/infrastructure/env";
+import { setLogSink } from "../src/infrastructure/log";
+import { count } from "../src/infrastructure/metrics";
+import { addHistory } from "../src/modules/calc/application/store";
 import { SqliteDb, dayOfSec } from "./p5-helpers";
 import { TEST_KEY } from "./helpers";
 

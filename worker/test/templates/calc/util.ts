@@ -1,11 +1,11 @@
 import { Bot } from "grammy";
 import type { BotFullInfo } from "grammy/types";
-import type { Db, Stmt } from "../../../src/db";
-import type { AppConfig } from "../../../src/env";
-import { calcTemplate } from "../../../src/templates/calc";
-import { parseCalcConfig, type CalcConfig } from "../../../src/templates/calc/config";
-import { resetMemory, invalidateRates } from "../../../src/templates/calc/memory";
-import { resetInsertCounter } from "../../../src/templates/calc/store";
+import type { Db, Stmt } from "../../../src/infrastructure/db";
+import type { AppConfig } from "../../../src/infrastructure/env";
+import { calcTemplate } from "../../../src/modules/calc/application";
+import { parseCalcConfig, type CalcConfig } from "../../../src/modules/calc/application/config";
+import { resetMemory, invalidateRates } from "../../../src/modules/calc/application/memory";
+import { resetInsertCounter } from "../../../src/modules/calc/application/store";
 import { FakeDb, makeEnv } from "../../helpers";
 
 export const NOW = 1_800_000_000;

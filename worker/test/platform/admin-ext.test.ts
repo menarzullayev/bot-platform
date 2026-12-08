@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { handleAdmin } from "../../src/admin";
-import { registerTemplate, unregisterTemplate, type Template } from "../../src/templates";
+import { handleAdmin } from "../../src/presentation/http/admin";
+import { registerTemplate, unregisterTemplate, type Template } from "../../src/modules/templates/application";
 import { ADMIN, FakeDb, makeEnv, seedBot } from "../helpers";
 
 const auth = { authorization: `Bearer ${ADMIN}` };

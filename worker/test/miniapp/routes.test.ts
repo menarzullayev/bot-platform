@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import worker from "../../src/index";
-import type { Env } from "../../src/env";
-import { CSP, assetPathFor } from "../../src/miniapp/static";
+import worker from "../../src/runtime";
+import type { Env } from "../../src/infrastructure/env";
+import { CSP, assetPathFor } from "../../src/presentation/miniapp/static";
 import { setup } from "./util";
 
 const INDEX_HTML =

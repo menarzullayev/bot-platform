@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { solveEquation, solveSystem } from "../../../src/calc";
+import { solveEquation, solveSystem } from "../../../src/modules/calc/domain";
 
 type C = [number, number]; // complex
 

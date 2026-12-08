@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Decimal, evaluate, parse, parseProgram, tokenize } from "../../src/calc";
+import { Decimal, evaluate, parse, parseProgram, tokenize } from "../../src/modules/calc/domain";
 import { err, val } from "./util";
 
 describe("basic arithmetic", () => {

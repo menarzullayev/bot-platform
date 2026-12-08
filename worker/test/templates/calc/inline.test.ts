@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DICTIONARIES } from "../../../src/i18n";
-import { en } from "../../../src/i18n/en";
-import { setLogSink } from "../../../src/log";
-import { stableId } from "../../../src/templates/calc/inline";
+import { DICTIONARIES } from "../../../src/shared/i18n";
+import { en } from "../../../src/shared/i18n/en";
+import { setLogSink } from "../../../src/infrastructure/log";
+import { stableId } from "../../../src/modules/calc/application/inline";
 import { harness, inline, seedRates, setUser } from "./util";
 
 afterEach(() => setLogSink(null));

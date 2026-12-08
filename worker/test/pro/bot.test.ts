@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { buildPayload, getEntitlement } from "../../src/pro";
-import { setLogSink } from "../../src/log";
-import { requirePro } from "../../src/templates/calc/pro";
-import { en } from "../../src/i18n/en";
+import { buildPayload, getEntitlement } from "../../src/modules/pro/application";
+import { setLogSink } from "../../src/infrastructure/log";
+import { requirePro } from "../../src/modules/calc/application/pro";
+import { en } from "../../src/shared/i18n/en";
 import { FakeDb } from "../helpers";
 import { NOW, PERIOD, callback, command, harness, preCheckout, successfulPayment, user } from "./util";
 import type { Context } from "grammy";

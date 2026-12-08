@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import worker, { runScheduled } from "../src/index";
-import { getDegradation } from "../src/degrade";
-import type { Env } from "../src/env";
-import { setLogLevel, setLogSink } from "../src/log";
-import { FLUSH_AGE_MS, FLUSH_EVENTS, flushMetrics, pendingSum } from "../src/metrics";
-import { CSP } from "../src/miniapp";
-import { SITE_CSP, siteCandidates } from "../src/site";
+import worker, { runScheduled } from "../src/runtime";
+import { getDegradation } from "../src/infrastructure/degrade";
+import type { Env } from "../src/infrastructure/env";
+import { setLogLevel, setLogSink } from "../src/infrastructure/log";
+import { FLUSH_AGE_MS, FLUSH_EVENTS, flushMetrics, pendingSum } from "../src/infrastructure/metrics";
+import { CSP } from "../src/presentation/miniapp";
+import { SITE_CSP, siteCandidates } from "../src/presentation/http/site";
 import { ADMIN_TOKEN, BOT_ID, BOT_TOKEN, FakeCtx, SqliteDb, dayOfSec, initDataFor, makePng } from "./p5-helpers";
 import { TEST_KEY } from "./helpers";
 

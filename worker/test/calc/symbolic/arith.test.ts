@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, explainArithmetic } from "../../../src/calc";
+import { evaluate, explainArithmetic } from "../../../src/modules/calc/domain";
 
 function steps(expr: string, opts = {}) {
   const r = explainArithmetic(expr, opts);

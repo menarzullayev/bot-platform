@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { handleAppApi } from "../../src/miniapp/api";
-import { setLogLevel, setLogSink } from "../../src/log";
-import { PRO_LIMITS } from "../../src/pro";
-import type { PlatformDeps } from "../../src/templates";
+import { handleAppApi } from "../../src/presentation/miniapp/api";
+import { setLogLevel, setLogSink } from "../../src/infrastructure/log";
+import { PRO_LIMITS } from "../../src/modules/pro/application";
+import type { PlatformDeps } from "../../src/modules/templates/application";
 import { BOT_ID, BOT_TOKEN, NOW, apiRequest, initDataFor, makeBotRow, setup, type AppDb } from "./util";
-import type { Env } from "../../src/env";
+import type { Env } from "../../src/infrastructure/env";
 
 const USER = 4242;
 const good = (user = {}, authDate = NOW): string => initDataFor(BOT_TOKEN, { id: USER, ...user }, authDate);

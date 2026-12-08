@@ -1,8 +1,8 @@
 // Converter logic: unit catalogue, currency list and conversion. Pure, DOM-free.
 
-import { convertCurrency, listCurrencies, findCurrency, type FxRates } from "../../../worker/src/calc/currency";
-import { Decimal } from "../../../worker/src/calc/decimal";
-import { convertUnit, findUnit, listUnits, resolveUnitPair, type UnitCategory } from "../../../worker/src/calc/units";
+import { convertCurrency, listCurrencies, findCurrency, type FxRates } from "../../../worker/src/modules/calc/domain/currency";
+import { Decimal } from "../../../worker/src/modules/calc/domain/decimal";
+import { convertUnit, findUnit, listUnits, resolveUnitPair, type UnitCategory } from "../../../worker/src/modules/calc/domain/units";
 
 export type Category = UnitCategory | "currency";
 

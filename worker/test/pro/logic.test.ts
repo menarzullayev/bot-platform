@@ -13,7 +13,7 @@ import {
   processSuccessfulPayment,
   resolvePeriodEnd,
   revokeByCharge,
-} from "../../src/pro";
+} from "../../src/modules/pro/application";
 import { FakeDb } from "../helpers";
 import { DAY, NOW, PERIOD } from "./util";
 

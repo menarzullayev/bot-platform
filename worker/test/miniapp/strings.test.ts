@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DICTIONARIES, LANGS, MESSAGE_KEYS } from "../../src/i18n";
+import { DICTIONARIES, LANGS, MESSAGE_KEYS } from "../../src/shared/i18n";
 import catalogKeys from "../../../miniapp/src/catalog-keys.json";
 import { MS, MS_KEYS, ms, placeholdersOf } from "../../../miniapp/src/strings";
 import { isMsKey, plainText, tr } from "../../../miniapp/src/i18n";

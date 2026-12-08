@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { handleWebhook } from "../src/webhook";
-import { parseForceSubConfig } from "../src/templates/forcesub";
+import { handleWebhook } from "../src/presentation/http/webhook";
+import { parseForceSubConfig } from "../src/modules/forcesub/application/forcesub";
 import { FakeDb, chkUpdate, makeEnv, post, recorder, seedBot, startUpdate } from "./helpers";
 
 const URL = "https://w.test/wh/b1";
