@@ -1,12 +1,11 @@
 name: Deploy
 
-# Faqat CI yashil bo'lgach va repo o'zgaruvchisi DEPLOY_ENABLED=true bo'lganda ishlaydi.
+# Faqat qo'lda (workflow_dispatch) ishlaydi va repo o'zgaruvchisi DEPLOY_ENABLED=true bo'lishi kerak.
+# Push trigger olib tashlandi (0008.53): rollout davomida main ga merge deploy qilmaydi.
+# Push trigger rollout tugagach egasining roziligi bilan qayta tiklanadi.
 # Kerakli secretlar: CLOUDFLARE_API_TOKEN (faqat Workers + D1 huquqi), CLOUDFLARE_ACCOUNT_ID.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,7 +16,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && vars.DEPLOY_ENABLED == 'true' }}
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     environment: production
     defaults:
@@ -25,8 +24,6 @@ jobs:
         working-directory: worker
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
