@@ -5,6 +5,7 @@ import { listEnabledBotConfigs, type Db } from "../infrastructure/db";
 import { validateEnv } from "../infrastructure/env";
 import type { AppConfig, Env } from "../infrastructure/env";
 import { errInfo, log, setLogLevel } from "../infrastructure/log";
+import { reportError } from "../infrastructure/sentry";
 import { API_RE, handleAppApi, serveApp } from "../presentation/miniapp";
 import { serveCard } from "../infrastructure/cards";
 import { count, flushIfDue, flushMetrics, PLATFORM_BOT, type WaitUntil } from "../infrastructure/metrics";
@@ -80,6 +81,7 @@ async function dispatch(
       return await handleAdmin(req, env, deps);
     } catch (e) {
       log("error", "admin failed", { error: errInfo(e) });
+      ctx?.waitUntil(reportError(env.SENTRY_DSN, e, { component: "admin", environment: env.APP_ENV ?? "production" }));
       return new Response(JSON.stringify({ error: "internal" }), {
         status: 500,
         headers: { "content-type": "application/json" },
@@ -94,6 +96,7 @@ async function dispatch(
       return await serveCard({ req, db: env.DB as unknown as Db, now: Math.floor(nowMs / 1000), nowMs, ctx });
     } catch (e) {
       log("error", "card failed", { error: errInfo(e) });
+      ctx?.waitUntil(reportError(env.SENTRY_DSN, e, { component: "card", environment: env.APP_ENV ?? "production" }));
       return new Response("internal", { status: 500 });
     }
   }
@@ -174,9 +177,10 @@ export default {
     }
     setLogLevel(check.config.logLevel);
     ctx.waitUntil(
-      runScheduled(env, { appConfig: check.config }).catch((e: unknown) =>
-        log("error", "scheduled crashed", { error: errInfo(e) }),
-      ),
+      runScheduled(env, { appConfig: check.config }).catch((e: unknown) => {
+        log("error", "scheduled crashed", { error: errInfo(e) });
+        return reportError(env.SENTRY_DSN, e, { component: "scheduled", environment: check.config.appEnv });
+      }),
     );
   },
 } satisfies ExportedHandler<Env>;

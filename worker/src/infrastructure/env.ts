@@ -16,6 +16,8 @@ export interface Env {
   ADMIN_TOKEN: string;
   TOKEN_KEY_PREV?: string;
   FX_API_KEY?: string;
+  /** Sentry DSN (wrangler secret put SENTRY_DSN). Absent = no error reports are sent. */
+  SENTRY_DSN?: string;
   // oddiy sozlama (wrangler.toml [vars] yoki .dev.vars)
   APP_ENV?: string;
   PUBLIC_BASE_URL?: string;
