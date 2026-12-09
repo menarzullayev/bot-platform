@@ -17,8 +17,7 @@ jobs:
       diff-cover-min: 80
       required-files: true
       dependency-cruiser: true
-      # fluent-check off until the Fluent PR (0008.15): no .ftl files yet.
-      fluent-check: false
+      fluent-check: true
 
   # Screenshot regression (DEC-017): 4 styles x 2 themes x 3 viewports x 6 pages + layout checks. Separate job (no `needs`),
   # so it runs in parallel with the main CI and never delays it. Baselines are per platform: miniapp/shots/baseline/linux/.
