@@ -65,4 +65,4 @@ Sirlar git'ga kirmaydi. Production sirlari `wrangler secret put` bilan qo'yiladi
 
 ## Litsenziya
 
-LICENSE hali qo'yilmagan (egasi qarori kutilmoqda; repo ochiq).
+[LICENSE](LICENSE): proprietary, all rights reserved.

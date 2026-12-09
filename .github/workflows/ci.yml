@@ -10,15 +10,14 @@ permissions:
 
 jobs:
   ci:
-    uses: menarzullayev/.github/.github/workflows/ci-node.yml@v1.6
+    uses: menarzullayev/.github/.github/workflows/ci-node.yml@v1.11.1
     with:
       # Node comes from worker/.nvmrc (26). Diff coverage 80 from PR3 on (0008.16): the new error-reporting code is tested.
-      # required-files is off only because LICENSE is the owner's decision (repo is public; see README).
-      # Turn it on when LICENSE is added.
       working-directory: worker
       diff-cover-min: 80
-      required-files: false
+      required-files: true
       dependency-cruiser: true
+      # fluent-check off until the Fluent PR (0008.15): no .ftl files yet.
       fluent-check: false
 
   # Screenshot regression (DEC-017): 4 styles x 2 themes x 3 viewports x 6 pages + layout checks. Separate job (no `needs`),

@@ -6,7 +6,7 @@ The `main` branch is the only supported version. The Worker runs from it after a
 
 ## Reporting a vulnerability
 
-Do not open a public issue. Report privately through GitHub Security Advisories on this repository ("Report a vulnerability"). Include the affected path, steps to reproduce, and the impact you expect. Do not include bot tokens, user data or other secrets in the report.
+Do not open a public issue. Report privately: first the repository's **Security** tab, "Report a vulnerability" (private vulnerability reporting). Second, a direct message to the owner. Include the affected path, steps to reproduce, and the impact you expect. Do not include bot tokens, user data or other secrets in the report.
 
 ## Secrets
 
