@@ -7,7 +7,7 @@
  * Usage (from worker/): node --experimental-strip-types scripts/fluent.ts [--check]
  *   without --check: writes the generated files; with --check: fails if they differ from the sources.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Junk, Message, Placeable, StringLiteral, Term, TextElement, VariableReference, parse } from "@fluent/syntax";
 
@@ -103,24 +103,32 @@ export function build(root: string): Map<string, string> {
   return out;
 }
 
-if (process.argv[1]?.endsWith("fluent.ts") ?? false) {
-  const root = process.cwd();
-  const check = process.argv.includes("--check");
+/** The generated files whose content on disk is not what the sources produce. */
+export function staleFiles(files: Map<string, string>): string[] {
+  return [...files]
+    .filter(([path, content]) => !existsSync(path) || readFileSync(path, "utf8") !== content)
+    .map(([path]) => path);
+}
+
+/** Writes the generated files, or with `check` verifies them. Returns the exit code. */
+export function main(root: string, check: boolean): number {
   const files = build(root);
-  let stale = 0;
-  for (const [path, content] of files) {
-    if (check) {
-      if (!existsSync(path) || readFileSync(path, "utf8") !== content) {
-        console.error(`stale: ${path}`);
-        stale++;
-      }
-    } else {
-      writeFileSync(path, content, "utf8");
-    }
+  if (!check) {
+    mkdirSync(join(root, "src/shared/i18n/generated"), { recursive: true });
+    for (const [path, content] of files) writeFileSync(path, content, "utf8");
+    console.log(`wrote ${String(files.size)} generated files`);
+    return 0;
   }
-  if (stale > 0) {
+  const stale = staleFiles(files);
+  for (const path of stale) console.error(`stale: ${path}`);
+  if (stale.length > 0) {
     console.error("run: node --experimental-strip-types scripts/fluent.ts");
-    process.exit(1);
+    return 1;
   }
-  console.log(check ? "generated files are up to date" : `wrote ${String(files.size)} generated files`);
+  console.log("generated files are up to date");
+  return 0;
+}
+
+if (process.argv[1]?.endsWith("fluent.ts") ?? false) {
+  process.exitCode = main(process.cwd(), process.argv.includes("--check"));
 }

@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { build, compileFtl } from "../../scripts/fluent";
+import { build, compileFtl, main, staleFiles } from "../../scripts/fluent";
 import { MESSAGE_KEYS } from "../../src/shared/i18n/types";
 
 const ROOT = join(__dirname, "../..");
@@ -51,5 +52,65 @@ describe("fluent sources", () => {
 
   it("rejects escape sequences in string literals", () => {
     expect(() => compileFtl('a = {"\\\\"}\n', "t")).toThrow(/escape/);
+  });
+});
+
+describe("fluent build on a temporary copy", () => {
+  let tmp: string;
+  const ftl = (folder: string) => join(tmp, "src/shared/i18n/locales", folder, "bot.ftl");
+  const edit = (folder: string, fn: (text: string) => string) =>
+    writeFileSync(ftl(folder), fn(readFileSync(ftl(folder), "utf8")), "utf8");
+
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), "fluent-"));
+    cpSync(join(ROOT, "src/shared/i18n/locales"), join(tmp, "src/shared/i18n/locales"), { recursive: true });
+  });
+  afterEach(() => {
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("the untouched copy builds", () => {
+    expect(build(tmp).size).toBe(6);
+  });
+
+  it("names the language when a .ftl file is missing", () => {
+    rmSync(ftl("ru"));
+    expect(() => build(tmp)).toThrow(/missing .*ru.bot\.ftl/);
+  });
+
+  it("names the language and the key when a key is missing in one language", () => {
+    edit("tr", (text) => text.replace(/^btn_back = .*$/m, ""));
+    expect(() => build(tmp)).toThrow(/tr: keys differ from en: missing btn_back/);
+  });
+
+  it("names the language and the key for an extra key", () => {
+    edit(
+      "es",
+      (text) => `${text}
+zz_extra = x
+`,
+    );
+    expect(() => build(tmp)).toThrow(/es: keys differ from en: .*extra zz_extra/);
+  });
+
+  it("names the language and the key when the variables differ", () => {
+    edit("ar", (text) => text.replace(/^loan_schedule_title = .*$/m, "loan_schedule_title = { $other }"));
+    expect(() => build(tmp)).toThrow(/ar: loan_schedule_title: variables differ/);
+  });
+
+  it("reports stale files until they are generated", () => {
+    const files = build(tmp);
+    expect(staleFiles(files)).toHaveLength(6);
+    expect(main(tmp, false)).toBe(0);
+    expect(staleFiles(files)).toEqual([]);
+  });
+
+  it("check mode fails on stale files and passes after a write", () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(main(tmp, true)).toBe(1);
+    expect(main(tmp, false)).toBe(0);
+    expect(main(tmp, true)).toBe(0);
+    vi.restoreAllMocks();
   });
 });
