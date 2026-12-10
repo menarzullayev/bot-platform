@@ -6,3 +6,6 @@ pnpm-lock.yaml
 
 # Generated from locales/*/bot.ftl by scripts/fluent.ts (test/i18n/fluent.test.ts checks they are current).
 src/shared/i18n/generated/
+
+# Generated from src/modules/widget/locales/*/labels.ftl by scripts/fluent.ts (test/i18n/fluent.test.ts checks they are current).
+src/modules/widget/generated/
