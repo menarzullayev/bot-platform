@@ -24,7 +24,7 @@ export function toast(text: string, kind: "ok" | "error" = "ok"): void {
 
 // ---- bottom sheet ----
 export interface Sheet {
-  close(): void;
+  close: () => void;
   body: HTMLElement;
 }
 

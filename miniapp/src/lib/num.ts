@@ -30,7 +30,7 @@ export function asciiDigits(s: string): string {
 export function parseNumber(input: string): Decimal | null {
   if (typeof input !== "string") return null;
   let s = asciiDigits(input)
-    .replace(/[\s  ​]/g, "")
+    .replace(/[\s  \u200b]/g, "")
     .replace(/٫/g, ".")
     .replace(/٬/g, ",");
   if (s === "" || s.length > 60) return null;

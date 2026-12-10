@@ -60,6 +60,7 @@ function applyDir(ctx: CanvasRenderingContext2D, text: string, dir: "ltr" | "aut
 /** Cuts `text` so it fits `maxW` with the current font; adds an ellipsis. */
 export function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
   if (ctx.measureText(text).width <= maxW) return text;
+  // eslint-disable-next-line @typescript-eslint/no-misused-spread -- code points on purpose, not UTF-16 units
   const chars = [...text];
   let lo = 0;
   let hi = chars.length;
@@ -102,6 +103,7 @@ export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: num
   let cur = "";
   const flushWord = (w: string): void => {
     // a word wider than a line is broken between characters
+    // eslint-disable-next-line @typescript-eslint/no-misused-spread -- code points on purpose, not UTF-16 units
     let rest = [...w];
     while (rest.length) {
       let n = rest.length;
@@ -117,7 +119,6 @@ export function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: num
       continue;
     }
     if (cur) lines.push(cur);
-    cur = "";
     if (ctx.measureText(w).width <= maxW) cur = w;
     else {
       flushWord(w);
@@ -207,13 +208,14 @@ export function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, si
   ctx.translate(x, y);
   ctx.scale(s, s);
   if (m.plate) {
+    const plate = m.plate; // narrowed here; a const keeps the narrowing inside the closure below
     const r = m.plateRadius ?? 20;
     const fill = (): void => {
-      if (typeof m.plate === "string") ctx.fillStyle = m.plate;
+      if (typeof plate === "string") ctx.fillStyle = plate;
       else {
         const g = ctx.createLinearGradient(4, 4, 68, 68);
-        g.addColorStop(0, m.plate![0]);
-        g.addColorStop(1, m.plate![1]);
+        g.addColorStop(0, plate[0]);
+        g.addColorStop(1, plate[1]);
         ctx.fillStyle = g;
       }
       roundRectPath(ctx, 4, 4, 64, 64, r);

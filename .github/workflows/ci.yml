@@ -75,3 +75,28 @@ jobs:
             miniapp/shots/diff
           retention-days: 7
           if-no-files-found: ignore
+
+  # ESLint for the Mini App and the site (0007 gap 7). The reusable ci job runs `eslint .` inside worker/ only, and ESLint
+  # ignores files outside the config directory, so this job lints both folders from the repo root with the worker's rules.
+  lint-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "12.23.0"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: worker/.nvmrc
+          cache: pnpm
+          cache-dependency-path: worker/pnpm-lock.yaml
+
+      - name: Install (worker dependencies provide ESLint and the rules)
+        working-directory: worker
+        run: pnpm install --frozen-lockfile
+
+      - name: ESLint miniapp and site
+        run: worker/node_modules/.bin/eslint -c eslint.config.mjs --max-warnings 0 miniapp/src site/src

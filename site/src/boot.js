@@ -5,4 +5,6 @@ try {
   var s = localStorage.getItem("tc-style");
   if (t === "light" || t === "dark") r.setAttribute("data-theme", t);
   if (/^(tactile|glass|fintech|techno)$/.test(s)) r.setAttribute("data-style", s);
-} catch (e) {}
+} catch {
+  // the cached theme is only a hint: the default theme stays
+}

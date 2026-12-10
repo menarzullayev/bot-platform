@@ -80,7 +80,7 @@ const PATHS: Record<string, string> = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16l-4-4",
 };
 
-export function icon(name: keyof typeof PATHS | string, size = 22): SVGSVGElement {
+export function icon(name: string, size = 22): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", String(size));

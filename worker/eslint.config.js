@@ -5,7 +5,7 @@ import globals from "globals";
 
 // PR1 (0007 tooling): strict type-checked rules over the worker. The debt below is listed per rule with a
 // `shortcut:` reason and is removed in PR2 (typing), never widened. No file is ignored.
-const SRC_DEBT_OFF = {
+export const SRC_DEBT_OFF = {
   // shortcut: rewrites change behaviour on falsy and number values (as in tezovoztop PR1); revisit in PR2
   "@typescript-eslint/restrict-template-expressions": "off",
   "@typescript-eslint/restrict-plus-operands": "off",
@@ -47,6 +47,9 @@ const TEST_DEBT_OFF = {
   "@typescript-eslint/no-meaningless-void-operator": "off",
   "@typescript-eslint/prefer-promise-reject-errors": "off",
 };
+
+/** Browser globals for the Mini App and site (lint from the repo root, see eslint.config.mjs). */
+export const BROWSER_GLOBALS = globals.browser;
 
 export default tseslint.config(
   { ignores: ["node_modules/**", "dist/**", "public/**", ".wrangler/**"] },

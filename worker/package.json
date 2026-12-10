@@ -13,7 +13,7 @@
     "build": "pnpm run typecheck:app && pnpm run build:app && pnpm run build:site",
     "build:site": "node ../site/build.mjs",
     "build:app": "node ../miniapp/build.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . && cd .. && eslint -c eslint.config.mjs miniapp/src site/src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
