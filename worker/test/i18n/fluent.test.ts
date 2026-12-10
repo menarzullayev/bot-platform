@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { build, compileFtl, main, staleFiles } from "../../scripts/fluent";
+import { build, buildAll, compileFtl, main, staleFiles } from "../../scripts/fluent";
 import { MESSAGE_KEYS } from "../../src/shared/i18n/types";
 
 const ROOT = join(__dirname, "../..");
 
 describe("fluent sources", () => {
   it("generated modules are exactly what the sources produce (no hand edits)", () => {
-    for (const [path, content] of build(ROOT)) {
+    for (const [path, content] of buildAll(ROOT)) {
       expect(readFileSync(path, "utf8"), path).toBe(content);
     }
   });
@@ -55,62 +55,92 @@ describe("fluent sources", () => {
   });
 });
 
+// The sources live in four trees: worker bot texts, widget labels (both under worker/), and the Mini App and site
+// (siblings of worker/). The copy keeps the same layout, so buildAll() resolves the sibling folders inside the copy.
 describe("fluent build on a temporary copy", () => {
   let tmp: string;
-  const ftl = (folder: string) => join(tmp, "src/shared/i18n/locales", folder, "bot.ftl");
-  const edit = (folder: string, fn: (text: string) => string) =>
-    writeFileSync(ftl(folder), fn(readFileSync(ftl(folder), "utf8")), "utf8");
+  let root: string;
+  const source = {
+    bot: (folder: string) => join(root, "src/shared/i18n/locales", folder, "bot.ftl"),
+    widget: (folder: string) => join(root, "src/modules/widget/locales", folder, "labels.ftl"),
+    miniapp: (folder: string) => join(tmp, "miniapp/src/locales", folder, "strings.ftl"),
+    site: (folder: string) => join(tmp, "site/src/locales", folder, "texts.ftl"),
+  };
+  const edit = (path: string, fn: (text: string) => string) =>
+    writeFileSync(path, fn(readFileSync(path, "utf8")), "utf8");
 
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), "fluent-"));
-    cpSync(join(ROOT, "src/shared/i18n/locales"), join(tmp, "src/shared/i18n/locales"), { recursive: true });
+    root = join(tmp, "worker");
+    cpSync(join(ROOT, "src/shared/i18n/locales"), join(root, "src/shared/i18n/locales"), { recursive: true });
+    cpSync(join(ROOT, "src/modules/widget/locales"), join(root, "src/modules/widget/locales"), { recursive: true });
+    cpSync(join(ROOT, "../miniapp/src/locales"), join(tmp, "miniapp/src/locales"), { recursive: true });
+    cpSync(join(ROOT, "../site/src/locales"), join(tmp, "site/src/locales"), { recursive: true });
   });
   afterEach(() => {
     rmSync(tmp, { recursive: true, force: true });
   });
 
-  it("the untouched copy builds", () => {
-    expect(build(tmp).size).toBe(6);
+  it("the untouched copy builds every target", () => {
+    expect(build(root).size).toBe(6);
+    expect(buildAll(root).size).toBe(9);
   });
 
   it("names the language when a .ftl file is missing", () => {
-    rmSync(ftl("ru"));
-    expect(() => build(tmp)).toThrow(/missing .*ru.bot\.ftl/);
+    rmSync(source.bot("ru"));
+    expect(() => build(root)).toThrow(/missing .*ru.bot\.ftl/);
   });
 
   it("names the language and the key when a key is missing in one language", () => {
-    edit("tr", (text) => text.replace(/^btn_back = .*$/m, ""));
-    expect(() => build(tmp)).toThrow(/tr: keys differ from en: missing btn_back/);
+    edit(source.bot("tr"), (text) => text.replace(/^btn_back = .*$/m, ""));
+    expect(() => build(root)).toThrow(/tr: keys differ from en: missing btn_back/);
   });
 
   it("names the language and the key for an extra key", () => {
     edit(
-      "es",
+      source.bot("es"),
       (text) => `${text}
 zz_extra = x
 `,
     );
-    expect(() => build(tmp)).toThrow(/es: keys differ from en: .*extra zz_extra/);
+    expect(() => build(root)).toThrow(/es: keys differ from en: .*extra zz_extra/);
   });
 
   it("names the language and the key when the variables differ", () => {
-    edit("ar", (text) => text.replace(/^loan_schedule_title = .*$/m, "loan_schedule_title = { $other }"));
-    expect(() => build(tmp)).toThrow(/ar: loan_schedule_title: variables differ/);
+    edit(source.bot("ar"), (text) => text.replace(/^loan_schedule_title = .*$/m, "loan_schedule_title = { $other }"));
+    expect(() => build(root)).toThrow(/ar: loan_schedule_title: variables differ/);
+  });
+
+  it("names the widget language when a label is missing", () => {
+    edit(source.widget("uz-cyrl"), (text) => text.replace(/^caption = .*$/m, ""));
+    expect(() => buildAll(root)).toThrow(/uz-cyrl: keys differ from en: missing caption/);
+  });
+
+  it("names the Mini App language and the key when a placeholder differs", () => {
+    edit(source.miniapp("es"), (text) =>
+      text.replace(/^calc_history_count = .*$/m, "calc_history_count = { $x } de { $max }"),
+    );
+    expect(() => buildAll(root)).toThrow(/es: calc_history_count: variables differ/);
+  });
+
+  it("names the site language when a text is missing", () => {
+    edit(source.site("ru"), (text) => text.replace(/^skip = .*$/m, ""));
+    expect(() => buildAll(root)).toThrow(/ru: keys differ from en: missing skip/);
   });
 
   it("reports stale files until they are generated", () => {
-    const files = build(tmp);
-    expect(staleFiles(files)).toHaveLength(6);
-    expect(main(tmp, false)).toBe(0);
+    const files = buildAll(root);
+    expect(staleFiles(files)).toHaveLength(9);
+    expect(main(root, false)).toBe(0);
     expect(staleFiles(files)).toEqual([]);
   });
 
   it("check mode fails on stale files and passes after a write", () => {
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    expect(main(tmp, true)).toBe(1);
-    expect(main(tmp, false)).toBe(0);
-    expect(main(tmp, true)).toBe(0);
+    expect(main(root, true)).toBe(1);
+    expect(main(root, false)).toBe(0);
+    expect(main(root, true)).toBe(0);
     vi.restoreAllMocks();
   });
 });
