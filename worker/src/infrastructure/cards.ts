@@ -156,7 +156,7 @@ export function readCaption(req: Request): string | undefined {
   } catch {
     return undefined;
   }
-  // eslint-disable-next-line no-control-regex
+  // eslint-disable-next-line no-control-regex -- C0 control characters are replaced on purpose (caption text)
   s = s.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
   // eslint-disable-next-line @typescript-eslint/no-misused-spread -- code-point split is intended (not UTF-16 units)
   return s ? [...s].slice(0, CAPTION_MAX).join("") : undefined;
