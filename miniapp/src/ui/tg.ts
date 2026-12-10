@@ -3,14 +3,14 @@
 // runs in demo mode.
 
 interface HapticApi {
-  impactOccurred(style: "light" | "medium" | "heavy" | "rigid" | "soft"): void;
-  notificationOccurred(type: "error" | "success" | "warning"): void;
-  selectionChanged(): void;
+  impactOccurred: (style: "light" | "medium" | "heavy" | "rigid" | "soft") => void;
+  notificationOccurred: (type: "error" | "success" | "warning") => void;
+  selectionChanged: () => void;
 }
 
 interface BackButtonApi {
-  show(): void;
-  hide(): void;
+  show: () => void;
+  hide: () => void;
   onClick(fn: () => void): void;
   offClick(fn: () => void): void;
 }
@@ -22,18 +22,18 @@ export interface WebApp {
   themeParams: Record<string, string | undefined>;
   platform: string;
   version: string;
-  ready(): void;
-  expand(): void;
-  isVersionAtLeast(v: string): boolean;
-  setHeaderColor?(c: string): void;
-  setBackgroundColor?(c: string): void;
-  setBottomBarColor?(c: string): void;
-  disableVerticalSwipes?(): void;
+  ready: () => void;
+  expand: () => void;
+  isVersionAtLeast: (v: string) => boolean;
+  setHeaderColor?: (c: string) => void;
+  setBackgroundColor?: (c: string) => void;
+  setBottomBarColor?: (c: string) => void;
+  disableVerticalSwipes?: () => void;
   BackButton?: BackButtonApi;
   HapticFeedback?: HapticApi;
   /** Bot API 8.0: opens the "share message" picker for a message prepared with savePreparedInlineMessage. */
   shareMessage?(preparedId: string, cb?: (sent: boolean) => void): void;
-  openTelegramLink?(url: string): void;
+  openTelegramLink?: (url: string) => void;
   openInvoice?(url: string, cb?: (status: "paid" | "cancelled" | "failed" | "pending") => void): void;
   onEvent(type: string, fn: () => void): void;
   offEvent?(type: string, fn: () => void): void;
@@ -194,6 +194,8 @@ export function shareMessage(preparedId: string): Promise<boolean> {
       });
     } catch (e) {
       clearTimeout(timer);
+      // the SDK error goes to the caller unchanged (the caller already handles what the SDK throws)
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       reject(e);
     }
   });

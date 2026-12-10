@@ -45,11 +45,11 @@ export interface ButtonOptions {
   /** Required when there is no `label`. */
   ariaLabel?: string;
   title?: string;
-  onClick(): void;
+  onClick: () => void;
 }
 export interface ButtonHandle extends Handle<HTMLButtonElement> {
-  setLabel(text: string): void;
-  setDisabled(disabled: boolean): void;
+  setLabel: (text: string) => void;
+  setDisabled: (disabled: boolean) => void;
 }
 
 export interface IconButtonOptions {
@@ -61,10 +61,10 @@ export interface IconButtonOptions {
   shape?: "plain" | "round";
   /** Icon size in px (default 20). */
   size?: number;
-  onClick(): void;
+  onClick: () => void;
 }
 export interface IconButtonHandle extends Handle<HTMLButtonElement> {
-  setPressed(pressed: boolean): void;
+  setPressed: (pressed: boolean) => void;
 }
 
 export type KeyKind = "digit" | "op" | "fn" | "eq" | "ctl";
@@ -75,7 +75,7 @@ export interface KeyOptions {
   label: string;
   ariaLabel?: string;
   /** Called on press. Keys must not steal focus from the expression field (mousedown is prevented). */
-  onPress(): void;
+  onPress: () => void;
 }
 export type KeyHandle = Handle<HTMLButtonElement>;
 
@@ -86,11 +86,11 @@ export interface ChipOptions {
   pressed?: boolean;
   /** Keep focus where it is (calculator toolbar chips). */
   keepFocus?: boolean;
-  onClick(): void;
+  onClick: () => void;
 }
 export interface ChipHandle extends Handle<HTMLButtonElement> {
-  setLabel(text: string): void;
-  setPressed(pressed: boolean): void;
+  setLabel: (text: string) => void;
+  setPressed: (pressed: boolean) => void;
 }
 
 // ---------- calculator display ----------
@@ -100,18 +100,18 @@ export interface DisplayOptions {
   placeholder: string;
   /** aria-label of the expression input. */
   inputLabel: string;
-  onInput(): void;
-  onEnter(): void;
+  onInput: () => void;
+  onEnter: () => void;
   /** Click on the result line (used to copy a final result). */
-  onResultClick(): void;
+  onResultClick: () => void;
 }
-export interface DisplayHandle extends Handle<HTMLElement> {
+export interface DisplayHandle extends Handle {
   /** The expression `<input>` (core owns its value and selection). */
   readonly input: HTMLInputElement;
   /** Small line above the input ("2+2 ="). */
-  setPrev(text: string): void;
+  setPrev: (text: string) => void;
   /** Result line (role=status, aria-live=polite, tabindex=0). Must set `data-kind` and `data-len` (m|l|xl by text length). */
-  setResult(text: string, kind: ResultKind): void;
+  setResult: (text: string, kind: ResultKind) => void;
 }
 
 // ---------- surfaces ----------
@@ -150,11 +150,11 @@ export interface ResultCardOptions {
   /** Main text is a live region and focusable (converter output). */
   live?: boolean;
   /** Click on the main value (copy). */
-  onMainClick?(): void;
+  onMainClick?: () => void;
   class?: string;
 }
-export interface ResultCardHandle extends Handle<HTMLElement> {
-  update(data: ResultData): void;
+export interface ResultCardHandle extends Handle {
+  update: (data: ResultData) => void;
   /** Slot at the bottom for action buttons (empty by default). */
   readonly actions: HTMLElement;
 }
@@ -165,16 +165,16 @@ export interface NoticeOptions {
   title?: string;
   text?: string;
 }
-export interface NoticeHandle extends Handle<HTMLElement> {
-  update(o: NoticeOptions): void;
+export interface NoticeHandle extends Handle {
+  update: (o: NoticeOptions) => void;
 }
 
-export interface ToastHandle extends Handle<HTMLElement> {
+export interface ToastHandle extends Handle {
   /**
    * Sets text/kind (`data-kind` ok|error) and shows or hides the toast. While visible the root has the attribute
    * `data-show` (core.css positions and fades it on that). Core owns the timer and appends `el` to document.body once.
    */
-  set(text: string, kind: "ok" | "error", visible: boolean): void;
+  set: (text: string, kind: "ok" | "error", visible: boolean) => void;
 }
 
 export interface BadgeOptions {
@@ -188,7 +188,7 @@ export interface LockedOverlayOptions {
   title: string;
   text: string;
   actionLabel: string;
-  onAction(): void;
+  onAction: () => void;
 }
 
 export interface SpinnerOptions {
@@ -205,8 +205,8 @@ export interface TextOptions {
   /** Isolate as left-to-right (numbers, formulas). */
   ltr?: boolean;
 }
-export interface TextHandle extends Handle<HTMLElement> {
-  setText(text: string): void;
+export interface TextHandle extends Handle {
+  setText: (text: string) => void;
 }
 
 // ---------- form controls ----------
@@ -223,24 +223,24 @@ export interface FieldOptions {
   maxLength?: number;
   /** Isolate input direction as LTR (math, numbers). Default true. */
   ltr?: boolean;
-  onInput?(value: string): void;
-  onEnter?(): void;
+  onInput?: (value: string) => void;
+  onEnter?: () => void;
 }
 export interface FieldHandle extends Handle<HTMLLabelElement> {
   readonly input: HTMLInputElement;
-  setValue(value: string): void;
+  setValue: (value: string) => void;
   /** Sets aria-invalid and an optional tooltip/message. */
-  setInvalid(invalid: boolean, message?: string): void;
+  setInvalid: (invalid: boolean, message?: string) => void;
 }
 
 export interface SelectOptions {
   ariaLabel: string;
   text: string;
   /** Opens a picker (the control is a button, not a native select). */
-  onClick(): void;
+  onClick: () => void;
 }
 export interface SelectHandle extends Handle<HTMLButtonElement> {
-  setText(text: string): void;
+  setText: (text: string) => void;
 }
 
 export interface ChooserOptions<T extends string> {
@@ -252,10 +252,10 @@ export interface ChooserOptions<T extends string> {
   roomy?: boolean;
   /** BCP-47 `lang` per option, same order as `options`. */
   langs?: ReadonlyArray<string>;
-  onPick(value: T): void;
+  onPick: (value: T) => void;
 }
-export interface ChooserHandle<T extends string> extends Handle<HTMLElement> {
-  setValue(value: T): void;
+export interface ChooserHandle<T extends string> extends Handle {
+  setValue: (value: T) => void;
 }
 // A chooser root has exactly two children: `[data-part="grid"]` (role=radiogroup of chips, aria-checked) and
 // `[data-part="select"]` (a native <select> with the same options). core.css shows one or the other by window height.
@@ -264,10 +264,10 @@ export interface SegmentedOptions<T extends string> {
   options: ReadonlyArray<readonly [T, string]>;
   value: T;
   label?: string;
-  onPick(value: T): void;
+  onPick: (value: T) => void;
 }
-export interface SegmentedHandle<T extends string> extends Handle<HTMLElement> {
-  setValue(value: T): void;
+export interface SegmentedHandle<T extends string> extends Handle {
+  setValue: (value: T) => void;
 }
 
 export interface ToggleOptions {
@@ -275,11 +275,11 @@ export interface ToggleOptions {
   checked: boolean;
   /** switch = settings row; check = inline checkbox. */
   kind?: "switch" | "check";
-  onChange(checked: boolean): void;
+  onChange: (checked: boolean) => void;
 }
 export interface ToggleHandle extends Handle<HTMLLabelElement> {
   readonly input: HTMLInputElement;
-  setChecked(checked: boolean): void;
+  setChecked: (checked: boolean) => void;
 }
 
 export interface SliderOptions {
@@ -289,13 +289,13 @@ export interface SliderOptions {
   step: number;
   value: number;
   /** Live while dragging. */
-  onInput?(value: number): void;
+  onInput?: (value: number) => void;
   /** On release. */
-  onChange(value: number): void;
+  onChange: (value: number) => void;
 }
-export interface SliderHandle extends Handle<HTMLElement> {
+export interface SliderHandle extends Handle {
   readonly input: HTMLInputElement;
-  setValue(value: number): void;
+  setValue: (value: number) => void;
 }
 
 export interface RowOptions {
@@ -316,10 +316,10 @@ export interface TabSpec {
 export interface TabsOptions {
   tabs: ReadonlyArray<TabSpec>;
   active: string;
-  onSelect(id: string): void;
+  onSelect: (id: string) => void;
 }
-export interface TabsHandle extends Handle<HTMLElement> {
-  setActive(id: string): void;
+export interface TabsHandle extends Handle {
+  setActive: (id: string) => void;
 }
 // Tabs: root `<nav role=tablist>`; each tab is a `<button role=tab aria-label aria-selected data-tab=id>` with
 // `[data-part="label"]` (text) and optional `[data-part="badge"]`. On very narrow windows core.css hides the label of
@@ -331,7 +331,7 @@ export interface SheetOptions {
   title: string;
   closeLabel: string;
 }
-export interface SheetParts extends Handle<HTMLElement> {
+export interface SheetParts extends Handle {
   /** Scrollable content area. */
   readonly body: HTMLElement;
   /** Backdrop; core closes the sheet on click. */
@@ -339,7 +339,7 @@ export interface SheetParts extends Handle<HTMLElement> {
   /** Close button; core closes the sheet on click. */
   readonly closeButton: HTMLElement;
   /** Show/hide transition hook (set `data-open`). */
-  setOpen(open: boolean): void;
+  setOpen: (open: boolean) => void;
 }
 // The sheet root is `role=dialog aria-modal=true aria-label=title`. core owns behaviour (Escape, Telegram BackButton,
 // removal) in ui/overlays.ts; the kit only supplies markup/paint.
@@ -348,8 +348,8 @@ export interface TableOptions {
   columns: ReadonlyArray<string>;
   rows?: ReadonlyArray<ReadonlyArray<string>>;
 }
-export interface TableHandle extends Handle<HTMLElement> {
-  setRows(rows: ReadonlyArray<ReadonlyArray<string>>): void;
+export interface TableHandle extends Handle {
+  setRows: (rows: ReadonlyArray<ReadonlyArray<string>>) => void;
 }
 // Table root is the scroll wrapper; inside is a <table dir=ltr> whose cells carry `data-l` = column label, which
 // core.css uses to turn rows into labelled blocks on narrow windows.
@@ -365,7 +365,7 @@ export interface ListItemOptions {
   selected?: boolean;
   primaryLtr?: boolean;
   secondaryLtr?: boolean;
-  onClick(): void;
+  onClick: () => void;
 }
 export type ListItemHandle = Handle<HTMLButtonElement>;
 
@@ -375,7 +375,7 @@ export interface StepItem {
 }
 export type StepListHandle = Handle<HTMLOListElement>;
 
-export interface PlotFrameHandle extends Handle<HTMLElement> {
+export interface PlotFrameHandle extends Handle {
   /** The drawing surface; core attaches pointer/wheel handlers and paints with the token colours. */
   readonly canvas: HTMLCanvasElement;
 }
@@ -392,10 +392,10 @@ export interface StylePickerOptions {
   label: string;
   /** Text of the badge on styles that are not available yet. */
   soonLabel: string;
-  onPick(id: StyleId): void;
+  onPick: (id: StyleId) => void;
 }
-export interface StylePickerHandle extends Handle<HTMLElement> {
-  setValue(id: StyleId): void;
+export interface StylePickerHandle extends Handle {
+  setValue: (id: StyleId) => void;
 }
 // Style picker: `role=radiogroup`; each card is a `<button role=radio aria-checked data-style-id>`; unavailable
 // styles are `aria-disabled=true` (not clickable) and show `soonLabel`. The mini preview is drawn from the swatch of
@@ -409,13 +409,13 @@ export interface Kit {
   Key(o: KeyOptions): KeyHandle; // "key"
   Chip(o: ChipOptions): ChipHandle; // "chip"
   Display(o: DisplayOptions): DisplayHandle; // "display"
-  Card(o: CardOptions, ...children: Child[]): Handle<HTMLElement>; // "card"
+  Card(o: CardOptions, ...children: Child[]): Handle; // "card"
   ResultCard(o: ResultCardOptions): ResultCardHandle; // "result-card"
   Notice(o: NoticeOptions): NoticeHandle; // "notice"
   Toast(): ToastHandle; // "toast"
-  ProBadge(o: BadgeOptions): Handle<HTMLElement>; // "pro-badge"
-  LockedOverlay(o: LockedOverlayOptions): Handle<HTMLElement>; // "locked-overlay"
-  Spinner(o: SpinnerOptions): Handle<HTMLElement>; // "spinner"
+  ProBadge(o: BadgeOptions): Handle; // "pro-badge"
+  LockedOverlay(o: LockedOverlayOptions): Handle; // "locked-overlay"
+  Spinner(o: SpinnerOptions): Handle; // "spinner"
   Text(o: TextOptions): TextHandle; // "text"
   Field(o: FieldOptions): FieldHandle; // "field"
   Select(o: SelectOptions): SelectHandle; // "select"
@@ -423,7 +423,7 @@ export interface Kit {
   Segmented<T extends string>(o: SegmentedOptions<T>): SegmentedHandle<T>; // "segmented"
   Toggle(o: ToggleOptions): ToggleHandle; // "toggle"
   Slider(o: SliderOptions): SliderHandle; // "slider"
-  Row(o: RowOptions, ...children: Child[]): Handle<HTMLElement>; // "row"
+  Row(o: RowOptions, ...children: Child[]): Handle; // "row"
   Tabs(o: TabsOptions): TabsHandle; // "tabs"
   Sheet(o: SheetOptions): SheetParts; // "sheet"
   Table(o: TableOptions): TableHandle; // "table"
@@ -484,5 +484,5 @@ export interface StylePack {
    * says which scheme that is. Must only use the system font stack, keep text AA-readable and isolate `data.main` as LTR.
    * A pack without it simply offers no share button.
    */
-  drawShareCard?(ctx: CanvasRenderingContext2D, data: ShareData, size: ShareSize, tokens: TokenSet, dark: boolean): void;
+  drawShareCard?: (ctx: CanvasRenderingContext2D, data: ShareData, size: ShareSize, tokens: TokenSet, dark: boolean) => void;
 }

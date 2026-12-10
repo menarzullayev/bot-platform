@@ -61,15 +61,15 @@ export class ApiError extends Error {
 }
 
 export interface Api {
-  me(): Promise<MeResponse>;
-  fx(): Promise<FxPayload>;
-  saveSettings(patch: Partial<Settings> & { lang?: string }): Promise<void>;
+  me: () => Promise<MeResponse>;
+  fx: () => Promise<FxPayload>;
+  saveSettings: (patch: Partial<Settings> & { lang?: string }) => Promise<void>;
   history(): Promise<{ items: HistoryItem[]; limit: number; is_pro: boolean }>;
-  addHistory(expr: string, result: string): Promise<void>;
-  clearHistory(): Promise<void>;
+  addHistory: (expr: string, result: string) => Promise<void>;
+  clearHistory: () => Promise<void>;
   invoice(): Promise<{ link: string; stars: number }>;
   /** Uploads a share-card JPEG (<= 64 KB) with an optional plain-text caption. */
-  card(jpeg: Blob, caption: string): Promise<CardResponse>;
+  card: (jpeg: Blob, caption: string) => Promise<CardResponse>;
 }
 
 export interface ApiOptions {
@@ -96,7 +96,7 @@ export function createApi(o: ApiOptions): Api {
       headers,
       body: init.raw ? init.raw.body : init.body === undefined ? undefined : JSON.stringify(init.body),
     });
-    let data: unknown = null;
+    let data: unknown;
     try {
       data = await res.json();
     } catch {

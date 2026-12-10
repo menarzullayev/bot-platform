@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var root = document.documentElement;
-  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable: still works for this visit */ } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable: still works for this visit */ } }
 
   // ---- theme toggle (auto -> explicit opposite of what is shown now) ----
   var themeBtn = document.getElementById("theme-btn");

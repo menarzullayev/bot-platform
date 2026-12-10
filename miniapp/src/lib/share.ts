@@ -16,7 +16,7 @@ export const CAPTION_LIMIT = 200;
 export interface CanvasLike {
   width: number;
   height: number;
-  getContext(id: "2d", opts?: { alpha: boolean }): CanvasRenderingContext2D | null;
+  getContext: (id: "2d", opts?: { alpha: boolean }) => CanvasRenderingContext2D | null;
   toBlob(cb: (b: Blob | null) => void, type?: string, quality?: number): void;
 }
 
@@ -28,7 +28,7 @@ export interface Scheme {
 
 export interface SharePack {
   tokens: StyleTokens;
-  drawShareCard?(ctx: CanvasRenderingContext2D, data: ShareData, size: ShareSize, tokens: TokenSet, dark: boolean): void;
+  drawShareCard?: (ctx: CanvasRenderingContext2D, data: ShareData, size: ShareSize, tokens: TokenSet, dark: boolean) => void;
 }
 
 /** The token set the card is painted with: the scheme being shown, high contrast included. */
@@ -40,6 +40,7 @@ export function shareTokens(tokens: StyleTokens, s: Scheme): TokenSet {
 /** Plain-text caption sent with the card (shown under the picture when it is shared as a photo). */
 export function captionOf(d: ShareData): string {
   const text = d.sub ? `${d.sub} = ${d.main}` : d.main;
+  // eslint-disable-next-line @typescript-eslint/no-misused-spread -- code points on purpose, not UTF-16 units (as in worker cards.ts)
   return [...text].slice(0, CAPTION_LIMIT).join("");
 }
 
@@ -48,17 +49,17 @@ export type ShareFail = "unavailable" | "busy" | "light" | "rate" | "server" | "
 export type ShareOutcome = { ok: true; via: "message"; sent: boolean } | { ok: true; via: "link" } | { ok: false; reason: ShareFail };
 
 export interface ShareDeps {
-  makeCanvas(): CanvasLike;
+  makeCanvas: () => CanvasLike;
   api: Pick<Api, "card"> | null;
   pack: SharePack | null;
-  scheme(): Scheme;
+  scheme: () => Scheme;
   /** Opened as a real Mini App (signed initData) and not in an authentication-error state. */
   signedIn: boolean;
   /** DEC-013 level from /me (>= 1: card creation is off). */
   degraded: number;
-  shareMessage(preparedId: string): Promise<boolean>;
+  shareMessage: (preparedId: string) => Promise<boolean>;
   /** Opens a t.me link in Telegram; false when impossible. */
-  openLink(url: string): boolean;
+  openLink: (url: string) => boolean;
 }
 
 /** The button is offered only when a card can really be made and sent: Telegram, signed in, not in light mode, pack paints cards. */

@@ -34,7 +34,7 @@ export function onPress(el: HTMLElement, fn: () => void, o: PressOptions = {}): 
 
 export interface RadioGroup<T extends string> {
   /** Paints the checked state (aria-checked + roving tabindex) without calling onPick. */
-  set(value: T): void;
+  set: (value: T) => void;
 }
 
 /**
@@ -60,7 +60,7 @@ export function radioGroup<T extends string>(items: ReadonlyMap<T, HTMLElement>,
     b.addEventListener("keydown", (e) => {
       const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
       const i = keys.indexOf(k);
-      let next = -1;
+      let next: number;
       if (e.key === "ArrowRight" || e.key === "ArrowDown") next = i + (e.key === "ArrowRight" && rtl ? -1 : 1);
       else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = i + (e.key === "ArrowLeft" && rtl ? 1 : -1);
       else if (e.key === "Home") next = 0;
