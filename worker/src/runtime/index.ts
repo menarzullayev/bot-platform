@@ -5,6 +5,7 @@ import { listEnabledBotConfigs, type Db } from "../infrastructure/db";
 import { validateEnv } from "../infrastructure/env";
 import type { AppConfig, Env } from "../infrastructure/env";
 import { errInfo, log, setLogLevel } from "../infrastructure/log";
+import { withLogContext } from "../infrastructure/log-context";
 import { reportError } from "../infrastructure/sentry";
 import { API_RE, handleAppApi, serveApp } from "../presentation/miniapp";
 import { serveCard } from "../infrastructure/cards";
@@ -72,7 +73,7 @@ async function dispatch(
         headers: { "content-type": "application/json" },
       });
     }
-    const r = await runScheduled(env, { appConfig: config });
+    const r = await withLogContext(() => runScheduled(env, { appConfig: config }), { handler: "scheduled" });
     return new Response(JSON.stringify(r), { headers: { "content-type": "application/json" } });
   }
   if (url.pathname.startsWith("/admin/")) {
@@ -88,7 +89,8 @@ async function dispatch(
     }
   }
   if (url.pathname === "/app" || url.pathname.startsWith("/app/")) return serveApp(req, env);
-  if (url.pathname.startsWith("/api/app/")) return handleAppApi(req, env, deps, ctx);
+  if (url.pathname.startsWith("/api/app/"))
+    return withLogContext(() => handleAppApi(req, env, deps, ctx), { handler: "app_api" });
   if (url.pathname.startsWith("/card/")) {
     try {
       const nowMs = Date.now();
@@ -175,11 +177,16 @@ export default {
       return;
     }
     setLogLevel(check.config.logLevel);
-    ctx.waitUntil(
-      runScheduled(env, { appConfig: check.config }).catch((e: unknown) => {
-        log("error", "scheduled crashed", { error: errInfo(e) });
-        return reportError(env.SENTRY_DSN, e, { component: "scheduled", environment: check.config.appEnv });
-      }),
+    // The job has no update: its lines carry handler "scheduled" only.
+    withLogContext(
+      () =>
+        ctx.waitUntil(
+          runScheduled(env, { appConfig: check.config }).catch((e: unknown) => {
+            log("error", "scheduled crashed", { error: errInfo(e) });
+            return reportError(env.SENTRY_DSN, e, { component: "scheduled", environment: check.config.appEnv });
+          }),
+        ),
+      { handler: "scheduled" },
     );
   },
 } satisfies ExportedHandler<Env>;

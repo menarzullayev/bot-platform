@@ -4,6 +4,7 @@ import { decryptToken, timingSafeEqual } from "../../infrastructure/crypto";
 import { getBot, type Db } from "../../infrastructure/db";
 import type { Env } from "../../infrastructure/env";
 import { errInfo, log } from "../../infrastructure/log";
+import { setUpdateContext, withLogContext, type LogContext } from "../../infrastructure/log-context";
 import { platformStateFor } from "../../infrastructure/ratelimit";
 import { getTemplate, resolveAppConfig, type PlatformDeps } from "../../modules/templates/application";
 
@@ -25,7 +26,18 @@ function extractUserId(update: Record<string, unknown>): number | undefined {
  * Always answers 200 once the request is authenticated: any non-2xx makes Telegram redeliver
  * the same update forever. Exceptions: 413 (oversized), 404 (unknown bot), 401 (bad secret).
  */
-export async function handleWebhook(req: Request, env: Env, botId: string, deps: PlatformDeps = {}): Promise<Response> {
+/** One webhook request = one run of the log context: every line written while it runs carries the update's ids. */
+export function handleWebhook(req: Request, env: Env, botId: string, deps: PlatformDeps = {}): Promise<Response> {
+  return withLogContext((store) => handleWebhookRun(req, env, botId, deps, store));
+}
+
+async function handleWebhookRun(
+  req: Request,
+  env: Env,
+  botId: string,
+  deps: PlatformDeps,
+  store: LogContext,
+): Promise<Response> {
   const len = Number(req.headers.get("content-length") ?? "0");
   if (len > MAX_BODY) return new Response("too large", { status: 413 });
 
@@ -59,13 +71,14 @@ export async function handleWebhook(req: Request, env: Env, botId: string, deps:
       return ok();
     }
 
+    const userId = extractUserId(update);
+    setUpdateContext(store, update, userId);
     const state = deps.platform ?? platformStateFor(db as unknown as object);
     const nowMs = (deps.nowMs ?? Date.now)();
     if (typeof update.update_id === "number" && state.dedup.isDuplicate(botId, update.update_id, nowMs)) {
       log("debug", "webhook: duplicate update skipped", { botId, update_id: update.update_id });
       return ok();
     }
-    const userId = extractUserId(update);
     if (template.rateLimit !== false && userId !== undefined && state.limiter.limited(`${botId}:${userId}`, nowMs)) {
       log("debug", "webhook: rate limited", { botId, userId });
       return ok();
