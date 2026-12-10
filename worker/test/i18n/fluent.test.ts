@@ -20,6 +20,16 @@ describe("fluent sources", () => {
     expect([...en.keys()].sort()).toEqual([...MESSAGE_KEYS].sort());
   });
 
+  // Gap 2 (Wave C): CI's fluent step scans worker/ only; this test covers all four source trees and fails when one is empty.
+  it.each([
+    ["worker bot texts", join(ROOT, "src/shared/i18n/locales/en/bot.ftl")],
+    ["widget labels", join(ROOT, "src/modules/widget/locales/en/labels.ftl")],
+    ["Mini App strings", join(ROOT, "../miniapp/src/locales/en/strings.ftl")],
+    ["site texts", join(ROOT, "../site/src/locales/en/texts.ftl")],
+  ])("%s has keys (more than 0)", (_label, file) => {
+    expect(compileFtl(readFileSync(file, "utf8"), file).size).toBeGreaterThan(0);
+  });
+
   it("compiles placeholders and string placeables to plain text", () => {
     const m = compileFtl('a = Hi { $name }{" "}{"{"}x{"}"}\n', "t").get("a");
     expect(m).toEqual({ text: "Hi {name} {x}", variables: ["name"] });

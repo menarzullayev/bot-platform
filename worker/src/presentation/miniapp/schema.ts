@@ -10,7 +10,7 @@ export type Spec = Record<string, Rule>;
 export type Validated = { ok: true; value: Record<string, string | number | boolean> } | { ok: false; error: string };
 
 // C0 control characters other than tab/newline are never legitimate in expressions.
-// eslint-disable-next-line no-control-regex
+// eslint-disable-next-line no-control-regex -- the C0 controls named in the comment above are rejected on purpose
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/;
 
 function check(rule: Rule, v: unknown): boolean {

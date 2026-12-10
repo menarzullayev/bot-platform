@@ -29,7 +29,6 @@ export async function runScheduled(env: Env, deps: PlatformDeps = {}): Promise<{
     try {
       await tpl.scheduled(env, {
         botId: b.id,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- the stored template config is validated by parseConfig on the next line
         config: tpl.parseConfig(JSON.parse(b.config) as unknown),
         db,
         appConfig,

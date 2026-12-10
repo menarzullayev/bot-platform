@@ -67,8 +67,7 @@ export interface Template<TConfig = unknown> {
   rateLimit?: RateLimitOptions | false;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyTemplate = Template<any>;
+type AnyTemplate = Template;
 
 const registry = new Map<string, AnyTemplate>();
 
