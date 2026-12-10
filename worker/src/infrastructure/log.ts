@@ -1,4 +1,5 @@
 import type { LogLevel } from "./env";
+import { currentLogContext } from "./log-context";
 
 const ORDER: Record<LogLevel, number> = { error: 0, warn: 1, info: 2, debug: 3 };
 const SECRET_KEY = /token|secret|authorization|key/i;
@@ -35,7 +36,8 @@ export function redact(value: unknown, depth = 0): unknown {
 
 export function log(level: LogLevel, msg: string, fields: Record<string, unknown> = {}): void {
   if (ORDER[level] > ORDER[current]) return;
-  const safe = redact(fields) as Record<string, unknown>;
+  // Context of the running update (ids and handler) first; explicit fields win. Never text or names: see log-context.ts.
+  const safe = redact({ ...currentLogContext(), ...fields }) as Record<string, unknown>;
   const line = JSON.stringify({ ...safe, level, msg: redact(msg) });
   if (sink) return sink(level, line);
   if (level === "error") console.error(line);

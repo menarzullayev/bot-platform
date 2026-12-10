@@ -8,6 +8,7 @@
 
 import type { Db, Stmt } from "./db";
 import { errInfo, log } from "./log";
+import { withoutLogContext } from "./log-context";
 
 /** Flush when this many events are pending ... */
 export const FLUSH_EVENTS = 25;
@@ -146,7 +147,12 @@ async function runStatements(db: Db, stmts: Stmt[]): Promise<void> {
  * Writes every pending counter to D1 (one upsert per distinct key, D1 batch when available). Never throws:
  * on failure the counts are put back and a retry is postponed. Returns the number of statements written.
  */
+/** Shared flush of all updates: runs with no log context, so its lines never carry one update's ids. */
 export function flushMetrics(db: Db, nowMs = Date.now()): Promise<number> {
+  return withoutLogContext(() => flushMetricsNow(db, nowMs));
+}
+
+function flushMetricsNow(db: Db, nowMs: number): Promise<number> {
   const s = stateOf(db);
   if (s.flushing) return s.flushing;
   if (s.counts.size === 0) return Promise.resolve(0);
